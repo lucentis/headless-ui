@@ -14,6 +14,21 @@ function handleMultipleChange(value: string | string[]) {
     console.log('Controlled multiple:', value)
     controlledMultiple.value = value as string[]
 }
+
+const clickLog = ref<string[]>([])
+
+function record(label: string) {
+    clickLog.value = [label, ...clickLog.value].slice(0, 8)
+}
+
+function blockToggle(event: MouseEvent) {
+    record('handler: preventDefault called')
+    event.preventDefault()
+}
+
+function logOnly() {
+    record('handler: no preventDefault')
+}
 </script>
 
 <template>
@@ -90,15 +105,7 @@ function handleMultipleChange(value: string | string[]) {
 
             <Accordion type="single" :value="controlledSingle" :on-value-change="handleSingleChange">
                 <AccordionItem value="item-1">
-                    <AccordionItemTrigger
-                        @click="
-                            (e: MouseEvent) => {
-                                e.preventDefault()
-                                console.log('prevent default')
-                            }
-                        "
-                        >First item</AccordionItemTrigger
-                    >
+                    <AccordionItemTrigger>First item</AccordionItemTrigger>
                     <AccordionItemContent>
                         <p>First item content.</p>
                     </AccordionItemContent>
@@ -198,6 +205,58 @@ function handleMultipleChange(value: string | string[]) {
                     </AccordionItemContent>
                 </AccordionItem>
             </Accordion>
+        </section>
+
+        <!-- User click handler -->
+        <section>
+            <h2>User click handler</h2>
+
+            <Accordion type="multiple">
+                <AccordionItem value="item-1">
+                    <AccordionItemTrigger @click="blockToggle">preventDefault in a handler</AccordionItemTrigger>
+                    <AccordionItemContent>
+                        <p>Never shown: preventDefault blocks the toggle.</p>
+                    </AccordionItemContent>
+                </AccordionItem>
+
+                <AccordionItem value="item-2">
+                    <AccordionItemTrigger @click.prevent="record('.prevent modifier')">
+                        .prevent modifier
+                    </AccordionItemTrigger>
+                    <AccordionItemContent>
+                        <p>Never shown: the .prevent modifier blocks the toggle.</p>
+                    </AccordionItemContent>
+                </AccordionItem>
+
+                <AccordionItem value="item-3">
+                    <AccordionItemTrigger @click="logOnly" @click.prevent="record('second listener: .prevent')">
+                        Two listeners, the second prevents
+                    </AccordionItemTrigger>
+                    <AccordionItemContent>
+                        <p>Never shown: both listeners run, the toggle is blocked.</p>
+                    </AccordionItemContent>
+                </AccordionItem>
+
+                <AccordionItem value="item-4">
+                    <AccordionItemTrigger @click="logOnly">No preventDefault</AccordionItemTrigger>
+                    <AccordionItemContent>
+                        <p>The handler runs first, then the toggle.</p>
+                    </AccordionItemContent>
+                </AccordionItem>
+
+                <AccordionItem value="item-5" disabled>
+                    <AccordionItemTrigger @click="logOnly">Disabled item, with a handler</AccordionItemTrigger>
+                    <AccordionItemContent>
+                        <p>Never shown: the item is disabled, the handler still runs.</p>
+                    </AccordionItemContent>
+                </AccordionItem>
+            </Accordion>
+
+            <button type="button" @click="clickLog = []">Clear log</button>
+
+            <ul>
+                <li v-for="(entry, index) in clickLog" :key="index">{{ entry }}</li>
+            </ul>
         </section>
 
         <!-- Custom attributes -->

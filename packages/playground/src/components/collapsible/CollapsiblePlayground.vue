@@ -8,13 +8,19 @@ function handleUncontrolledOpenChange(value: boolean) {
     console.log('Uncontrolled open change:', value)
 }
 
-function handleBlockingClick(event: MouseEvent) {
-    console.log('Trigger clicked, toggle blocked:', event)
+const clickLog = ref<string[]>([])
+
+function record(label: string) {
+    clickLog.value = [label, ...clickLog.value].slice(0, 8)
+}
+
+function blockToggle(event: MouseEvent) {
+    record('handler: preventDefault called')
     event.preventDefault()
 }
 
-function handleTriggerClick(event: MouseEvent) {
-    console.log('Trigger clicked:', event)
+function logOnly() {
+    record('handler: no preventDefault')
 }
 </script>
 
@@ -58,9 +64,7 @@ function handleTriggerClick(event: MouseEvent) {
             <h2>User click handler</h2>
 
             <Collapsible>
-                <CollapsibleTrigger @click="handleBlockingClick" @click.prevent="console.log('other click prevent')">
-                    Click me (preventDefault)
-                </CollapsibleTrigger>
+                <CollapsibleTrigger @click="blockToggle">preventDefault in a handler</CollapsibleTrigger>
 
                 <CollapsibleContent>
                     <p>Never shown: preventDefault blocks the toggle.</p>
@@ -68,12 +72,46 @@ function handleTriggerClick(event: MouseEvent) {
             </Collapsible>
 
             <Collapsible>
-                <CollapsibleTrigger @click="handleTriggerClick"> Click me (no preventDefault) </CollapsibleTrigger>
+                <CollapsibleTrigger @click.prevent="record('.prevent modifier')">
+                    .prevent modifier
+                </CollapsibleTrigger>
+
+                <CollapsibleContent>
+                    <p>Never shown: the .prevent modifier blocks the toggle.</p>
+                </CollapsibleContent>
+            </Collapsible>
+
+            <Collapsible>
+                <CollapsibleTrigger @click="logOnly" @click.prevent="record('second listener: .prevent')">
+                    Two listeners, the second prevents
+                </CollapsibleTrigger>
+
+                <CollapsibleContent>
+                    <p>Never shown: both listeners run, the toggle is blocked.</p>
+                </CollapsibleContent>
+            </Collapsible>
+
+            <Collapsible>
+                <CollapsibleTrigger @click="logOnly">No preventDefault</CollapsibleTrigger>
 
                 <CollapsibleContent>
                     <p>The handler runs first, then the toggle.</p>
                 </CollapsibleContent>
             </Collapsible>
+
+            <Collapsible disabled>
+                <CollapsibleTrigger @click="logOnly">Disabled, with a handler</CollapsibleTrigger>
+
+                <CollapsibleContent>
+                    <p>Never shown: the collapsible is disabled, the handler still runs.</p>
+                </CollapsibleContent>
+            </Collapsible>
+
+            <button type="button" @click="clickLog = []">Clear log</button>
+
+            <ul>
+                <li v-for="(entry, index) in clickLog" :key="index">{{ entry }}</li>
+            </ul>
         </section>
     </main>
 </template>

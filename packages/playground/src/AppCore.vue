@@ -24,12 +24,51 @@ const { bindings } = useButton({ disabled: isLoading })
 
 const alert = useAlert()
 
-const collapsible = useCollapsible({ defaultOpen: false, onTriggerClick: (e) => e.preventDefault() })
+const collapsible = useCollapsible({ defaultOpen: false })
+
+const collapsibleBlocked = useCollapsible({
+    onTriggerClick: (event) => {
+        console.log('collapsible onTriggerClick, toggle blocked:', event)
+        event.preventDefault()
+    },
+})
+const collapsibleAllowed = useCollapsible({
+    onTriggerClick: (event) => console.log('collapsible onTriggerClick, toggle allowed:', event),
+})
+const collapsibleDisabled = useCollapsible({
+    disabled: true,
+    onTriggerClick: () => console.log('collapsible onTriggerClick on a disabled collapsible'),
+})
 
 const accordion = useAccordion({ type: 'multiple' })
 const item1 = useAccordionItem({ value: 'item-1' }, accordion)
 const item2 = useAccordionItem({ value: 'item-2' }, accordion)
 const item3 = useAccordionItem({ value: 'item-3' }, accordion)
+const itemBlocked = useAccordionItem(
+    {
+        value: 'item-blocked',
+        onTriggerClick: (event) => {
+            console.log('accordion onTriggerClick, toggle blocked:', event)
+            event.preventDefault()
+        },
+    },
+    accordion,
+)
+const itemAllowed = useAccordionItem(
+    {
+        value: 'item-allowed',
+        onTriggerClick: (event) => console.log('accordion onTriggerClick, toggle allowed:', event),
+    },
+    accordion,
+)
+const itemDisabled = useAccordionItem(
+    {
+        value: 'item-disabled',
+        disabled: true,
+        onTriggerClick: () => console.log('accordion onTriggerClick on a disabled item'),
+    },
+    accordion,
+)
 
 const tabs = useTabs({ defaultValue: 'tab-1', activation: 'automatic' })
 const trigger1 = useTabsTrigger({ value: 'tab-1' }, tabs)
@@ -121,6 +160,32 @@ const optEs = useSelectOption({ value: 'es', label: 'Spanish' }, select)
         </div>
     </div>
 
+    <!-- collapsible: onTriggerClick -->
+    <h3>Collapsible: onTriggerClick</h3>
+    <div>
+        <button v-bind="collapsibleBlocked.bindings.trigger">preventDefault in onTriggerClick</button>
+
+        <div v-if="collapsibleBlocked.state.isPresent" v-bind="collapsibleBlocked.bindings.content">
+            <p>Never shown: preventDefault blocks the toggle.</p>
+        </div>
+    </div>
+
+    <div>
+        <button v-bind="collapsibleAllowed.bindings.trigger">onTriggerClick without preventDefault</button>
+
+        <div v-if="collapsibleAllowed.state.isPresent" v-bind="collapsibleAllowed.bindings.content">
+            <p>The handler runs first, then the toggle.</p>
+        </div>
+    </div>
+
+    <div>
+        <button v-bind="collapsibleDisabled.bindings.trigger">onTriggerClick on a disabled collapsible</button>
+
+        <div v-if="collapsibleDisabled.state.isPresent" v-bind="collapsibleDisabled.bindings.content">
+            <p>Never shown: the collapsible is disabled, the handler still runs.</p>
+        </div>
+    </div>
+
     <!-- accordion -->
     <h2>ACCORDION API</h2>
     <div>
@@ -145,6 +210,30 @@ const optEs = useSelectOption({ value: 'es', label: 'Spanish' }, select)
 
             <div v-if="item3.state.isExpanded" v-bind="item3.bindings.content">
                 <p>Content for item 3</p>
+            </div>
+        </div>
+
+        <div>
+            <button v-bind="itemBlocked.bindings.trigger">Item: preventDefault in onTriggerClick</button>
+
+            <div v-if="itemBlocked.state.isExpanded" v-bind="itemBlocked.bindings.content">
+                <p>Never shown: preventDefault blocks the toggle.</p>
+            </div>
+        </div>
+
+        <div>
+            <button v-bind="itemAllowed.bindings.trigger">Item: onTriggerClick without preventDefault</button>
+
+            <div v-if="itemAllowed.state.isExpanded" v-bind="itemAllowed.bindings.content">
+                <p>The handler runs first, then the toggle.</p>
+            </div>
+        </div>
+
+        <div>
+            <button v-bind="itemDisabled.bindings.trigger">Item: onTriggerClick on a disabled item</button>
+
+            <div v-if="itemDisabled.state.isExpanded" v-bind="itemDisabled.bindings.content">
+                <p>Never shown: the item is disabled, the handler still runs.</p>
             </div>
         </div>
     </div>

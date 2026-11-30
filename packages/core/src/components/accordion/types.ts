@@ -35,7 +35,7 @@ export interface AccordionApi extends ComponentApi<AccordionState, AccordionActi
 // --- Item ---
 
 export interface UseAccordionItemProps {
-    /** Identifies the item in the accordion value. */
+    /** Identifies the item in the accordion value. Must stay the same for the lifetime of the item: use a stable `key` when rendering items in a list. */
     value: string
     /** A disabled item blocks its own `expand`, `collapse` and `toggle`. The accordion's `disabled` also applies. */
     disabled?: MaybeRef<boolean>

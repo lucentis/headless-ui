@@ -4,6 +4,7 @@ import { mount } from '@vue/test-utils'
 import { useAccordion } from './useAccordion'
 import { useAccordionItem } from './useAccordionItem'
 import { useAccordionContext } from './AccordionContext'
+import { provideAccordionItemContext, useAccordionItemContext } from './AccordionItemContext'
 
 function createAccordionHost(props: Parameters<typeof useAccordion>[0] = {}) {
     let exposed: ReturnType<typeof useAccordion>
@@ -333,6 +334,75 @@ describe('useAccordionItem', () => {
         })
     })
 
+    describe('onTriggerClick', () => {
+        let warnSpy: ReturnType<typeof vi.spyOn>
+
+        beforeEach(() => {
+            warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+        })
+
+        afterEach(() => {
+            warnSpy.mockRestore()
+        })
+
+        function click() {
+            return new MouseEvent('click', { cancelable: true })
+        }
+
+        it('runs the handler with the click event before the toggle', async () => {
+            const expandedStates: boolean[] = []
+            const events: MouseEvent[] = []
+            const { state, bindings } = createItemHost(
+                {},
+                {
+                    value: 'item-1',
+                    onTriggerClick: (event) => {
+                        expandedStates.push(state.isExpanded)
+                        events.push(event)
+                    },
+                },
+            )
+            const event = click()
+            bindings.trigger.onClick(event)
+            await nextTick()
+            expect(expandedStates).toEqual([false])
+            expect(events).toEqual([event])
+            expect(state.isExpanded).toBe(true)
+        })
+
+        it('does not toggle when the handler calls preventDefault', async () => {
+            const onValueChange = vi.fn()
+            const { state, bindings } = createItemHost(
+                { onValueChange },
+                { value: 'item-1', onTriggerClick: (event) => event.preventDefault() },
+            )
+            bindings.trigger.onClick(click())
+            await nextTick()
+            expect(state.isExpanded).toBe(false)
+            expect(onValueChange).not.toHaveBeenCalled()
+        })
+
+        it('still runs the handler when the item is disabled, without toggling or warning', async () => {
+            const onTriggerClick = vi.fn()
+            const { state, bindings } = createItemHost({}, { value: 'item-1', disabled: true, onTriggerClick })
+            bindings.trigger.onClick(click())
+            await nextTick()
+            expect(onTriggerClick).toHaveBeenCalledTimes(1)
+            expect(state.isExpanded).toBe(false)
+            expect(warnSpy).not.toHaveBeenCalled()
+        })
+
+        it('still runs the handler when the accordion is disabled, without toggling or warning', async () => {
+            const onTriggerClick = vi.fn()
+            const { state, bindings } = createItemHost({ disabled: true }, { value: 'item-1', onTriggerClick })
+            bindings.trigger.onClick(click())
+            await nextTick()
+            expect(onTriggerClick).toHaveBeenCalledTimes(1)
+            expect(state.isExpanded).toBe(false)
+            expect(warnSpy).not.toHaveBeenCalled()
+        })
+    })
+
     describe('context', () => {
         it('useAccordionContext throws outside provider', () => {
             const Host = defineComponent({
@@ -342,6 +412,48 @@ describe('useAccordionItem', () => {
                 template: '<div />',
             })
             expect(() => mount(Host)).toThrow('[headless-ui] useAccordionContext must be used within an Accordion')
+        })
+
+        it('useAccordionItemContext throws outside provider', () => {
+            const Host = defineComponent({
+                setup() {
+                    useAccordionItemContext()
+                },
+                template: '<div />',
+            })
+            expect(() => mount(Host)).toThrow(
+                '[headless-ui] useAccordionItemContext must be used within an AccordionItem',
+            )
+        })
+
+        it('useAccordionItemContext returns the item api inside provider', async () => {
+            let innerApi: ReturnType<typeof useAccordionItemContext> | undefined
+            let accordionApi: ReturnType<typeof useAccordion> | undefined
+
+            const Child = defineComponent({
+                setup() {
+                    innerApi = useAccordionItemContext()
+                },
+                template: '<div />',
+            })
+
+            const Parent = defineComponent({
+                components: { Child },
+                setup() {
+                    accordionApi = useAccordion()
+                    const itemApi = useAccordionItem({ value: 'item-1' }, accordionApi)
+                    provideAccordionItemContext(itemApi)
+                },
+                template: '<Child />',
+            })
+
+            mount(Parent)
+            expect(innerApi).toBeDefined()
+            expect(innerApi!.state.isExpanded).toBe(false)
+
+            accordionApi!.actions.expand('item-1')
+            await nextTick()
+            expect(innerApi!.state.isExpanded).toBe(true)
         })
     })
 

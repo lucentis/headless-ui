@@ -1,6 +1,7 @@
 import { computed, reactive } from 'vue'
 import { useId } from '../../utils/useId'
 import { useDisabled } from '../../utils/useDisabled'
+import { composeHandlers } from '../../utils/eventHandler'
 import { warnDev } from '../../utils/warnDev'
 import { useAccordionContext } from './AccordionContext'
 import type {
@@ -68,13 +69,9 @@ export function useAccordionItem(props: UseAccordionItemProps, accordion?: Accor
         'aria-disabled': isDisabled.value ? (true as const) : undefined,
         'data-disabled': isDisabled.value ? ('' as const) : undefined,
         'data-state': isExpanded.value ? ('open' as const) : ('closed' as const),
-        onClick: (event: MouseEvent) => {
-            props.onTriggerClick?.(event)
-
-            if (!event.defaultPrevented && !isDisabled.value) {
-                actions.toggle()
-            }
-        },
+        onClick: composeHandlers(props.onTriggerClick, () => {
+            if (!isDisabled.value) actions.toggle()
+        }),
     }))
 
     const contentBindings = computed(() => ({
