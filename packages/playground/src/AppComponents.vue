@@ -6,6 +6,7 @@ import AlertPlayground from './components/alert/AlertPlayground.vue'
 import CollapsiblePlayground from './components/collapsible/CollapsiblePlayground.vue'
 import AccordionPlayground from './components/accordion/AccordionPlayground.vue'
 import DialogPlayground from './components/dialog/DialogPlayground.vue'
+import PopoverPlayground from './components/popover/PopoverPlayground.vue'
 
 const activeComponent = ref('button')
 </script>
@@ -22,6 +23,7 @@ const activeComponent = ref('button')
                 <button type="button" @click="activeComponent = 'collapsible'">Collapsible</button>
                 <button type="button" @click="activeComponent = 'accordion'">Accordion</button>
                 <button type="button" @click="activeComponent = 'dialog'">Dialog</button>
+                <button type="button" @click="activeComponent = 'popover'">Popover</button>
             </nav>
         </aside>
 
@@ -32,6 +34,7 @@ const activeComponent = ref('button')
             <CollapsiblePlayground v-else-if="activeComponent === 'collapsible'" />
             <AccordionPlayground v-else-if="activeComponent === 'accordion'" />
             <DialogPlayground v-else-if="activeComponent === 'dialog'" />
+            <PopoverPlayground v-else-if="activeComponent === 'popover'" />
         </main>
     </div>
 </template>
