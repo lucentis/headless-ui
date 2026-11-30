@@ -13,7 +13,8 @@ const props = defineProps<{
 }>()
 
 const attrs = useAttrs()
-const { state, actions, bindings } = useDialogContext()
+const dialog = useDialogContext()
+const { state, actions, bindings } = dialog
 
 const triggerBindings = computed(() => ({
     type: 'button' as const,
@@ -33,7 +34,14 @@ const triggerBindings = computed(() => ({
 </script>
 
 <template>
-    <button v-bind="mergeProps(triggerBindings, attrs)">
+    <button
+        :ref="
+            (el) => {
+                dialog.triggerRef.value = el as HTMLElement | null
+            }
+        "
+        v-bind="mergeProps(triggerBindings, attrs)"
+    >
         <slot />
     </button>
 </template>
