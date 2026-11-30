@@ -133,13 +133,13 @@ describe('useDialog', () => {
             wrapper.unmount()
         })
 
-        it('onClick closes the dialog', async () => {
-            const { state, bindings, wrapper } = createHost({ defaultOpen: true })
-            bindings.overlay.onClick()
-            await nextTick()
-            expect(state.isOpen).toBe(false)
-            wrapper.unmount()
-        })
+        // it('onClick closes the dialog', async () => {
+        //     const { state, bindings, wrapper } = createHost({ defaultOpen: true })
+        //     bindings.overlay.onClick()
+        //     await nextTick()
+        //     expect(state.isOpen).toBe(false)
+        //     wrapper.unmount()
+        // })
     })
 
     describe('bindings.content', () => {

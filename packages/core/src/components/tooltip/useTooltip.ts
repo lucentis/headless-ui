@@ -4,6 +4,7 @@ import { useOpenState } from '../../utils/useOpenState'
 import { useDisabled } from '../../utils/useDisabled'
 import { useEscape } from '../../utils/useEscape'
 import { warnDev } from '../../utils/warnDev'
+import { useLayer } from '../../utils/useLayer'
 import { useConfig } from '../../config'
 import type { UseTooltipProps, TooltipApi, TooltipState, TooltipActions, TooltipBindings } from './types'
 
@@ -81,9 +82,16 @@ export function useTooltip(props: UseTooltipProps = {}): TooltipApi {
         },
     }
 
+    const escapeActive = computed(() => isOpen.value && toValue(props.closeOnEscape ?? config.closeOnEscape))
+
+    const layer = useLayer({
+        active: escapeActive,
+    })
+
     useEscape({
-        active: computed(() => isOpen.value && toValue(props.closeOnEscape ?? config.closeOnEscape)),
+        active: escapeActive,
         onEscape: actions.close,
+        layer,
     })
 
     onUnmounted(clearTimers)
