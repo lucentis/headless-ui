@@ -1,32 +1,19 @@
 <script setup lang="ts">
-import { computed, mergeProps, useAttrs } from 'vue'
+import { mergeProps, useAttrs } from 'vue'
 import { useAccordionItemContext } from '@lucentis/headless-ui-core'
+import { useTrigger } from '../../utils/useTrigger'
+import type { TriggerProps } from '../../utils/useTrigger'
 
 defineOptions({
     inheritAttrs: false,
 })
 
-type ClickHandler = (event: MouseEvent) => void
-
-const props = defineProps<{
-    onClick?: ClickHandler | ClickHandler[]
-}>()
+const props = defineProps<TriggerProps>()
 
 const attrs = useAttrs()
 const { bindings } = useAccordionItemContext()
 
-const triggerBindings = computed(() => ({
-    ...bindings.trigger,
-    onClick: (event: MouseEvent) => {
-        for (const handler of [props.onClick].flat()) {
-            handler?.(event)
-        }
-
-        if (!event.defaultPrevented) {
-            bindings.trigger.onClick(event)
-        }
-    },
-}))
+const triggerBindings = useTrigger(props, () => bindings.trigger)
 </script>
 
 <template>
