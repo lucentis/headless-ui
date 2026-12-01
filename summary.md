@@ -1085,6 +1085,7 @@ Examples:
 - descriptions
 - page landmarks
 - application-specific accessible names
+- the heading around an accordion trigger, because its level depends on the page
 
 The library must not invent semantic meaning that only the consumer can know.
 
@@ -1118,6 +1119,18 @@ Keyboard
 ```
 
 The checklist should live close to the implementation so accessibility requirements remain visible during development.
+
+The Accordion pattern puts each trigger in a heading. The library does not render it: the level (`h2`, `h3`, ...) depends on the structure of the page, which only the consumer knows. The consumer wraps the trigger in a heading of the right level:
+
+```vue
+<AccordionItem value="item-1">
+    <h3>
+        <AccordionItemTrigger>Title</AccordionItemTrigger>
+    </h3>
+
+    <AccordionItemContent>Content</AccordionItemContent>
+</AccordionItem>
+```
 
 ---
 
@@ -1321,6 +1334,7 @@ Current usage:
 | `useDialog`                                | `animationDuration`, `scrollLock`, `closeOnEscape`, `closeOnOutsideClick` | `useOpenState`, `useScrollLock`, its own escape and overlay handlers |
 | `usePopover`, `useMenu`, `useSelect`       | `animationDuration`, `closeOnEscape`, `closeOnOutsideClick`               | `useOpenState`, `useDismiss`                                         |
 | `useAlert`, `useCollapsible`, `useTooltip` | `animationDuration`                                                       | `useOpenState`                                                       |
+| `useAccordionItem`                         | `animationDuration`                                                       | `usePresence`                                                        |
 
 Pending: `useId` still falls back to `config.idPrefix`. Every call site passes an explicit prefix, so that branch is not reached today.
 
@@ -1548,7 +1562,7 @@ on the same behavioral foundation.
 
 **Context.** The root component provides the API, and each part reads it through the context functions of section 16.
 
-**Presence.** Content uses `v-if="state.isPresent"` where the API exposes `isPresent` (Collapsible). An accordion item has no `isPresent` yet, so its content uses `v-show="state.isExpanded"`.
+**Presence.** Content uses `v-if="state.isPresent"`, so a closed content is removed from the DOM once its exit animation is over (Collapsible, Accordion items).
 
 **Tests.** Component tests mount the shipped components and assert the rendered DOM (section 41).
 
@@ -1942,9 +1956,6 @@ Open items, component layer:
 
 - `Accordion` emits `string | string[]` whatever its `type`, so a `v-model` bound to a `ref<string>` does not type-check: the ref must be typed `string | string[]`. Generic values (section 6) will remove this.
 - `onTriggerClick` exists on `useCollapsible` and `useAccordionItem` only (section 21.1). `useTrigger` is used by `CollapsibleTrigger` and `AccordionItemTrigger`, and the triggers of Menu, Popover, Select and Tabs reuse it once they have components.
-- `Alert.vue` and `Separator.vue` still spread `...$attrs` after the bindings instead of using `mergeProps`.
-- Accordion items have no `isPresent`: their content uses `v-show` and cannot play an exit animation.
-- `AccordionItemTrigger` renders a `button` with no heading around it, while the APG accordion pattern expects one.
 - An item `value` is read once: at registration in Menu, Listbox, Select and Tabs, and at setup in `AccordionItem.vue`. It must stay the same for the lifetime of the item, so items rendered in a list need a stable `key`.
 - The component layer still redeclares some defaults owned by the API layer (for example `orientation` and `decorative` on Separator).
 - There is no polymorphism (`as`): Button is always a `button` and Separator a `div`.

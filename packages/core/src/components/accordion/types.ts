@@ -45,6 +45,8 @@ export interface UseAccordionItemProps {
 
 export interface AccordionItemState {
     isExpanded: boolean
+    /** Stays `true` during the exit animation (`animationDuration` in the config). Use it to render the content. */
+    isPresent: boolean
     isDisabled: boolean
 }
 

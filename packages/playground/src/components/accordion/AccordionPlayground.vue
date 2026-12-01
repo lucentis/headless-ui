@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { Accordion, AccordionItem, AccordionItemTrigger, AccordionItemContent } from '@lucentis/headless-ui'
+import ConfigProvider from '../utils/ConfigProvider.vue'
 
 // a model is typed string | string[] whatever the accordion type, until values are generic
 const controlledSingle = ref<string | string[]>('item-2')
@@ -262,6 +263,62 @@ function logOnly() {
             </ul>
         </section>
 
+        <!-- Headings -->
+        <section>
+            <h2>With headings</h2>
+
+            <p>The consumer wraps each trigger in a heading of the level that fits the page.</p>
+
+            <Accordion type="single" default-value="item-1">
+                <AccordionItem value="item-1">
+                    <h3>
+                        <AccordionItemTrigger>First item</AccordionItemTrigger>
+                    </h3>
+                    <AccordionItemContent>
+                        <p>First item content.</p>
+                    </AccordionItemContent>
+                </AccordionItem>
+
+                <AccordionItem value="item-2">
+                    <h3>
+                        <AccordionItemTrigger>Second item</AccordionItemTrigger>
+                    </h3>
+                    <AccordionItemContent>
+                        <p>Second item content.</p>
+                    </AccordionItemContent>
+                </AccordionItem>
+            </Accordion>
+        </section>
+
+        <!-- Exit animation -->
+        <section>
+            <h2>Exit animation</h2>
+
+            <p>animationDuration is 300 ms: the content stays mounted while the exit animation plays.</p>
+
+            <ConfigProvider :config="{ animationDuration: 300 }">
+                <Accordion type="single" default-value="item-1">
+                    <AccordionItem value="item-1">
+                        <h3>
+                            <AccordionItemTrigger>First item</AccordionItemTrigger>
+                        </h3>
+                        <AccordionItemContent class="animated-content">
+                            <p>First item content.</p>
+                        </AccordionItemContent>
+                    </AccordionItem>
+
+                    <AccordionItem value="item-2">
+                        <h3>
+                            <AccordionItemTrigger>Second item</AccordionItemTrigger>
+                        </h3>
+                        <AccordionItemContent class="animated-content">
+                            <p>Second item content.</p>
+                        </AccordionItemContent>
+                    </AccordionItem>
+                </Accordion>
+            </ConfigProvider>
+        </section>
+
         <!-- Custom attributes -->
         <section>
             <h2>Custom attributes</h2>
@@ -305,6 +362,41 @@ h1 {
 
 h2 {
     font-size: 16px;
+}
+
+h3 {
+    margin: 0;
+    font-size: inherit;
+}
+
+.animated-content[data-state='open'] {
+    animation: slide-in 300ms ease-out;
+}
+
+.animated-content[data-state='closed'] {
+    animation: slide-out 300ms ease-in forwards;
+}
+
+@keyframes slide-in {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slide-out {
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
 }
 
 .controls {

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
+import { provideConfig } from '@lucentis/headless-ui-core'
 import { mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import Accordion from './Accordion.vue'
@@ -472,5 +473,48 @@ describe('Accordion v-model', () => {
         model.value = ['b']
         await nextTick()
         expect(expandedValues(wrapper as unknown as VueWrapper)).toEqual(['b'])
+    })
+})
+
+describe('AccordionItemContent presence', () => {
+    it('is removed from the DOM once the item is collapsed', async () => {
+        const wrapper = mountAccordion({ defaultValue: 'a' })
+        expect(wrapper.findAll('[role="region"]')).toHaveLength(1)
+
+        await triggerOf(wrapper, 'a').trigger('click')
+
+        expect(wrapper.find('[role="region"]').exists()).toBe(false)
+    })
+
+    it('stays mounted during the exit animation', async () => {
+        vi.useFakeTimers()
+        try {
+            const Parent = defineComponent({
+                setup() {
+                    provideConfig({ animationDuration: 200 })
+                    return () =>
+                        h(Accordion, { defaultValue: 'a' }, () =>
+                            h(AccordionItem, { value: 'a' }, () => [
+                                h(AccordionItemTrigger, null, () => 'Trigger a'),
+                                h(AccordionItemContent, null, () => 'Content a'),
+                            ]),
+                        )
+                },
+            })
+            const wrapper = mount(Parent, { attachTo: document.body })
+            mounted.push(wrapper as unknown as VueWrapper)
+
+            await wrapper.get('button').trigger('click')
+
+            const content = wrapper.get('[role="region"]')
+            expect(content.attributes('data-state')).toBe('closed')
+
+            vi.advanceTimersByTime(200)
+            await nextTick()
+
+            expect(wrapper.find('[role="region"]').exists()).toBe(false)
+        } finally {
+            vi.useRealTimers()
+        }
     })
 })

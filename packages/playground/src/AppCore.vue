@@ -192,7 +192,7 @@ const optEs = useSelectOption({ value: 'es', label: 'Spanish' }, select)
         <div>
             <button v-bind="item1.bindings.trigger">Item 1</button>
 
-            <div v-if="item1.state.isExpanded" v-bind="item1.bindings.content">
+            <div v-if="item1.state.isPresent" v-bind="item1.bindings.content">
                 <p>Content for item 1</p>
             </div>
         </div>
@@ -200,7 +200,7 @@ const optEs = useSelectOption({ value: 'es', label: 'Spanish' }, select)
         <div>
             <button v-bind="item2.bindings.trigger">Item 2</button>
 
-            <div v-if="item2.state.isExpanded" v-bind="item2.bindings.content">
+            <div v-if="item2.state.isPresent" v-bind="item2.bindings.content">
                 <p>Content for item 2</p>
             </div>
         </div>
@@ -208,7 +208,7 @@ const optEs = useSelectOption({ value: 'es', label: 'Spanish' }, select)
         <div>
             <button v-bind="item3.bindings.trigger">Item 3</button>
 
-            <div v-if="item3.state.isExpanded" v-bind="item3.bindings.content">
+            <div v-if="item3.state.isPresent" v-bind="item3.bindings.content">
                 <p>Content for item 3</p>
             </div>
         </div>
@@ -216,7 +216,7 @@ const optEs = useSelectOption({ value: 'es', label: 'Spanish' }, select)
         <div>
             <button v-bind="itemBlocked.bindings.trigger">Item: preventDefault in onTriggerClick</button>
 
-            <div v-if="itemBlocked.state.isExpanded" v-bind="itemBlocked.bindings.content">
+            <div v-if="itemBlocked.state.isPresent" v-bind="itemBlocked.bindings.content">
                 <p>Never shown: preventDefault blocks the toggle.</p>
             </div>
         </div>
@@ -224,7 +224,7 @@ const optEs = useSelectOption({ value: 'es', label: 'Spanish' }, select)
         <div>
             <button v-bind="itemAllowed.bindings.trigger">Item: onTriggerClick without preventDefault</button>
 
-            <div v-if="itemAllowed.state.isExpanded" v-bind="itemAllowed.bindings.content">
+            <div v-if="itemAllowed.state.isPresent" v-bind="itemAllowed.bindings.content">
                 <p>The handler runs first, then the toggle.</p>
             </div>
         </div>
@@ -232,7 +232,7 @@ const optEs = useSelectOption({ value: 'es', label: 'Spanish' }, select)
         <div>
             <button v-bind="itemDisabled.bindings.trigger">Item: onTriggerClick on a disabled item</button>
 
-            <div v-if="itemDisabled.state.isExpanded" v-bind="itemDisabled.bindings.content">
+            <div v-if="itemDisabled.state.isPresent" v-bind="itemDisabled.bindings.content">
                 <p>Never shown: the item is disabled, the handler still runs.</p>
             </div>
         </div>

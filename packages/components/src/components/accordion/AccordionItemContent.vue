@@ -10,7 +10,7 @@ const { state, bindings } = useAccordionItemContext()
 </script>
 
 <template>
-    <div v-show="state.isExpanded" v-bind="mergeProps(bindings.content, $attrs)">
+    <div v-if="state.isPresent" v-bind="mergeProps(bindings.content, $attrs)">
         <slot />
     </div>
 </template>

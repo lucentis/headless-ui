@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { defineComponent, nextTick, ref } from 'vue'
 import { mount } from '@vue/test-utils'
+import { provideConfig } from '../../config'
 import { useAccordion } from './useAccordion'
 import { useAccordionItem } from './useAccordionItem'
 import { useAccordionContext } from './AccordionContext'
@@ -331,6 +332,94 @@ describe('useAccordionItem', () => {
         it('trigger aria-controls matches content id', () => {
             const { bindings } = createItemHost({}, { value: 'item-1' })
             expect(bindings.trigger['aria-controls']).toBe(bindings.content.id)
+        })
+    })
+
+    describe('presence', () => {
+        it('isPresent mirrors isExpanded without an animation duration', async () => {
+            const { state, accordion } = createItemHost({}, { value: 'item-1' })
+            expect(state.isPresent).toBe(false)
+
+            accordion.actions.expand('item-1')
+            await nextTick()
+            expect(state.isPresent).toBe(true)
+
+            accordion.actions.collapse('item-1')
+            await nextTick()
+            expect(state.isPresent).toBe(false)
+        })
+
+        describe('with an animation duration', () => {
+            beforeEach(() => {
+                vi.useFakeTimers()
+            })
+
+            afterEach(() => {
+                vi.useRealTimers()
+            })
+
+            function createPresenceHost() {
+                let exposedAccordion: ReturnType<typeof useAccordion>
+                let exposedItem: ReturnType<typeof useAccordionItem>
+
+                // a component cannot inject its own provide, so the config comes from the parent
+                const Child = defineComponent({
+                    setup() {
+                        exposedAccordion = useAccordion({ defaultValue: 'item-1' })
+                        exposedItem = useAccordionItem({ value: 'item-1' }, exposedAccordion)
+                    },
+                    template: '<div />',
+                })
+
+                const Parent = defineComponent({
+                    components: { Child },
+                    setup() {
+                        provideConfig({ animationDuration: 200 })
+                    },
+                    template: '<Child />',
+                })
+
+                mount(Parent)
+                return { accordion: exposedAccordion!, state: exposedItem!.state }
+            }
+
+            it('is present when the item starts expanded', () => {
+                const { state } = createPresenceHost()
+                expect(state.isExpanded).toBe(true)
+                expect(state.isPresent).toBe(true)
+            })
+
+            it('stays present during the exit animation, then unmounts', async () => {
+                const { accordion, state } = createPresenceHost()
+
+                accordion.actions.collapse('item-1')
+                await nextTick()
+                expect(state.isExpanded).toBe(false)
+                expect(state.isPresent).toBe(true)
+
+                vi.advanceTimersByTime(199)
+                await nextTick()
+                expect(state.isPresent).toBe(true)
+
+                vi.advanceTimersByTime(1)
+                await nextTick()
+                expect(state.isPresent).toBe(false)
+            })
+
+            it('cancels the exit when the item expands again', async () => {
+                const { accordion, state } = createPresenceHost()
+
+                accordion.actions.collapse('item-1')
+                await nextTick()
+                vi.advanceTimersByTime(100)
+                accordion.actions.expand('item-1')
+                await nextTick()
+                vi.advanceTimersByTime(300)
+                await nextTick()
+
+                expect(state.isExpanded).toBe(true)
+                expect(state.isPresent).toBe(true)
+            })
         })
     })
 

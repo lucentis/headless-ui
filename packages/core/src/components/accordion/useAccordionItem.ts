@@ -1,8 +1,10 @@
 import { computed, reactive } from 'vue'
 import { useId } from '../../utils/useId'
 import { useDisabled } from '../../utils/useDisabled'
+import { usePresence } from '../../utils/usePresence'
 import { composeHandlers } from '../../utils/eventHandler'
 import { warnDev } from '../../utils/warnDev'
+import { useConfig } from '../../config'
 import { useAccordionContext } from './AccordionContext'
 import type {
     UseAccordionItemProps,
@@ -19,12 +21,14 @@ export function useAccordionItem(props: UseAccordionItemProps, accordion?: Accor
     const ownDisabled = useDisabled(props.disabled)
     const isDisabled = computed(() => accordionApi.state.isDisabled || ownDisabled.value)
     const isExpanded = computed(() => accordionApi.actions.isExpanded(props.value))
+    const isPresent = usePresence(isExpanded, useConfig().animationDuration)
 
     const triggerId = useId('accordion-trigger')
     const contentId = useId('accordion-content')
 
     const state: AccordionItemState = reactive({
         isExpanded,
+        isPresent,
         isDisabled,
     })
 
