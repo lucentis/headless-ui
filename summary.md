@@ -471,6 +471,8 @@ onValueChange
 onCheckedChange
 ```
 
+**Status (component layer):** the components expose these callbacks as `update:` events and models (section 33.1).
+
 ---
 
 # 9. State primitives
@@ -1536,6 +1538,8 @@ on the same behavioral foundation.
 
 **Controlled props.** The API decides between controlled and uncontrolled at setup, from `value !== undefined`. Vue casts an absent `Boolean` prop to `false`, which would make the component always controlled, so a controllable `Boolean` prop declares `undefined` as its default (`open: undefined`). The ref is only created when the prop is defined at setup (`props.open === undefined ? undefined : toRef(() => props.open as boolean)`).
 
+**Models.** A controllable prop is exposed as a model. `open` is `v-model:open` (`update:open`), and the main value of a component is `modelValue` (`v-model`, `update:modelValue`), even though the composable calls it `value`. The component wires the `onOpenChange` or `onValueChange` of the API to `emit` and declares no callback prop. `defineModel` is not used: it keeps its own local state, which would duplicate the state owned by `useControllableState`. A model that is `undefined` at setup is uncontrolled, so a bound ref must be initialized (`''` or `[]` for an accordion).
+
 **Attributes.** A component that owns the bindings of an element sets `inheritAttrs: false` and binds `mergeProps(bindings.x, $attrs)`. Consumer classes, styles and listeners are merged with the generated ones instead of replacing them. A spread (`{ ...bindings.x, ...$attrs }`) is not used.
 
 **Slot props.** Root components expose `state`, `actions` and `bindings` (section 34).
@@ -1936,7 +1940,7 @@ Accordion, AccordionItem, AccordionItemTrigger, AccordionItemContent
 
 Open items, component layer:
 
-- `v-model` is not supported. Controlled state uses `open` / `value` with `onOpenChange` / `onValueChange` props, and `onUpdate:open` / `onUpdate:value` are ignored. Choose between `update:` emits and the current props before the next family. The callbacks are also read once, at setup.
+- `Accordion` emits `string | string[]` whatever its `type`, so a `v-model` bound to a `ref<string>` does not type-check: the ref must be typed `string | string[]`. Generic values (section 6) will remove this.
 - `onTriggerClick` exists on `useCollapsible` and `useAccordionItem` only (section 21.1). `useTrigger` is used by `CollapsibleTrigger` and `AccordionItemTrigger`, and the triggers of Menu, Popover, Select and Tabs reuse it once they have components.
 - `Alert.vue` and `Separator.vue` still spread `...$attrs` after the bindings instead of using `mergeProps`.
 - Accordion items have no `isPresent`: their content uses `v-show` and cannot play an exit animation.

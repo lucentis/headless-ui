@@ -5,9 +5,7 @@ import { Alert } from '@lucentis/headless-ui'
 const isOpen = ref(true)
 
 function handleOpenChange(value: boolean) {
-    console.log('new value:' + value)
-
-    isOpen.value = value
+    console.log('Uncontrolled open change:', value)
 }
 </script>
 
@@ -30,7 +28,7 @@ function handleOpenChange(value: boolean) {
         <section>
             <h2>Uncontrolled state</h2>
 
-            <Alert :on-open-change="handleOpenChange" v-slot="{ state, actions, bindings }">
+            <Alert v-slot="{ state, actions, bindings }" @update:open="handleOpenChange">
                 <div v-bind="bindings.root">
                     <p>Uncontrolled alert.</p>
                     <p>Open: {{ state.isOpen }}</p>
@@ -45,7 +43,7 @@ function handleOpenChange(value: boolean) {
 
             <button type="button" @click="isOpen = true">Reopen alert</button>
 
-            <Alert :open="isOpen">
+            <Alert v-model:open="isOpen">
                 <span> This is a controlled alert. </span>
 
                 <button type="button" @click="isOpen = false">Close</button>

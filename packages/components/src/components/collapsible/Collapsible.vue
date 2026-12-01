@@ -11,7 +11,6 @@ const props = withDefaults(
         open?: boolean
         defaultOpen?: boolean
         disabled?: boolean
-        onOpenChange?: (value: boolean) => void
     }>(),
     {
         // Preserve uncontrolled mode when open is absent.
@@ -19,12 +18,16 @@ const props = withDefaults(
     },
 )
 
+const emit = defineEmits<{
+    'update:open': [value: boolean]
+}>()
+
 const api = useCollapsible({
     // The mode is fixed at setup, so the value is never undefined while controlled.
     open: props.open === undefined ? undefined : toRef(() => props.open as boolean),
     defaultOpen: props.defaultOpen,
     disabled: toRef(props, 'disabled'),
-    onOpenChange: props.onOpenChange,
+    onOpenChange: (value) => emit('update:open', value),
 })
 
 const { state, actions, bindings } = api

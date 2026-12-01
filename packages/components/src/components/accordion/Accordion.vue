@@ -8,18 +8,21 @@ defineOptions({
 
 const props = defineProps<{
     type?: 'single' | 'multiple'
-    value?: string | string[]
+    modelValue?: string | string[]
     defaultValue?: string | string[]
     disabled?: boolean
-    onValueChange?: (value: string | string[]) => void
+}>()
+
+const emit = defineEmits<{
+    'update:modelValue': [value: string | string[]]
 }>()
 
 const api = useAccordion({
     type: toRef(() => props.type ?? 'single'),
-    value: props.value === undefined ? undefined : toRef(() => props.value as string | string[]),
+    value: props.modelValue === undefined ? undefined : toRef(() => props.modelValue as string | string[]),
     defaultValue: props.defaultValue,
     disabled: toRef(props, 'disabled'),
-    onValueChange: props.onValueChange,
+    onValueChange: (value) => emit('update:modelValue', value),
 })
 
 const { state, actions, bindings } = api

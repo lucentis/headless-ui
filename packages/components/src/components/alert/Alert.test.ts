@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { h, nextTick } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 import { mount } from '@vue/test-utils'
 import Alert from './Alert.vue'
 
@@ -99,12 +99,12 @@ describe('Alert', () => {
         expect(wrapper.find('[role="status"]').exists()).toBe(false)
     })
 
-    it('calls onOpenChange when closed', async () => {
+    it('emits update:open when closed', async () => {
         const onOpenChange = vi.fn()
 
         const wrapper = mount(Alert, {
             props: {
-                onOpenChange,
+                'onUpdate:open': onOpenChange,
             },
             slots: {
                 default: ({ actions }: { state: unknown; actions: { close: () => void }; bindings: unknown }) =>
@@ -123,7 +123,7 @@ describe('Alert', () => {
         const wrapper = mount(Alert, {
             props: {
                 open: true,
-                onOpenChange,
+                'onUpdate:open': onOpenChange,
             },
             slots: {
                 default: ({ actions }: { state: unknown; actions: { close: () => void }; bindings: unknown }) =>
@@ -193,5 +193,44 @@ describe('Alert', () => {
         expect(wrapper.attributes('role')).toBe('none')
         expect(wrapper.attributes('aria-live')).toBe('off')
         expect(wrapper.attributes('data-state')).toBe('custom')
+    })
+})
+
+describe('Alert v-model', () => {
+    type SlotProps = { actions: { close: () => void } }
+
+    it('keeps a bound ref in sync in both directions', async () => {
+        const open = ref(true)
+        const Parent = defineComponent({
+            setup() {
+                return () =>
+                    h(
+                        Alert,
+                        { open: open.value, 'onUpdate:open': (value: boolean) => (open.value = value) },
+                        { default: ({ actions }: SlotProps) => h('button', { onClick: actions.close }, 'Close') },
+                    )
+            },
+        })
+        const wrapper = mount(Parent)
+
+        await wrapper.get('button').trigger('click')
+        expect(open.value).toBe(false)
+        expect(wrapper.find('[role="status"]').exists()).toBe(false)
+
+        open.value = true
+        await nextTick()
+        expect(wrapper.find('[role="status"]').exists()).toBe(true)
+    })
+
+    it('emits update:open in uncontrolled mode', async () => {
+        const wrapper = mount(Alert, {
+            slots: {
+                default: ({ actions }: SlotProps) => h('button', { onClick: actions.close }, 'Close'),
+            },
+        })
+
+        await wrapper.get('button').trigger('click')
+
+        expect(wrapper.emitted('update:open')).toEqual([[false]])
     })
 })

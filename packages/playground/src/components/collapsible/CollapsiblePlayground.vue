@@ -35,7 +35,7 @@ function logOnly() {
 
             <button type="button" @click="controlledOpen = false">Close from parent</button>
 
-            <Collapsible :open="controlledOpen" :on-open-change="(value) => (controlledOpen = value)">
+            <Collapsible v-model:open="controlledOpen">
                 <CollapsibleTrigger> Toggle controlled content </CollapsibleTrigger>
 
                 <CollapsibleContent>
@@ -49,7 +49,7 @@ function logOnly() {
         <section>
             <h2>Uncontrolled state</h2>
 
-            <Collapsible :default-open="true" :on-open-change="handleUncontrolledOpenChange" v-slot="{ state }">
+            <Collapsible :default-open="true" v-slot="{ state }" @update:open="handleUncontrolledOpenChange">
                 <CollapsibleTrigger> Toggle uncontrolled content </CollapsibleTrigger>
 
                 <CollapsibleContent>

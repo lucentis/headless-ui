@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { h } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 import { mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import Accordion from './Accordion.vue'
@@ -112,9 +112,9 @@ describe('Accordion', () => {
             expect(expandedValues(wrapper)).toEqual([])
         })
 
-        it('calls onValueChange with a string', async () => {
+        it('emits update:modelValue with a string', async () => {
             const onValueChange = vi.fn()
-            const wrapper = mountAccordion({ onValueChange })
+            const wrapper = mountAccordion({ 'onUpdate:modelValue': onValueChange })
 
             await triggerOf(wrapper, 'a').trigger('click')
 
@@ -145,9 +145,9 @@ describe('Accordion', () => {
             expect(expandedValues(wrapper)).toEqual(['b'])
         })
 
-        it('calls onValueChange with an array', async () => {
+        it('emits update:modelValue with an array', async () => {
             const onValueChange = vi.fn()
-            const wrapper = mountAccordion({ type: 'multiple', onValueChange })
+            const wrapper = mountAccordion({ type: 'multiple', 'onUpdate:modelValue': onValueChange })
 
             await triggerOf(wrapper, 'a').trigger('click')
 
@@ -158,7 +158,7 @@ describe('Accordion', () => {
     describe('controlled', () => {
         it('does not change without updating the prop', async () => {
             const onValueChange = vi.fn()
-            const wrapper = mountAccordion({ value: 'a', onValueChange })
+            const wrapper = mountAccordion({ modelValue: 'a', 'onUpdate:modelValue': onValueChange })
 
             await triggerOf(wrapper, 'b').trigger('click')
 
@@ -167,19 +167,19 @@ describe('Accordion', () => {
         })
 
         it('reacts to prop changes', async () => {
-            const wrapper = mountAccordion({ value: 'a' })
+            const wrapper = mountAccordion({ modelValue: 'a' })
 
-            await wrapper.setProps({ value: 'c' })
+            await wrapper.setProps({ modelValue: 'c' })
             expect(expandedValues(wrapper)).toEqual(['c'])
 
-            await wrapper.setProps({ value: '' })
+            await wrapper.setProps({ modelValue: '' })
             expect(expandedValues(wrapper)).toEqual([])
         })
 
         it('reacts to prop changes in multiple mode', async () => {
-            const wrapper = mountAccordion({ type: 'multiple', value: ['a'] })
+            const wrapper = mountAccordion({ type: 'multiple', modelValue: ['a'] })
 
-            await wrapper.setProps({ value: ['b', 'c'] })
+            await wrapper.setProps({ modelValue: ['b', 'c'] })
 
             expect(expandedValues(wrapper)).toEqual(['b', 'c'])
         })
@@ -416,5 +416,61 @@ describe('AccordionItem', () => {
         expect(() => mount(AccordionItem, { props: { value: 'a' } })).toThrow(
             '[headless-ui] useAccordionContext must be used within an Accordion',
         )
+    })
+})
+
+describe('Accordion v-model', () => {
+    function mountBound(type: 'single' | 'multiple', model: { value: string | string[] }) {
+        const Parent = defineComponent({
+            setup() {
+                return () =>
+                    h(
+                        Accordion,
+                        {
+                            type,
+                            modelValue: model.value,
+                            'onUpdate:modelValue': (value: string | string[]) => (model.value = value),
+                        },
+                        () => [
+                            h(AccordionItem, { value: 'a' }, () => [
+                                h(AccordionItemTrigger, null, () => 'Trigger a'),
+                                h(AccordionItemContent, null, () => 'Content a'),
+                            ]),
+                            h(AccordionItem, { value: 'b' }, () => [
+                                h(AccordionItemTrigger, null, () => 'Trigger b'),
+                                h(AccordionItemContent, null, () => 'Content b'),
+                            ]),
+                        ],
+                    )
+            },
+        })
+        const wrapper = mount(Parent)
+        mounted.push(wrapper as unknown as VueWrapper)
+        return wrapper
+    }
+
+    it('keeps a bound ref in sync in single mode', async () => {
+        const model = ref<string | string[]>('')
+        const wrapper = mountBound('single', model)
+
+        await triggerOf(wrapper as unknown as VueWrapper, 'a').trigger('click')
+        expect(model.value).toBe('a')
+
+        model.value = 'b'
+        await nextTick()
+        expect(expandedValues(wrapper as unknown as VueWrapper)).toEqual(['b'])
+    })
+
+    it('keeps a bound ref in sync in multiple mode', async () => {
+        const model = ref<string | string[]>([])
+        const wrapper = mountBound('multiple', model)
+
+        await triggerOf(wrapper as unknown as VueWrapper, 'a').trigger('click')
+        await triggerOf(wrapper as unknown as VueWrapper, 'b').trigger('click')
+        expect(model.value).toEqual(['a', 'b'])
+
+        model.value = ['b']
+        await nextTick()
+        expect(expandedValues(wrapper as unknown as VueWrapper)).toEqual(['b'])
     })
 })

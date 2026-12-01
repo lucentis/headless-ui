@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { h, nextTick } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 import { mount } from '@vue/test-utils'
 import Collapsible from './Collapsible.vue'
 import CollapsibleTrigger from './CollapsibleTrigger.vue'
@@ -43,20 +43,21 @@ describe('Collapsible', () => {
             expect(wrapper.text()).not.toContain('Content')
         })
 
-        it('calls onOpenChange', async () => {
+        it('emits update:open', async () => {
             const onOpenChange = vi.fn()
-            const wrapper = mountCollapsible({ onOpenChange })
+            const wrapper = mountCollapsible({ 'onUpdate:open': onOpenChange })
 
             await wrapper.get('button').trigger('click')
 
             expect(onOpenChange).toHaveBeenCalledWith(true)
+            expect(wrapper.emitted('update:open')).toEqual([[true]])
         })
     })
 
     describe('controlled', () => {
         it('does not change without updating the prop', async () => {
             const onOpenChange = vi.fn()
-            const wrapper = mountCollapsible({ open: false, onOpenChange })
+            const wrapper = mountCollapsible({ open: false, 'onUpdate:open': onOpenChange })
 
             await wrapper.get('button').trigger('click')
 
@@ -223,5 +224,33 @@ describe('CollapsibleContent', () => {
         expect(() => mount(CollapsibleContent)).toThrow(
             '[headless-ui] useCollapsibleContext must be used within a Collapsible',
         )
+    })
+})
+
+describe('Collapsible v-model', () => {
+    it('keeps a bound ref in sync in both directions', async () => {
+        const open = ref(false)
+        const Parent = defineComponent({
+            setup() {
+                return () =>
+                    h(
+                        Collapsible,
+                        { open: open.value, 'onUpdate:open': (value: boolean) => (open.value = value) },
+                        () => [
+                            h(CollapsibleTrigger, null, () => 'Toggle'),
+                            h(CollapsibleContent, null, () => 'Content'),
+                        ],
+                    )
+            },
+        })
+        const wrapper = mount(Parent)
+
+        await wrapper.get('button').trigger('click')
+        expect(open.value).toBe(true)
+        expect(wrapper.text()).toContain('Content')
+
+        open.value = false
+        await nextTick()
+        expect(wrapper.text()).not.toContain('Content')
     })
 })

@@ -2,17 +2,12 @@
 import { ref } from 'vue'
 import { Accordion, AccordionItem, AccordionItemTrigger, AccordionItemContent } from '@lucentis/headless-ui'
 
-const controlledSingle = ref('item-2')
-const controlledMultiple = ref(['item-1', 'item-3'])
+// a model is typed string | string[] whatever the accordion type, until values are generic
+const controlledSingle = ref<string | string[]>('item-2')
+const controlledMultiple = ref<string | string[]>(['item-1', 'item-3'])
 
-function handleSingleChange(value: string | string[]) {
-    console.log('Controlled single:', value)
-    controlledSingle.value = value as string
-}
-
-function handleMultipleChange(value: string | string[]) {
-    console.log('Controlled multiple:', value)
-    controlledMultiple.value = value as string[]
+function logChange(label: string, value: string | string[]) {
+    console.log(label, value)
 }
 
 const clickLog = ref<string[]>([])
@@ -103,7 +98,11 @@ function logOnly() {
                 <button type="button" @click="controlledSingle = ''">Close all</button>
             </div>
 
-            <Accordion type="single" :value="controlledSingle" :on-value-change="handleSingleChange">
+            <Accordion
+                v-model="controlledSingle"
+                type="single"
+                @update:model-value="logChange('Controlled single:', $event)"
+            >
                 <AccordionItem value="item-1">
                     <AccordionItemTrigger>First item</AccordionItemTrigger>
                     <AccordionItemContent>
@@ -132,7 +131,11 @@ function logOnly() {
                 <button type="button" @click="controlledMultiple = []">Close all</button>
             </div>
 
-            <Accordion type="multiple" :value="controlledMultiple" :on-value-change="handleMultipleChange">
+            <Accordion
+                v-model="controlledMultiple"
+                type="multiple"
+                @update:model-value="logChange('Controlled multiple:', $event)"
+            >
                 <AccordionItem value="item-1">
                     <AccordionItemTrigger>First item</AccordionItemTrigger>
                     <AccordionItemContent>
