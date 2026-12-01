@@ -4,7 +4,7 @@ import pluginVue from 'eslint-plugin-vue'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-    globalIgnores(['**/dist/**', '**/node_modules/**']),
+    globalIgnores(['**/dist/**', '**/node_modules/**', '**/docs/.vitepress/cache/**']),
 
     js.configs.recommended,
     tseslint.configs.recommended,
