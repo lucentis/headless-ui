@@ -28,7 +28,6 @@ export interface DialogBindings {
     overlay: {
         'aria-hidden': true
         'data-state': 'open' | 'closed'
-        onClick: () => void
     }
     content: {
         id: string
@@ -51,4 +50,5 @@ export interface DialogBindings {
 export interface DialogApi extends ComponentApi<DialogState, DialogActions, DialogBindings> {
     /** Attach to the dialog content element. Required for the focus trap and initial focus. */
     contentRef: Ref<HTMLElement | null>
+    triggerRef: Ref<HTMLElement | null>
 }

@@ -148,14 +148,14 @@ describe('useCollapsible', () => {
 
         it('onClick toggles when not disabled', async () => {
             const { state, bindings } = createHost()
-            bindings.trigger.onClick()
+            bindings.trigger.onClick(new MouseEvent('click', { cancelable: true }))
             await nextTick()
             expect(state.isOpen).toBe(true)
         })
 
         it('onClick does nothing when disabled', async () => {
             const { state, bindings } = createHost({ disabled: true })
-            bindings.trigger.onClick()
+            bindings.trigger.onClick(new MouseEvent('click', { cancelable: true }))
             await nextTick()
             expect(state.isOpen).toBe(false)
         })
@@ -178,6 +178,61 @@ describe('useCollapsible', () => {
             actions.toggle()
             await nextTick()
             expect(bindings.content['data-state']).toBe('open')
+        })
+    })
+
+    describe('onTriggerClick', () => {
+        let warnSpy: ReturnType<typeof vi.spyOn>
+
+        beforeEach(() => {
+            warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+        })
+
+        afterEach(() => {
+            warnSpy.mockRestore()
+        })
+
+        function click() {
+            return new MouseEvent('click', { cancelable: true })
+        }
+
+        it('runs the handler with the click event before the toggle', async () => {
+            const openStates: boolean[] = []
+            const events: MouseEvent[] = []
+            const { state, bindings } = createHost({
+                onTriggerClick: (event) => {
+                    openStates.push(state.isOpen)
+                    events.push(event)
+                },
+            })
+            const event = click()
+            bindings.trigger.onClick(event)
+            await nextTick()
+            expect(openStates).toEqual([false])
+            expect(events).toEqual([event])
+            expect(state.isOpen).toBe(true)
+        })
+
+        it('does not toggle when the handler calls preventDefault', async () => {
+            const onOpenChange = vi.fn()
+            const { state, bindings } = createHost({
+                onOpenChange,
+                onTriggerClick: (event) => event.preventDefault(),
+            })
+            bindings.trigger.onClick(click())
+            await nextTick()
+            expect(state.isOpen).toBe(false)
+            expect(onOpenChange).not.toHaveBeenCalled()
+        })
+
+        it('still runs the handler when disabled, without toggling or warning', async () => {
+            const onTriggerClick = vi.fn()
+            const { state, bindings } = createHost({ disabled: true, onTriggerClick })
+            bindings.trigger.onClick(click())
+            await nextTick()
+            expect(onTriggerClick).toHaveBeenCalledTimes(1)
+            expect(state.isOpen).toBe(false)
+            expect(warnSpy).not.toHaveBeenCalled()
         })
     })
 
@@ -259,7 +314,7 @@ describe('useCollapsible', () => {
 
         it('does not warn when the trigger is clicked while disabled', async () => {
             const { bindings } = createHost({ disabled: true })
-            bindings.trigger.onClick()
+            bindings.trigger.onClick(new MouseEvent('click', { cancelable: true }))
             await nextTick()
             expect(warnSpy).not.toHaveBeenCalled()
         })

@@ -35,14 +35,18 @@ export interface AccordionApi extends ComponentApi<AccordionState, AccordionActi
 // --- Item ---
 
 export interface UseAccordionItemProps {
-    /** Identifies the item in the accordion value. */
+    /** Identifies the item in the accordion value. Must stay the same for the lifetime of the item: use a stable `key` when rendering items in a list. */
     value: string
     /** A disabled item blocks its own `expand`, `collapse` and `toggle`. The accordion's `disabled` also applies. */
     disabled?: MaybeRef<boolean>
+    /** Called before the trigger toggles the item. Calling preventDefault() cancels the toggle. */
+    onTriggerClick?: (event: MouseEvent) => void
 }
 
 export interface AccordionItemState {
     isExpanded: boolean
+    /** Stays `true` during the exit animation (`animationDuration` in the config). Use it to render the content. */
+    isPresent: boolean
     isDisabled: boolean
 }
 
@@ -62,7 +66,7 @@ export interface AccordionItemBindings {
         'aria-disabled': true | undefined
         'data-disabled': '' | undefined
         'data-state': 'open' | 'closed'
-        onClick: () => void
+        onClick: (event: MouseEvent) => void
     }
     content: {
         id: string
