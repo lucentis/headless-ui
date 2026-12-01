@@ -2,21 +2,27 @@
 
 Lucentis Headless UI is a Vue 3 library for building accessible user interfaces.
 
-It provides composable APIs for managing component behavior, state, and interactions, along with ready-to-use components built on top of those APIs.
+It provides two complementary layers:
 
-The library is designed to give you control over how your interfaces work and look.
+- **Core** — composable APIs for managing behavior, state, and interactions.
+- **Components** — ready-to-use Vue components built on top of Core.
+
+Both layers let you build interfaces without adopting a specific CSS framework or visual design system.
 
 ## Two ways to use the library
 
-Lucentis Headless UI is organized into two layers: **Core** and **Components**.
-
 ### Core
 
-Core provides composable APIs that handle behavior and state without imposing a visual design.
+Core provides composable APIs without imposing a visual design or predefined markup.
 
-You can use these composables directly in your application, or use them as a foundation for building your own components.
+You can use them directly in your application or build your own components on top of them.
 
-This approach gives you full control over your markup, styling, and component architecture.
+Choose Core when you want to:
+
+- Control your component structure and markup.
+- Build your own design system.
+- Integrate behavior into an existing component architecture.
+- Manage interactions and state without predefined UI.
 
 [Explore Core](/core/)
 
@@ -24,35 +30,32 @@ This approach gives you full control over your markup, styling, and component ar
 
 Components provides ready-to-use Vue components built on top of Core.
 
-They offer a higher level of abstraction while keeping the flexibility to customize their appearance and integrate them into your application.
+They offer a simpler way to use common interface patterns while keeping control over their appearance and styling.
 
-This is the recommended starting point if you want to use existing components rather than build everything yourself.
+Choose Components when you want to:
+
+- Start building interfaces quickly.
+- Use existing Vue components.
+- Rely on built-in behavior and accessibility.
+- Customize the appearance to match your application.
 
 [Explore Components](/components/)
 
-## Which approach should you choose?
+::: tip Not sure where to start?
+Start with **Components** if you want ready-to-use building blocks. Choose **Core** if you prefer to build your own components and control their structure.
+:::
 
-Choose **Core** when:
+## Use both together
 
-- You want complete control over your component structure.
-- You are building your own design system.
-- You need behavior and state management without predefined markup.
-- You want to integrate the library into an existing component architecture.
+Core and Components are not mutually exclusive.
 
-Choose **Components** when:
+You can use ready-to-use components for common interface patterns and use Core directly wherever you need more control.
 
-- You want to get started quickly.
-- You prefer ready-to-use Vue components.
-- You want accessible behavior without implementing it yourself.
-- You need a consistent foundation for your interface.
+## Requirements
 
-You can also combine both approaches depending on your needs.
+Lucentis Headless UI is built for **Vue 3** and uses the Composition API.
 
-## Built for Vue 3
-
-Lucentis Headless UI is built for Vue 3 and uses Vue's Composition API.
-
-It is designed to integrate into existing Vue applications without requiring you to adopt a specific CSS framework or visual design system.
+It does not require a specific CSS framework or styling solution.
 
 ## Next steps
 

@@ -2,7 +2,7 @@
 
 This guide walks you through your first use of Lucentis Headless UI.
 
-You will create a simple button using the Components package, then see how to use the underlying Core composable directly.
+You will create a simple button using the Components package, then use the underlying Core composable directly.
 
 ## Using Components
 
@@ -10,7 +10,7 @@ The Components package provides ready-to-use Vue components.
 
 ### 1. Import the Button component
 
-In a Vue component, import `Button` from the package:
+Import `Button` from the package and use it in your template:
 
 ```vue
 <script setup lang="ts">
@@ -18,7 +18,7 @@ import { Button } from '@lucentis/headless-ui'
 </script>
 
 <template>
-    <Button class="button"> Save changes </Button>
+    <Button class="button">Save changes</Button>
 </template>
 
 <style scoped>
@@ -39,17 +39,23 @@ import { Button } from '@lucentis/headless-ui'
 
 The component provides the button behavior and native button element. You remain in control of its appearance.
 
-### 2. Use its native attributes
+### 2. Use native button attributes
 
-The Button component supports the native button attributes `disabled` and `type`.
+`Button` supports the native `disabled` and `type` attributes:
 
 ```vue
-<template>
-    <Button disabled> Saving... </Button>
+<script setup lang="ts">
+import { Button } from '@lucentis/headless-ui'
+</script>
 
-    <Button type="submit"> Submit </Button>
+<template>
+    <Button disabled>Saving...</Button>
+
+    <Button type="submit">Submit</Button>
 </template>
 ```
+
+The default button type is `button`. Set `type="submit"` when the button should submit a form.
 
 ## Using Core directly
 
@@ -63,6 +69,8 @@ Core composables expose three parts:
 
 ### 1. Import the composable
 
+Use `useButton` to create a button API:
+
 ```vue
 <script setup lang="ts">
 import { useButton } from '@lucentis/headless-ui-core'
@@ -75,9 +83,11 @@ const button = useButton()
 </template>
 ```
 
+The `bindings.root` object provides the attributes needed to reflect the button's disabled state.
+
 ### 2. Control its state
 
-The `useButton` composable accepts a `disabled` option.
+The `useButton` composable accepts a `disabled` option:
 
 ```ts
 const button = useButton({
@@ -85,11 +95,10 @@ const button = useButton({
 })
 ```
 
-Its state and bindings automatically reflect the disabled status.
+You can also provide a reactive value. The composable will keep its state and bindings synchronized with it:
 
-You can also provide a reactive value:
-
-```ts
+```vue
+<script setup lang="ts">
 import { ref } from 'vue'
 import { useButton } from '@lucentis/headless-ui-core'
 
@@ -98,15 +107,18 @@ const isDisabled = ref(false)
 const button = useButton({
     disabled: isDisabled,
 })
-```
+</script>
 
-```vue
 <template>
     <button v-bind="button.bindings.root">Save changes</button>
 
     <button @click="isDisabled = !isDisabled">Toggle disabled</button>
 </template>
 ```
+
+::: tip Bindings are not limited to native elements
+Core exposes the attributes through `bindings.root`, so you can apply them to your own elements and component structures.
+:::
 
 ## What's next?
 

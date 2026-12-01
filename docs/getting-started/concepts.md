@@ -1,9 +1,8 @@
-
 # Core Concepts
 
 Lucentis Headless UI separates component behavior from component presentation.
 
-Understanding this separation helps you choose the right level of abstraction and build interfaces that fit your application.
+Understanding this separation helps you choose the right approach for building interfaces with the library.
 
 ## Behavior and presentation
 
@@ -12,69 +11,110 @@ A user interface component usually combines two concerns:
 - **Behavior:** state management, interactions, accessibility, and coordination between elements.
 - **Presentation:** HTML structure, CSS, visual appearance, and layout.
 
-Lucentis Headless UI keeps these concerns separate.
+Lucentis Headless UI separates these concerns into two layers:
 
-Core handles behavior without imposing a visual design. Components builds on Core to provide ready-to-use Vue components.
+- **Core** handles behavior through composable APIs, without imposing visual design or markup.
+- **Components** provides ready-to-use Vue components built on top of Core.
 
-## Core and Components
+Each layer offers a different way to build your interface.
 
-The library provides two complementary packages.
-
-### Core: composable APIs
+## Core: composable APIs
 
 Core exposes Vue composables that manage the behavior of interface patterns.
 
-A composable can be used directly inside your own Vue components. You remain responsible for the markup and presentation.
+You use these composables inside your own Vue components and decide how to connect their API to your markup.
 
-You can also use Core as the foundation for a custom component library or design system.
+This gives you control over:
 
-### Components: ready-to-use components
+- The HTML structure.
+- The visual appearance and styling.
+- The component architecture.
+- How behavior is integrated into your application.
 
-Components provides Vue components built on top of Core.
+Core is intended for developers who want to build their own components or create a custom design system.
 
-They offer a convenient way to use common interface patterns without implementing their behavior yourself.
+## Components: ready-to-use components
 
-You can use them alongside your own components and styles.
+Components provides ready-to-use Vue components built on top of Core.
+
+They offer a convenient way to use common interface patterns without implementing their behavior and markup yourself.
+
+You remain in control of their appearance through your own styles.
+
+::: tip Which approach should you choose?
+Choose **Core** if you want to build your own components and control their structure and behavior.
+
+Choose **Components** if you prefer ready-to-use building blocks that you can style to match your application.
+:::
 
 ## The composable API
 
 Core composables follow a consistent API organized around three concepts:
 
-| Concept | Responsibility |
-| --- | --- |
-| `state` | Exposes the current state of the behavior |
-| `actions` | Provides operations that change or control the behavior |
-| `bindings` | Provides attributes and event handlers used to connect your markup to the behavior |
+| Part       | Responsibility                                                                 |
+| ---------- | ------------------------------------------------------------------------------ |
+| `state`    | Exposes reactive information about the current behavior.                       |
+| `actions`  | Provides the operations available to control or change the behavior.           |
+| `bindings` | Provides attributes and event handlers to connect your markup to the behavior. |
 
-This separation makes the API easier to understand and allows you to decide how each part is used in your own components.
+For example, a composable may expose a disabled state through `state` and provide the corresponding attributes through `bindings`.
 
-Refer to the individual composable documentation for the exact state, actions, and bindings available.
+```ts
+const button = useButton({
+    disabled: true,
+})
+```
+
+You can then apply its bindings to your own element:
+
+```vue
+<button v-bind="button.bindings.root">
+    Save changes
+</button>
+```
+
+The exact properties available in each part depend on the composable.
+
+::: info Not every composable needs actions
+Some behaviors are entirely driven by their options or reactive state. In those cases, the `actions` object may be empty.
+:::
+
+Refer to each composable's API reference for its exact state, actions, and bindings.
 
 ## Composition
 
 Interface patterns are often made of several cooperating elements.
 
-For example, an accordion contains a root element, items, triggers, and content panels.
+For example, an accordion contains a root element, items, triggers, and content panels. These elements need to coordinate their behavior.
 
-Core provides composables for these different parts. They can work together through the parent composable API, allowing you to build a component structure that matches your needs.
+Core supports composing APIs so that related elements can share the necessary state and behavior.
 
-This approach keeps the behavior reusable without forcing a particular component hierarchy or visual structure.
+There are two ways to organize this composition:
+
+- **Within the same component:** create the parent API and pass it to child composables.
+- **Across separate Vue components:** use the provided context helpers to share the parent API through the component hierarchy.
+
+This allows you to organize your implementation according to your component architecture, without imposing a particular visual structure.
+
+See the [Core documentation](/core/) for composables that use these composition patterns.
 
 ## Vue integration
 
-Lucentis Headless UI is built for Vue 3 and uses the Composition API.
+Lucentis Headless UI is built for **Vue 3** and uses the Composition API.
 
-Its composables are designed to work with Vue's reactivity system and can be integrated into components using `<script setup>` or the standard `setup()` function.
+Its composables and components integrate with Vue's reactivity system and can be used in components with either:
+
+- `<script setup>`
+- The standard `setup()` function.
 
 The library does not require a specific CSS framework or styling solution.
 
-## Choosing the right level
+## Choosing the right approach
 
-Use Core when you want to control the markup, styling, and component architecture yourself.
-
-Use Components when you want ready-to-use building blocks.
-
-You can combine both packages in the same application whenever that makes sense.
+| Choose         | When you want to...                                                 |
+| -------------- | ------------------------------------------------------------------- |
+| **Core**       | Build your own components and control their structure and behavior. |
+| **Components** | Use ready-to-use building blocks and customize their appearance.    |
 
 ## Next steps
 

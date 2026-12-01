@@ -1,16 +1,13 @@
-
 # Installation
 
-Lucentis Headless UI is distributed as two separate packages:
+Lucentis Headless UI is distributed as two packages:
 
 - `@lucentis/headless-ui-core` provides composable APIs and utilities.
-- `@lucentis/headless-ui` provides ready-to-use Vue components and depends on Core.
-
-Both packages require Vue 3.5.32 or a compatible version.
+- `@lucentis/headless-ui` provides ready-to-use Vue components built on top of Core.
 
 ## Prerequisites
 
-Before installing Lucentis Headless UI, make sure your project uses Vue 3.
+Before installing Lucentis Headless UI, make sure your project uses **Vue 3.5.32 or later**.
 
 If Vue is not already installed:
 
@@ -32,7 +29,7 @@ yarn add vue
 
 ## Install Core
 
-If you only need the composable APIs and utilities, install Core:
+If you want to use composable APIs and utilities directly, install Core:
 
 ::: code-group
 
@@ -52,7 +49,7 @@ yarn add @lucentis/headless-ui-core
 
 ## Install Components
 
-If you want to use the ready-to-use components, install:
+If you want to use the ready-to-use Vue components, install:
 
 ::: code-group
 
@@ -70,16 +67,20 @@ yarn add @lucentis/headless-ui
 
 :::
 
-The Components package depends on Core, so its dependency is installed automatically. You do not need to install Core separately.
+::: tip Core is installed automatically
+The Components package depends on Core. Installing `@lucentis/headless-ui` automatically installs `@lucentis/headless-ui-core` as a dependency.
 
-## Choose your approach
+You do not need to install Core separately unless you also want to import its APIs directly.
+:::
 
-| Package | Use case |
-| --- | --- |
+## Choose your package
+
+| Package                      | Use case                               |
+| ---------------------------- | -------------------------------------- |
 | `@lucentis/headless-ui-core` | Use composables and utilities directly |
-| `@lucentis/headless-ui` | Use ready-to-use components |
+| `@lucentis/headless-ui`      | Use ready-to-use components            |
 
-You can also install both packages if you want to combine ready-to-use components with Core APIs.
+You can install both packages if you want to combine ready-to-use components with direct access to Core APIs.
 
 ## Next steps
 
