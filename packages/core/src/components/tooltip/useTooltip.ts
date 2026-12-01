@@ -49,7 +49,7 @@ export function useTooltip(props: UseTooltipProps = {}): TooltipApi {
         clearTimers()
 
         const delay = props.delayDuration ?? DEFAULT_DELAY
-        if (delay === 0) {
+        if (toValue(delay) === 0) {
             openIfEnabled()
             return
         }

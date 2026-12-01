@@ -1,4 +1,3 @@
-
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { h } from 'vue'
 import { mount } from '@vue/test-utils'
@@ -189,10 +188,13 @@ describe('TooltipTrigger', () => {
     })
 
     it('forwards class and attributes', () => {
-        const wrapper = mountTooltip({}, {
-            class: 'trigger',
-            'data-testid': 'trigger',
-        })
+        const wrapper = mountTooltip(
+            {},
+            {
+                class: 'trigger',
+                'data-testid': 'trigger',
+            },
+        )
 
         const trigger = wrapper.get('button')
 
@@ -201,19 +203,13 @@ describe('TooltipTrigger', () => {
     })
 
     it('throws outside a Tooltip', () => {
-        expect(() => mount(TooltipTrigger)).toThrow(
-            '[headless-ui] useTooltipContext must be used within a Tooltip',
-        )
+        expect(() => mount(TooltipTrigger)).toThrow('[headless-ui] useTooltipContext must be used within a Tooltip')
     })
 })
 
 describe('TooltipContent', () => {
     it('forwards class and attributes', () => {
-        const wrapper = mountTooltip(
-            { defaultOpen: true },
-            {},
-            { class: 'content', 'data-testid': 'content' },
-        )
+        const wrapper = mountTooltip({ defaultOpen: true }, {}, { class: 'content', 'data-testid': 'content' })
 
         const content = wrapper.get('[role="tooltip"]')
 
@@ -228,8 +224,6 @@ describe('TooltipContent', () => {
     })
 
     it('throws outside a Tooltip', () => {
-        expect(() => mount(TooltipContent)).toThrow(
-            '[headless-ui] useTooltipContext must be used within a Tooltip',
-        )
+        expect(() => mount(TooltipContent)).toThrow('[headless-ui] useTooltipContext must be used within a Tooltip')
     })
 })
