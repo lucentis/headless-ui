@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { toRef } from 'vue'
+import { mergeProps, toRef } from 'vue'
 import { useSeparator } from '@lucentis/headless-ui-core'
 
 defineOptions({
@@ -24,10 +24,5 @@ const { bindings } = useSeparator({
 </script>
 
 <template>
-    <div
-        v-bind="{
-            ...bindings.root,
-            ...$attrs,
-        }"
-    />
+    <div v-bind="mergeProps(bindings.root, $attrs)" />
 </template>

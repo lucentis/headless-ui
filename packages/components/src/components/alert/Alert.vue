@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { toRef } from 'vue'
+import { mergeProps, toRef } from 'vue'
 import { useAlert } from '@lucentis/headless-ui-core'
 
 defineOptions({
@@ -36,13 +36,7 @@ defineExpose({ state, actions, bindings })
 </script>
 
 <template>
-    <div
-        v-if="state.isPresent"
-        v-bind="{
-            ...bindings.root,
-            ...$attrs,
-        }"
-    >
+    <div v-if="state.isPresent" v-bind="mergeProps(bindings.root, $attrs)">
         <slot :state="state" :actions="actions" :bindings="bindings" />
     </div>
 </template>
