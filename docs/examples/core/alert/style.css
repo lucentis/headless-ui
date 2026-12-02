@@ -1,0 +1,117 @@
+.alert-demo {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+    max-width: 460px;
+}
+
+.alert-demo__stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100px;
+}
+
+.alert-demo__message {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid #dbe3ed;
+    border-radius: 9px;
+    background: #f8fafc;
+    color: #334155;
+}
+
+.alert-demo__message.is-alert {
+    border-color: #f0caca;
+    background: #fff7f7;
+}
+
+.alert-demo__indicator {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin-top: 5px;
+    border-radius: 50%;
+    background: #6b8bb8;
+}
+
+.alert-demo__message.is-alert .alert-demo__indicator {
+    background: #d66b6b;
+}
+
+.alert-demo__text {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.alert-demo__text strong {
+    color: #334155;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.alert-demo__text span {
+    color: #64748b;
+}
+
+.alert-demo__empty {
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.alert-demo__controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}
+
+.alert-demo__controls button {
+    padding: 7px 11px;
+    border: 1px solid #dbe3ed;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #526b8f;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.alert-demo__controls button:hover,
+.alert-demo__controls button[aria-pressed='true'] {
+    border-color: #9aacc4;
+    background: #f1f5f9;
+    color: #435b7d;
+}
+
+.alert-demo__controls .alert-demo__action {
+    border-color: #526b8f;
+    background: #526b8f;
+    color: #ffffff;
+}
+
+.alert-demo__controls .alert-demo__action:hover {
+    border-color: #435b7d;
+    background: #435b7d;
+}
+
+.alert-demo__state {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 18px;
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+.alert-demo__state strong {
+    color: #526b8f;
+    font-weight: 600;
+}

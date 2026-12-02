@@ -12,25 +12,11 @@ import { useAlert } from '@lucentis/headless-ui-core'
 
 ## Usage
 
-```vue
-<script setup lang="ts">
-import { useAlert } from '@lucentis/headless-ui-core'
-
-const alert = useAlert()
-</script>
-
-<template>
-    <div v-if="alert.state.isPresent" v-bind="alert.bindings.root">Your changes have been saved.</div>
-
-    <button type="button" @click="alert.actions.close()">Dismiss</button>
-</template>
-```
+<AlertExample />
 
 By default, the alert is open.
 
-::: tip Rendering the alert
-Use `state.isPresent` to control whether the alert is rendered. This also allows exit animations to finish before the element is removed.
-:::
+Use `state.isPresent` to control rendering. It remains `true` during the exit animation, allowing the element to stay mounted until the animation finishes.
 
 ## Visibility
 
@@ -38,7 +24,7 @@ Use `state.isPresent` to control whether the alert is rendered. This also allows
 
 ### Uncontrolled state
 
-Use `defaultOpen` to define the initial visibility. The default value is `true`.
+Use `defaultOpen` to define the initial visibility. Its default value is `true`.
 
 ```ts
 const alert = useAlert({
@@ -53,7 +39,7 @@ The `open` and `close` actions update the internal state.
 
 ### Controlled state
 
-Pass `open` to control visibility externally. You can also provide `onOpenChange` to be notified when the alert requests a state change.
+Pass `open` to control visibility externally. Provide `onOpenChange` to be notified when the alert requests a state change.
 
 ```vue
 <script setup lang="ts">
@@ -102,7 +88,7 @@ Available values:
 
 The default role is `status`.
 
-The `role` option also accepts a reactive ref, so the announcement mode can change reactively.
+The `role` option accepts a reactive ref, so the announcement mode can change reactively.
 
 ::: tip Choosing an announcement role
 Use `status` for routine updates that should not interrupt the user. Reserve `alert` for urgent information that needs immediate attention.
