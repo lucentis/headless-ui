@@ -1,5 +1,6 @@
 import DefaultTheme from 'vitepress/theme'
 import ButtonExample from './components/demos/ButtonExample.vue'
+import SeparatorExample from './components/demos/SeparatorExample.vue'
 import './style.css'
 
 export default {
@@ -7,5 +8,6 @@ export default {
 
     enhanceApp({ app }) {
         app.component('ButtonExample', ButtonExample)
+        app.component('SeparatorExample', SeparatorExample)
     },
 }
