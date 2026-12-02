@@ -20,57 +20,7 @@ import { useTabs, useTabsTrigger, useTabsPanel } from '@lucentis/headless-ui-cor
 
 Create a Tabs instance, then create its triggers and panels.
 
-```vue
-<script setup lang="ts">
-import { useTabs, useTabsTrigger, useTabsPanel } from '@lucentis/headless-ui-core'
-
-const tabs = useTabs({
-    defaultValue: 'account',
-})
-
-const accountTrigger = useTabsTrigger(
-    {
-        value: 'account',
-    },
-    tabs,
-)
-
-const securityTrigger = useTabsTrigger(
-    {
-        value: 'security',
-    },
-    tabs,
-)
-
-const accountPanel = useTabsPanel(
-    {
-        value: 'account',
-    },
-    tabs,
-)
-
-const securityPanel = useTabsPanel(
-    {
-        value: 'security',
-    },
-    tabs,
-)
-</script>
-
-<template>
-    <div>
-        <div v-bind="tabs.bindings.list">
-            <button ref="accountTrigger.triggerRef" v-bind="accountTrigger.bindings.trigger">Account</button>
-
-            <button ref="securityTrigger.triggerRef" v-bind="securityTrigger.bindings.trigger">Security</button>
-        </div>
-
-        <section v-if="accountPanel.state.isSelected" v-bind="accountPanel.bindings.panel">Account settings</section>
-
-        <section v-if="securityPanel.state.isSelected" v-bind="securityPanel.bindings.panel">Security settings</section>
-    </div>
-</template>
-```
+<TabsExample />
 
 Each trigger and panel must use the same value to establish their relationship.
 

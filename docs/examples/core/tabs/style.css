@@ -1,0 +1,110 @@
+.tabs-demo {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    max-width: 460px;
+}
+
+.tabs-demo__list {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    background: #f8fafc;
+}
+
+.tabs-demo__trigger {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+        color 0.15s ease,
+        background 0.15s ease,
+        border-color 0.15s ease;
+}
+
+.tabs-demo__trigger:hover:not(:disabled):not([data-state='active']) {
+    background: #eef2f7;
+    color: #435b7d;
+}
+
+.tabs-demo__trigger[data-state='active'] {
+    border-color: #dbe3ed;
+    background: #ffffff;
+    color: #334155;
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 5%);
+}
+
+.tabs-demo__trigger:focus-visible {
+    outline: 2px solid #7893b8;
+    outline-offset: 2px;
+}
+
+.tabs-demo__trigger:disabled,
+.tabs-demo__trigger[data-disabled] {
+    color: #b0bac8;
+    cursor: not-allowed;
+}
+
+.tabs-demo__panel {
+    min-height: 112px;
+    padding: 18px;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    background: #ffffff;
+}
+
+.tabs-demo__panel [role='tabpanel'] {
+    outline: none;
+}
+
+.tabs-demo__panel strong {
+    display: block;
+    margin-bottom: 7px;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.tabs-demo__panel p {
+    margin: 0;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.tabs-demo__state {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 18px;
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+.tabs-demo__state strong {
+    color: #526b8f;
+    font-weight: 600;
+}
+
+@media (max-width: 380px) {
+    .tabs-demo__list {
+        flex-wrap: wrap;
+    }
+
+    .tabs-demo__trigger {
+        flex: 1 1 40%;
+    }
+}
