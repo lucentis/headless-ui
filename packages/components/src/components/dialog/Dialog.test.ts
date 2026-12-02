@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { h, nextTick } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 import { mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import Dialog from './Dialog.vue'
@@ -75,9 +75,9 @@ describe('Dialog', () => {
             expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
         })
 
-        it('calls onOpenChange', async () => {
+        it('emits update:open', async () => {
             const onOpenChange = vi.fn()
-            const wrapper = mountDialog({ onOpenChange })
+            const wrapper = mountDialog({ 'onUpdate:open': onOpenChange })
 
             await wrapper.get('button').trigger('click')
 
@@ -88,7 +88,7 @@ describe('Dialog', () => {
     describe('controlled', () => {
         it('does not change without updating the prop', async () => {
             const onOpenChange = vi.fn()
-            const wrapper = mountDialog({ open: false, onOpenChange })
+            const wrapper = mountDialog({ open: false, 'onUpdate:open': onOpenChange })
 
             await wrapper.get('button').trigger('click')
 
@@ -371,5 +371,30 @@ describe('DialogContent', () => {
 
     it('throws outside a Dialog', () => {
         expect(() => mount(DialogContent)).toThrow('[headless-ui] useDialogContext must be used within a Dialog')
+    })
+})
+
+describe('Dialog v-model', () => {
+    it('keeps a bound ref in sync in both directions', async () => {
+        const open = ref(false)
+        const Parent = defineComponent({
+            setup() {
+                return () =>
+                    h(Dialog, { open: open.value, 'onUpdate:open': (value: boolean) => (open.value = value) }, () => [
+                        h(DialogTrigger, null, () => 'Trigger'),
+                        h(DialogContent, null, () => 'Content'),
+                    ])
+            },
+        })
+        const wrapper = mount(Parent, { attachTo: document.body })
+        mounted.push(wrapper as unknown as VueWrapper)
+
+        await wrapper.get('button').trigger('click')
+        expect(open.value).toBe(true)
+        expect(wrapper.find('[role="dialog"]').exists()).toBe(true)
+
+        open.value = false
+        await nextTick()
+        expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
     })
 })

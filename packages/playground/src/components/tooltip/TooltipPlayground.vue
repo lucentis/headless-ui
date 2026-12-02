@@ -62,7 +62,7 @@ function handleControlledOpenChange(value: boolean) {
                 <button type="button" @click="controlledOpen = false">Close from parent</button>
             </div>
 
-            <Tooltip :open="controlledOpen" :on-open-change="handleControlledOpenChange" :delay-duration="0">
+            <Tooltip :open="controlledOpen" :delay-duration="0" @update:open="handleControlledOpenChange">
                 <TooltipTrigger> Controlled trigger </TooltipTrigger>
 
                 <TooltipContent class="tooltip-content"> The parent owns the open state </TooltipContent>

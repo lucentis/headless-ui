@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { h, nextTick } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 import { mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import Popover from './Popover.vue'
@@ -59,9 +59,9 @@ describe('Popover', () => {
             expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
         })
 
-        it('calls onOpenChange', async () => {
+        it('emits update:open', async () => {
             const onOpenChange = vi.fn()
-            const wrapper = mountPopover({ onOpenChange })
+            const wrapper = mountPopover({ 'onUpdate:open': onOpenChange })
 
             await wrapper.get('button').trigger('click')
 
@@ -72,7 +72,7 @@ describe('Popover', () => {
     describe('controlled', () => {
         it('does not change without updating the prop', async () => {
             const onOpenChange = vi.fn()
-            const wrapper = mountPopover({ open: false, onOpenChange })
+            const wrapper = mountPopover({ open: false, 'onUpdate:open': onOpenChange })
 
             await wrapper.get('button').trigger('click')
 
@@ -298,5 +298,30 @@ describe('PopoverContent', () => {
 
     it('throws outside a Popover', () => {
         expect(() => mount(PopoverContent)).toThrow('[headless-ui] usePopoverContext must be used within a Popover')
+    })
+})
+
+describe('Popover v-model', () => {
+    it('keeps a bound ref in sync in both directions', async () => {
+        const open = ref(false)
+        const Parent = defineComponent({
+            setup() {
+                return () =>
+                    h(Popover, { open: open.value, 'onUpdate:open': (value: boolean) => (open.value = value) }, () => [
+                        h(PopoverTrigger, null, () => 'Trigger'),
+                        h(PopoverContent, null, () => 'Content'),
+                    ])
+            },
+        })
+        const wrapper = mount(Parent, { attachTo: document.body })
+        mounted.push(wrapper as unknown as VueWrapper)
+
+        await wrapper.get('button').trigger('click')
+        expect(open.value).toBe(true)
+        expect(wrapper.text()).toContain('Content')
+
+        open.value = false
+        await nextTick()
+        expect(wrapper.text()).not.toContain('Content')
     })
 })

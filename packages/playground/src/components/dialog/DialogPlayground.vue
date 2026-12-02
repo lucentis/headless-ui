@@ -4,8 +4,7 @@ import { Dialog, DialogTrigger, DialogOverlay, DialogContent } from '@lucentis/h
 
 const controlledOpen = ref(false)
 
-function handleControlledOpenChange(value: boolean) {
-    controlledOpen.value = value
+function logControlledChange(value: boolean) {
     console.log('Controlled dialog:', value)
 }
 
@@ -78,8 +77,8 @@ function handleTriggerClick() {
             </div>
 
             <Dialog
-                :open="controlledOpen"
-                :on-open-change="handleControlledOpenChange"
+                v-model:open="controlledOpen"
+                @update:open="logControlledChange"
                 v-slot="{ state, actions, bindings }"
             >
                 <DialogTrigger>Open with trigger</DialogTrigger>

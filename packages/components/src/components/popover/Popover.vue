@@ -10,17 +10,20 @@ const props = withDefaults(
     defineProps<{
         open?: boolean
         defaultOpen?: boolean
-        onOpenChange?: (value: boolean) => void
     }>(),
     {
         open: undefined,
     },
 )
 
+const emit = defineEmits<{
+    'update:open': [value: boolean]
+}>()
+
 const api = usePopover({
     open: props.open === undefined ? undefined : toRef(() => props.open as boolean),
     defaultOpen: props.defaultOpen,
-    onOpenChange: props.onOpenChange,
+    onOpenChange: (value) => emit('update:open', value),
 })
 
 const { state, actions, bindings, triggerRef, contentRef } = api

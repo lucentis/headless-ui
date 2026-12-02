@@ -13,7 +13,6 @@ const props = withDefaults(
         delayDuration?: number
         disabled?: boolean
         closeOnEscape?: boolean
-        onOpenChange?: (value: boolean) => void
     }>(),
     {
         open: undefined,
@@ -23,13 +22,18 @@ const props = withDefaults(
     },
 )
 
+const emit = defineEmits<{
+    'update:open': [value: boolean]
+}>()
+
 const api = useTooltip({
     open: props.open === undefined ? undefined : toRef(() => props.open as boolean),
     defaultOpen: props.defaultOpen,
+    // undefined is handled by the API: it falls back to its defaults
     delayDuration: props.delayDuration,
     disabled: props.disabled,
     closeOnEscape: props.closeOnEscape === undefined ? undefined : toRef(() => props.closeOnEscape as boolean),
-    onOpenChange: props.onOpenChange,
+    onOpenChange: (value) => emit('update:open', value),
 })
 
 const { state, actions, bindings } = api

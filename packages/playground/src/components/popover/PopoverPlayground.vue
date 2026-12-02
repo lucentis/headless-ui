@@ -56,7 +56,7 @@ function handleControlledOpenChange(value: boolean) {
                 <button type="button" @click="controlledOpen = false">Close from parent</button>
             </div>
 
-            <Popover :open="controlledOpen" :on-open-change="handleControlledOpenChange" v-slot="{ state, actions }">
+            <Popover :open="controlledOpen" v-slot="{ state, actions }" @update:open="handleControlledOpenChange">
                 <PopoverTrigger>Open with trigger</PopoverTrigger>
 
                 <PopoverContent class="popover-content">

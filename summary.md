@@ -1552,7 +1552,7 @@ on the same behavioral foundation.
 
 **Controlled props.** The API decides between controlled and uncontrolled at setup, from `value !== undefined`. Vue casts an absent `Boolean` prop to `false`, which would make the component always controlled, so a controllable `Boolean` prop declares `undefined` as its default (`open: undefined`). The ref is only created when the prop is defined at setup (`props.open === undefined ? undefined : toRef(() => props.open as boolean)`).
 
-**Models.** A controllable prop is exposed as a model. `open` is `v-model:open` (`update:open`), and the main value of a component is `modelValue` (`v-model`, `update:modelValue`), even though the composable calls it `value`. The component wires the `onOpenChange` or `onValueChange` of the API to `emit` and declares no callback prop. `defineModel` is not used: it keeps its own local state, which would duplicate the state owned by `useControllableState`. A model that is `undefined` at setup is uncontrolled, so a bound ref must be initialized (`''` or `[]` for an accordion).
+**Models.** A controllable prop is exposed as a model. `open` is `v-model:open` (`update:open`), and the main value of a component is `modelValue` (`v-model`, `update:modelValue`), even though the composable calls it `value`. The component wires the `onOpenChange` or `onValueChange` of the API to `emit` and declares no callback prop. `defineModel` is not used: it keeps its own local state, which would duplicate the state owned by `useControllableState`. A model that is `undefined` at setup is uncontrolled, so a bound ref must be initialized (`''` or `[]` for an accordion). The API dev warning about a controlled value without a change callback is not raised at the component layer, because the component always emits.
 
 **Attributes.** A component that owns the bindings of an element sets `inheritAttrs: false` and binds `mergeProps(bindings.x, $attrs)`. Consumer classes, styles and listeners are merged with the generated ones instead of replacing them. A spread (`{ ...bindings.x, ...$attrs }`) is not used.
 
@@ -1950,6 +1950,9 @@ Separator
 Alert
 Collapsible, CollapsibleTrigger, CollapsibleContent
 Accordion, AccordionItem, AccordionItemTrigger, AccordionItemContent
+Dialog, DialogTrigger, DialogOverlay, DialogContent
+Popover, PopoverTrigger, PopoverContent
+Tooltip, TooltipTrigger, TooltipContent
 ```
 
 Open items, component layer:

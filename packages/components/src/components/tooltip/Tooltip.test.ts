@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { h } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 import { mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import Tooltip from './Tooltip.vue'
@@ -100,9 +100,9 @@ describe('Tooltip', () => {
             expect(wrapper.find('[role="tooltip"]').exists()).toBe(false)
         })
 
-        it('calls onOpenChange', async () => {
+        it('emits update:open', async () => {
             const onOpenChange = vi.fn()
-            const wrapper = mountTooltip({ delayDuration: 0, onOpenChange })
+            const wrapper = mountTooltip({ delayDuration: 0, 'onUpdate:open': onOpenChange })
 
             await wrapper.get('button').trigger('pointerenter')
 
@@ -116,7 +116,7 @@ describe('Tooltip', () => {
             const wrapper = mountTooltip({
                 open: false,
                 delayDuration: 0,
-                onOpenChange,
+                'onUpdate:open': onOpenChange,
             })
 
             await wrapper.get('button').trigger('pointerenter')
@@ -225,5 +225,35 @@ describe('TooltipContent', () => {
 
     it('throws outside a Tooltip', () => {
         expect(() => mount(TooltipContent)).toThrow('[headless-ui] useTooltipContext must be used within a Tooltip')
+    })
+})
+
+describe('Tooltip v-model', () => {
+    it('keeps a bound ref in sync in both directions', async () => {
+        const open = ref(false)
+        const Parent = defineComponent({
+            setup() {
+                return () =>
+                    h(
+                        Tooltip,
+                        {
+                            open: open.value,
+                            delayDuration: 0,
+                            'onUpdate:open': (value: boolean) => (open.value = value),
+                        },
+                        () => [h(TooltipTrigger, null, () => 'Trigger'), h(TooltipContent, null, () => 'Content')],
+                    )
+            },
+        })
+        const wrapper = mount(Parent)
+        mounted.push(wrapper as unknown as VueWrapper)
+
+        await wrapper.get('button').trigger('pointerenter')
+        expect(open.value).toBe(true)
+        expect(wrapper.find('[role="tooltip"]').exists()).toBe(true)
+
+        open.value = false
+        await nextTick()
+        expect(wrapper.find('[role="tooltip"]').exists()).toBe(false)
     })
 })

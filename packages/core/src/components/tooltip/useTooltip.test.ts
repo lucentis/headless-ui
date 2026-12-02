@@ -167,6 +167,34 @@ describe('useTooltip', () => {
         })
     })
 
+    describe('delayDuration as a ref', () => {
+        it('reads the latest value on each hover', async () => {
+            const delayDuration = ref(700)
+            const { state, bindings, wrapper } = createHost({ delayDuration })
+
+            delayDuration.value = 100
+            bindings.trigger.onPointerenter()
+
+            vi.advanceTimersByTime(100)
+            await nextTick()
+            expect(state.isOpen).toBe(true)
+
+            wrapper.unmount()
+        })
+
+        it('opens immediately when the ref is 0', async () => {
+            const delayDuration = ref(700)
+            const { state, bindings, wrapper } = createHost({ delayDuration })
+
+            delayDuration.value = 0
+            bindings.trigger.onPointerenter()
+            await nextTick()
+            expect(state.isOpen).toBe(true)
+
+            wrapper.unmount()
+        })
+    })
+
     describe('bindings.trigger', () => {
         it('data-state reflects isOpen', async () => {
             const { bindings, actions, wrapper } = createHost()

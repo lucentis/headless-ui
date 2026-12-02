@@ -11,7 +11,6 @@ const props = withDefaults(
         open?: boolean
         defaultOpen?: boolean
         modal?: boolean
-        onOpenChange?: (value: boolean) => void
     }>(),
     {
         open: undefined,
@@ -19,11 +18,15 @@ const props = withDefaults(
     },
 )
 
+const emit = defineEmits<{
+    'update:open': [value: boolean]
+}>()
+
 const api = useDialog({
     open: props.open === undefined ? undefined : toRef(() => props.open as boolean),
     defaultOpen: props.defaultOpen,
     modal: toRef(() => props.modal as boolean),
-    onOpenChange: props.onOpenChange,
+    onOpenChange: (value) => emit('update:open', value),
 })
 
 const { state, actions, bindings, contentRef } = api
