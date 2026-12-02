@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { codeToHtml } from 'shiki'
+import { transformerNotationHighlight } from '@shikijs/transformers'
 
 type Tab = 'preview' | 'vue' | 'css'
 type VueLanguage = 'typescript' | 'javascript'
@@ -21,11 +22,7 @@ const currentCode = computed(() => {
     return vueLanguage.value === 'typescript' ? props.typescript : props.javascript
 })
 
-const currentLanguage = computed(() => {
-    if (activeTab.value === 'css') return 'css'
-
-    return vueLanguage.value === 'typescript' ? 'vue' : 'vue'
-})
+const currentLanguage = computed(() => (activeTab.value === 'css' ? 'css' : 'vue'))
 
 watch(
     [currentCode, currentLanguage],
@@ -33,13 +30,22 @@ watch(
         highlightedCode.value = await codeToHtml(source, {
             lang: language,
             theme: 'github-light',
+            transformers: [
+                transformerNotationHighlight({
+                    matchAlgorithm: 'v3',
+                }),
+            ],
         })
     },
     { immediate: true },
 )
 
 async function copyCode() {
-    await navigator.clipboard.writeText(currentCode.value)
+    const cleanCode = currentCode.value
+        .replace(/[ \t]*\/\/ \[!code highlight\]/g, '')
+        .replace(/[ \t]*<!-- \[!code highlight\] -->/g, '')
+
+    await navigator.clipboard.writeText(cleanCode)
 }
 </script>
 
@@ -218,6 +224,14 @@ async function copyCode() {
     font-family: var(--vp-font-family-mono);
 }
 
+.example-code :deep(.line.highlighted) {
+    display: inline-block;
+    width: 100%;
+    margin: 0 -24px;
+    padding: 0 24px;
+    background: var(--vp-code-line-highlight-color);
+}
+
 @media (max-width: 640px) {
     .example-header {
         padding: 0 8px;
@@ -233,6 +247,11 @@ async function copyCode() {
 
     .example-code :deep(pre) {
         padding: 16px;
+    }
+
+    .example-code :deep(.line.highlighted) {
+        margin: 0 -16px;
+        padding: 0 16px;
     }
 }
 </style>

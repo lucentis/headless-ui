@@ -5,6 +5,7 @@ import { useSeparator } from '@lucentis/headless-ui-core'
 const orientation = ref<'horizontal' | 'vertical'>('horizontal')
 const decorative = ref(false)
 
+// [!code highlight:4]
 const separator = useSeparator({
     orientation,
     decorative,
@@ -19,6 +20,7 @@ const separator = useSeparator({
                 <span class="separator-demo__description">Personal details</span>
             </div>
 
+            <!-- [!code highlight] -->
             <div v-bind="separator.bindings.root" class="demo-separator" />
 
             <div class="separator-demo__section">

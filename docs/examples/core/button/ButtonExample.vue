@@ -4,6 +4,7 @@ import { useButton } from '@lucentis/headless-ui-core'
 
 const isDisabled = ref(false)
 
+// [!code highlight:3]
 const button = useButton({
     disabled: isDisabled,
 })
@@ -11,6 +12,7 @@ const button = useButton({
 
 <template>
     <div class="button-demo">
+        <!-- [!code highlight] -->
         <button v-bind="button.bindings.root" class="demo-button">Save changes</button>
 
         <button type="button" class="demo-toggle" @click="isDisabled = !isDisabled">

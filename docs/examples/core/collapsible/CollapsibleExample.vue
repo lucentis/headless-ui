@@ -4,6 +4,7 @@ import { useCollapsible } from '@lucentis/headless-ui-core'
 
 const isDisabled = ref(false)
 
+// [!code highlight:3]
 const collapsible = useCollapsible({
     disabled: isDisabled,
 })
@@ -12,6 +13,7 @@ const collapsible = useCollapsible({
 <template>
     <div class="collapsible-demo">
         <div class="collapsible-demo__panel">
+            <!-- [!code highlight] -->
             <button v-bind="collapsible.bindings.trigger" class="collapsible-demo__trigger">
                 <span>Account settings</span>
 
@@ -32,6 +34,7 @@ const collapsible = useCollapsible({
                 </svg>
             </button>
 
+            <!-- [!code highlight:5] -->
             <div
                 v-if="collapsible.state.isPresent"
                 v-bind="collapsible.bindings.content"
@@ -56,19 +59,25 @@ const collapsible = useCollapsible({
                 {{ isDisabled ? 'Enable trigger' : 'Disable trigger' }}
             </button>
 
+            <!-- [!code highlight] -->
             <button type="button" @click="collapsible.actions.toggle()">Toggle with action</button>
         </div>
 
-        <div class="collapsible-demo__state">
-            <span
-                >isOpen: <strong>{{ collapsible.state.isOpen }}</strong></span
-            >
-            <span
-                >isPresent: <strong>{{ collapsible.state.isPresent }}</strong></span
-            >
-            <span
-                >isDisabled: <strong>{{ collapsible.state.isDisabled }}</strong></span
-            >
+        <div class="alert-demo__state">
+            <!-- [!code highlight:3] -->
+            <span>
+                isOpen: <strong>{{ collapsible.state.isOpen }}</strong>
+            </span>
+
+            <!-- [!code highlight:3] -->
+            <span>
+                isPresent: <strong>{{ collapsible.state.isPresent }}</strong>
+            </span>
+
+            <!-- [!code highlight:3] -->
+            <span>
+                disabled: <strong>{{ collapsible.state.disabled }}</strong>
+            </span>
         </div>
     </div>
 </template>
