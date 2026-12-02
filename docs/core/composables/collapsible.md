@@ -12,19 +12,7 @@ import { useCollapsible } from '@lucentis/headless-ui-core'
 
 ## Usage
 
-```vue
-<script setup lang="ts">
-import { useCollapsible } from '@lucentis/headless-ui-core'
-
-const collapsible = useCollapsible()
-</script>
-
-<template>
-    <button v-bind="collapsible.bindings.trigger">Toggle section</button>
-
-    <div v-if="collapsible.state.isPresent" v-bind="collapsible.bindings.content">Collapsible content</div>
-</template>
-```
+<CollapsibleExample />
 
 By default, the collapsible is closed.
 
@@ -130,6 +118,8 @@ This is useful when the trigger needs additional conditions before changing the 
 
 ::: info Event handling
 The callback receives the native `MouseEvent`. The built-in toggle is composed with the custom callback, so preventing the event's default behavior prevents the state change.
+
+The callback still runs when the collapsible is disabled, but the built-in toggle remains blocked.
 :::
 
 ## Presence and animations
