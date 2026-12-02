@@ -12,17 +12,9 @@ import { useButton } from '@lucentis/headless-ui-core'
 
 ## Usage
 
-```vue
-<script setup lang="ts">
-import { useButton } from '@lucentis/headless-ui-core'
+The example below demonstrates the disabled state and how it can be controlled reactively.
 
-const button = useButton()
-</script>
-
-<template>
-    <button v-bind="button.bindings.root">Save changes</button>
-</template>
-```
+<ButtonExample />
 
 ## Disabled state
 
@@ -95,7 +87,7 @@ The bindings can also be applied to a non-native element.
 
 ```vue
 <div role="button" tabindex="0" v-bind="button.bindings.root">
-  Custom button
+    Custom button
 </div>
 ```
 

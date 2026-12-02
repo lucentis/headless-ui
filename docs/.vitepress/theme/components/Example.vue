@@ -1,0 +1,238 @@
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import { codeToHtml } from 'shiki'
+
+type Tab = 'preview' | 'vue' | 'css'
+type VueLanguage = 'typescript' | 'javascript'
+
+const props = defineProps<{
+    typescript: string
+    javascript: string
+    css: string
+}>()
+
+const activeTab = ref<Tab>('preview')
+const vueLanguage = ref<VueLanguage>('typescript')
+const highlightedCode = ref('')
+
+const currentCode = computed(() => {
+    if (activeTab.value === 'css') return props.css
+
+    return vueLanguage.value === 'typescript' ? props.typescript : props.javascript
+})
+
+const currentLanguage = computed(() => {
+    if (activeTab.value === 'css') return 'css'
+
+    return vueLanguage.value === 'typescript' ? 'vue' : 'vue'
+})
+
+watch(
+    [currentCode, currentLanguage],
+    async ([source, language]) => {
+        highlightedCode.value = await codeToHtml(source, {
+            lang: language,
+            theme: 'github-light',
+        })
+    },
+    { immediate: true },
+)
+
+async function copyCode() {
+    await navigator.clipboard.writeText(currentCode.value)
+}
+</script>
+
+<template>
+    <div class="example">
+        <div class="example-header">
+            <div class="example-tabs" role="tablist" aria-label="Example views">
+                <button
+                    type="button"
+                    class="example-tab"
+                    :class="{ 'is-active': activeTab === 'preview' }"
+                    role="tab"
+                    :aria-selected="activeTab === 'preview'"
+                    @click="activeTab = 'preview'"
+                >
+                    Preview
+                </button>
+
+                <button
+                    type="button"
+                    class="example-tab"
+                    :class="{ 'is-active': activeTab === 'vue' }"
+                    role="tab"
+                    :aria-selected="activeTab === 'vue'"
+                    @click="activeTab = 'vue'"
+                >
+                    Vue
+                </button>
+
+                <button
+                    type="button"
+                    class="example-tab"
+                    :class="{ 'is-active': activeTab === 'css' }"
+                    role="tab"
+                    :aria-selected="activeTab === 'css'"
+                    @click="activeTab = 'css'"
+                >
+                    CSS
+                </button>
+            </div>
+
+            <div class="example-actions">
+                <div v-if="activeTab === 'vue'" class="example-language">
+                    <button
+                        type="button"
+                        :class="{ 'is-active': vueLanguage === 'typescript' }"
+                        @click="vueLanguage = 'typescript'"
+                    >
+                        TS
+                    </button>
+
+                    <button
+                        type="button"
+                        :class="{ 'is-active': vueLanguage === 'javascript' }"
+                        @click="vueLanguage = 'javascript'"
+                    >
+                        JS
+                    </button>
+                </div>
+
+                <button v-if="activeTab !== 'preview'" type="button" class="example-copy" @click="copyCode">
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+        </div>
+
+        <div v-if="activeTab === 'preview'" class="example-preview">
+            <slot name="preview" />
+        </div>
+
+        <div v-else class="example-code">
+            <div v-html="highlightedCode" />
+        </div>
+    </div>
+</template>
+
+<style scoped>
+.example {
+    overflow: hidden;
+    margin: 24px 0;
+    border: 1px solid var(--vp-c-divider);
+    border-radius: 12px;
+    background: var(--vp-c-bg);
+}
+
+.example-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--vp-c-divider);
+    background: var(--vp-c-bg-alt);
+}
+
+.example-tabs,
+.example-actions,
+.example-language {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.example-tab,
+.example-language button,
+.example-copy {
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--vp-c-text-2);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+        color 0.15s ease,
+        background 0.15s ease;
+}
+
+.example-tab {
+    padding: 7px 11px;
+}
+
+.example-tab:hover,
+.example-language button:hover,
+.example-copy:hover {
+    color: var(--vp-c-text-1);
+}
+
+.example-tab.is-active {
+    background: var(--vp-c-bg);
+    color: var(--vp-c-brand-1);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+.example-language {
+    padding-right: 8px;
+    border-right: 1px solid var(--vp-c-divider);
+}
+
+.example-language button {
+    padding: 5px 7px;
+    font-size: 12px;
+}
+
+.example-language button.is-active {
+    background: var(--vp-c-brand-soft);
+    color: var(--vp-c-brand-1);
+}
+
+.example-copy {
+    padding: 6px 9px;
+}
+
+.example-preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 150px;
+    padding: 32px 24px;
+}
+
+.example-code {
+    overflow-x: auto;
+    background: var(--vp-code-block-bg);
+}
+
+.example-code :deep(pre) {
+    margin: 0;
+    padding: 20px 24px;
+    background: transparent !important;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.example-code :deep(code) {
+    font-family: var(--vp-font-family-mono);
+}
+
+@media (max-width: 640px) {
+    .example-header {
+        padding: 0 8px;
+    }
+
+    .example-tab {
+        padding: 7px 8px;
+    }
+
+    .example-preview {
+        padding: 24px 16px;
+    }
+
+    .example-code :deep(pre) {
+        padding: 16px;
+    }
+}
+</style>

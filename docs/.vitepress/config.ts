@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
 
 export default defineConfig({
@@ -8,6 +9,19 @@ export default defineConfig({
     // Keep the documentation light-only.
     appearance: false,
     cleanUrls: true,
+
+    vite: {
+        resolve: {
+            alias: {
+                '@lucentis/headless-ui-core': fileURLToPath(
+                    new URL('../../packages/core/src/index.ts', import.meta.url),
+                ),
+                '@lucentis/headless-ui': fileURLToPath(
+                    new URL('../../packages/components/src/index.ts', import.meta.url),
+                ),
+            },
+        },
+    },
 
     themeConfig: {
         siteTitle: 'Lucentis Headless UI',
