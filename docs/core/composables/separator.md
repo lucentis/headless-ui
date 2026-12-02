@@ -28,7 +28,7 @@ By default, the separator is horizontal and exposed to assistive technologies wi
 
 ## Orientation
 
-Use the `orientation` option to specify the separator's orientation.
+Use the `orientation` option to specify the separator's orientation. It accepts either `'horizontal'` or `'vertical'`.
 
 ```ts
 const separator = useSeparator({
@@ -38,9 +38,17 @@ const separator = useSeparator({
 console.log(separator.state.orientation) // 'vertical'
 ```
 
-The option accepts a boolean-independent value of `'horizontal'` or `'vertical'`, and can be a reactive ref.
+The option also accepts a reactive ref. Changes to the ref are reflected in the state and bindings.
 
-```vue
+::: code-group
+
+```ts [Static]
+const separator = useSeparator({
+    orientation: 'vertical',
+})
+```
+
+```vue [Reactive]
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useSeparator } from '@lucentis/headless-ui-core'
@@ -55,9 +63,16 @@ const separator = useSeparator({
 <template>
     <div v-bind="separator.bindings.root" />
 
-    <button @click="orientation = orientation === 'horizontal' ? 'vertical' : 'horizontal'">Toggle orientation</button>
+    <button
+        type="button"
+        @click="orientation = orientation === 'horizontal' ? 'vertical' : 'horizontal'"
+    >
+        Toggle orientation
+    </button>
 </template>
 ```
+
+:::
 
 ## Decorative separators
 
@@ -71,21 +86,25 @@ const separator = useSeparator({
 
 A decorative separator receives `role="none"` instead of `role="separator"`.
 
+::: tip Decorative separators
+Use decorative separators when the visual separation does not convey meaningful structure. Semantic separators should retain the default `role="separator"`.
+:::
+
 ## API
 
 ### `useSeparator(options?)`
 
-| Option        | Type                                   | Default        | Description                          |
-| ------------- | -------------------------------------- | -------------- | ------------------------------------ |
-| `orientation` | `MaybeRef<'horizontal' \| 'vertical'>` | `'horizontal'` | Defines the separator orientation.   |
-| `decorative`  | `MaybeRef<boolean>`                    | `false`        | Whether the separator is decorative. |
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `orientation` | `MaybeRef<'horizontal' \| 'vertical'>` | `'horizontal'` | Defines the separator orientation. |
+| `decorative` | `MaybeRef<boolean>` | `false` | Whether the separator is decorative. |
 
 ### State
 
-| Property       | Type                         | Description                          |
-| -------------- | ---------------------------- | ------------------------------------ |
-| `orientation`  | `'horizontal' \| 'vertical'` | Current orientation.                 |
-| `isDecorative` | `boolean`                    | Whether the separator is decorative. |
+| Property | Type | Description |
+| --- | --- | --- |
+| `orientation` | `'horizontal' \| 'vertical'` | Current orientation. |
+| `isDecorative` | `boolean` | Whether the separator is decorative. |
 
 ### Actions
 
@@ -97,15 +116,17 @@ No actions are provided.
 
 Returns the attributes to bind to the separator element.
 
-| Attribute          | Description                                                                     |
-| ------------------ | ------------------------------------------------------------------------------- |
-| `role`             | `'separator'` for semantic separators, or `'none'` for decorative ones.         |
+| Attribute | Description |
+| --- | --- |
+| `role` | `'separator'` for semantic separators, or `'none'` for decorative ones. |
 | `aria-orientation` | Set to `'vertical'` for vertical, non-decorative separators. Omitted otherwise. |
-| `data-orientation` | Always reflects the current orientation.                                        |
+| `data-orientation` | Always reflects the current orientation. |
 
+::: info ARIA orientation
 For horizontal separators, `aria-orientation` is omitted because horizontal is the implicit default for the separator role.
 
 For decorative separators, `aria-orientation` is omitted because the element has no separator semantics.
+:::
 
 ## Related
 

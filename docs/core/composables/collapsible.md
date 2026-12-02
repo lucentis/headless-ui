@@ -30,11 +30,17 @@ By default, the collapsible is closed.
 
 The trigger binding handles clicks and toggles the section automatically. The content binding provides the corresponding accessibility attributes.
 
+::: tip Trigger and content
+Always apply `bindings.trigger` and `bindings.content` to their corresponding elements. The composable generates and connects their IDs through `aria-controls` and `aria-labelledby`.
+:::
+
 ## Visibility
+
+`useCollapsible` supports both uncontrolled and controlled visibility.
 
 ### Uncontrolled state
 
-Use `defaultOpen` to define the initial visibility.
+Use `defaultOpen` to define the initial visibility. Its default value is `false`.
 
 ```ts
 const collapsible = useCollapsible({
@@ -76,6 +82,10 @@ const collapsible = useCollapsible({
 
 In controlled mode, state changes are requested through `onOpenChange`. The owner of the external state must update it.
 
+::: warning Controlled state
+Calling an action or clicking the trigger does not directly update the external `open` value. If the owner does not update that value in response to `onOpenChange`, the visibility remains unchanged.
+:::
+
 ## Disabled state
 
 Pass `disabled` to prevent the collapsible from being opened, closed or toggled.
@@ -96,6 +106,10 @@ When disabled:
 
 The disabled state is exposed through `state.isDisabled`.
 
+::: tip Reactive disabled state
+The `disabled` option accepts `MaybeRef<boolean>`, so you can also pass a Vue ref and update the disabled state reactively.
+:::
+
 ## Trigger click handling
 
 Use `onTriggerClick` to run custom logic when the trigger is clicked.
@@ -114,6 +128,10 @@ The callback runs before the built-in toggle behavior. Calling `event.preventDef
 
 This is useful when the trigger needs additional conditions before changing the collapsible state.
 
+::: info Event handling
+The callback receives the native `MouseEvent`. The built-in toggle is composed with the custom callback, so preventing the event's default behavior prevents the state change.
+:::
+
 ## Presence and animations
 
 The API exposes two visibility-related properties:
@@ -130,6 +148,8 @@ When the collapsible closes, `isOpen` becomes `false` immediately.
 The duration is inherited from the global configuration. Its default value is `0`.
 
 Use `isPresent` to control rendering when exit animations are needed.
+
+See [Core configuration](/core/configuration) for details about `animationDuration`.
 
 ## API
 

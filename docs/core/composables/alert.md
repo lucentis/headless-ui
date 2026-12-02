@@ -22,13 +22,19 @@ const alert = useAlert()
 <template>
     <div v-if="alert.state.isPresent" v-bind="alert.bindings.root">Your changes have been saved.</div>
 
-    <button @click="alert.actions.close()">Dismiss</button>
+    <button type="button" @click="alert.actions.close()">Dismiss</button>
 </template>
 ```
 
 By default, the alert is open.
 
+::: tip Rendering the alert
+Use `state.isPresent` to control whether the alert is rendered. This also allows exit animations to finish before the element is removed.
+:::
+
 ## Visibility
+
+`useAlert` supports both uncontrolled and controlled visibility.
 
 ### Uncontrolled state
 
@@ -67,11 +73,15 @@ const alert = useAlert({
 <template>
     <div v-if="alert.state.isPresent" v-bind="alert.bindings.root">Your changes have been saved.</div>
 
-    <button @click="alert.actions.close()">Dismiss</button>
+    <button type="button" @click="alert.actions.close()">Dismiss</button>
 </template>
 ```
 
 In controlled mode, calling `open` or `close` invokes `onOpenChange`, but does not directly mutate the external state. The owner of that state must update it.
+
+::: warning Controlled state
+If the owner does not update the external `open` value in response to `onOpenChange`, the alert visibility will not change.
+:::
 
 ## Announcement role
 
@@ -92,7 +102,11 @@ Available values:
 
 The default role is `status`.
 
-The `role` option accepts a reactive ref.
+The `role` option also accepts a reactive ref, so the announcement mode can change reactively.
+
+::: tip Choosing an announcement role
+Use `status` for routine updates that should not interrupt the user. Reserve `alert` for urgent information that needs immediate attention.
+:::
 
 ## Presence and animations
 
@@ -110,6 +124,8 @@ When the alert closes, `isOpen` becomes `false` immediately.
 The duration is inherited from the global `animationDuration` configuration. When it is `0` (the default), the alert is removed immediately after closing.
 
 Use `isPresent` to control rendering when exit animations are needed.
+
+See [Core configuration](/core/configuration) for details about `animationDuration`.
 
 ## API
 

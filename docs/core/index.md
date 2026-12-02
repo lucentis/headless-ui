@@ -1,38 +1,42 @@
 # Core
 
-Core is the foundation of Lucentis Headless UI.
+Core is the composable foundation of Lucentis Headless UI.
 
 It provides Vue composables that manage the behavior of common interface patterns, without imposing a particular HTML structure, visual design, or styling solution.
 
-You can use these composables directly in your application or build your own components and design system on top of them.
+You decide how to use these APIs in your application, from individual elements to complete custom components.
 
 ## Composable APIs
 
-Each composable provides a consistent API organized around three parts:
+Each composable exposes a consistent API organized around three parts:
 
-| Part       | Description                                             |
-| ---------- | ------------------------------------------------------- |
-| `state`    | Reactive values describing the current state            |
-| `actions`  | Methods for controlling or changing the behavior        |
-| `bindings` | Attributes and event handlers to apply to your elements |
+| Part       | Description                                              |
+| ---------- | -------------------------------------------------------- |
+| `state`    | Reactive values describing the current state.            |
+| `actions`  | Operations for controlling or changing the behavior.     |
+| `bindings` | Attributes and event handlers to apply to your elements. |
 
 This structure separates behavior from presentation while keeping the API predictable across the library.
 
-```ts
+For example, `useButton` provides bindings that you can apply directly to a native button:
+
+```vue
+<script setup lang="ts">
 import { useButton } from '@lucentis/headless-ui-core'
 
 const button = useButton()
-```
+</script>
 
-You decide how to use the returned API in your own component:
-
-```vue
 <template>
     <button v-bind="button.bindings.root">Save changes</button>
 </template>
 ```
 
-The available state, actions, and bindings depend on the composable. Refer to its documentation for the complete API.
+The available state, actions, and bindings depend on the composable.
+
+::: tip Explore each composable
+Each composable has its own documentation page with its usage examples, available options, state, actions, and bindings.
+:::
 
 ## Available composables
 
@@ -51,13 +55,13 @@ Core currently provides composables for these interface patterns:
 - **Listbox** — selection from a list of options.
 - **Select** — selection through a trigger and an options list.
 
-Some patterns are composed of several cooperating composables. For example, an accordion uses a root composable and an item composable to coordinate its behavior.
+Some patterns are composed of several cooperating composables. For example, an accordion uses a root composable and item composables to coordinate its behavior.
 
 See the [Composable APIs](/core/composables/button) documentation for details.
 
 ## Utilities
 
-Core also exposes reusable utilities used by composables and custom components.
+Core also exposes reusable utilities for common interface behavior.
 
 They cover several areas:
 
@@ -66,7 +70,7 @@ They cover several areas:
 - **Accessibility** — focus trapping and layer management.
 - **Identifiers** — generating IDs for interface elements.
 
-These utilities can be used independently when building custom components.
+Unlike composable APIs dedicated to a specific interface pattern, these utilities provide lower-level functionality that can be reused when building custom components.
 
 See the [Utilities](/core/utilities/) documentation for details.
 
@@ -88,7 +92,7 @@ You can:
 
 - Use a composable directly inside an application component.
 - Build a custom component around one composable.
-- Combine multiple composables to create a more complex pattern.
+- Compose multiple APIs to create a more complex pattern.
 - Create your own component library or design system.
 
 If you want to build reusable components on top of Core, see the guide to [Building Custom Components](/guides/building-custom-components).
@@ -98,4 +102,4 @@ If you want to build reusable components on top of Core, see the guide to [Build
 - [Explore the composable APIs](/core/composables/button)
 - [Explore the utilities](/core/utilities/)
 - [Learn about configuration](/core/configuration)
-- [Explore ready-to-use Components](/components/)
+- [Learn about building custom components](/guides/building-custom-components)
