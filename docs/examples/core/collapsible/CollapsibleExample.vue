@@ -63,7 +63,7 @@ const collapsible = useCollapsible({
             <button type="button" @click="collapsible.actions.toggle()">Toggle with action</button>
         </div>
 
-        <div class="alert-demo__state">
+        <div class="collapsible-demo__state">
             <!-- [!code highlight:3] -->
             <span>
                 isOpen: <strong>{{ collapsible.state.isOpen }}</strong>
@@ -76,7 +76,7 @@ const collapsible = useCollapsible({
 
             <!-- [!code highlight:3] -->
             <span>
-                disabled: <strong>{{ collapsible.state.disabled }}</strong>
+                disabled: <strong>{{ collapsible.state.isDisabled }}</strong>
             </span>
         </div>
     </div>

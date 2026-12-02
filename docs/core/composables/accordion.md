@@ -19,43 +19,7 @@ import { useAccordion, useAccordionItem } from '@lucentis/headless-ui-core'
 
 Create an accordion instance with `useAccordion`, then create an item with `useAccordionItem`.
 
-```vue
-<script setup lang="ts">
-import { useAccordion, useAccordionItem } from '@lucentis/headless-ui-core'
-
-const accordion = useAccordion()
-
-const firstItem = useAccordionItem(
-    {
-        value: 'first',
-    },
-    accordion,
-)
-
-const secondItem = useAccordionItem(
-    {
-        value: 'second',
-    },
-    accordion,
-)
-</script>
-
-<template>
-    <section>
-        <div>
-            <button v-bind="firstItem.bindings.trigger">First item</button>
-
-            <div v-if="firstItem.state.isPresent" v-bind="firstItem.bindings.content">First item content</div>
-        </div>
-
-        <div>
-            <button v-bind="secondItem.bindings.trigger">Second item</button>
-
-            <div v-if="secondItem.state.isPresent" v-bind="secondItem.bindings.content">Second item content</div>
-        </div>
-    </section>
-</template>
-```
+<AccordionExample />
 
 Each item must have a unique, stable `value` identifying it within the accordion.
 
