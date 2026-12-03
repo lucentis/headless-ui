@@ -8,6 +8,7 @@ import DialogExample from './components/demos/DialogExample.vue'
 import PopoverExample from './components/demos/PopoverExample.vue'
 import TooltipExample from './components/demos/TooltipExample.vue'
 import MenuExample from './components/demos/MenuExample.vue'
+import ListboxExample from './components/demos/ListboxExample.vue'
 
 import './style.css'
 
@@ -24,5 +25,6 @@ export default {
         app.component('PopoverExample', PopoverExample)
         app.component('TooltipExample', TooltipExample)
         app.component('MenuExample', MenuExample)
+        app.component('ListboxExample', ListboxExample)
     },
 }

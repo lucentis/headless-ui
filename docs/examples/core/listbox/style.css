@@ -1,0 +1,123 @@
+.listbox-demo {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    max-width: 340px;
+    margin: 0 auto;
+    padding: 8px 0;
+}
+
+.listbox-demo__header {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.listbox-demo__label {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.listbox-demo__hint {
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+.listbox-demo__options {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 5px;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    background: #ffffff;
+    outline: none;
+}
+
+.listbox-demo__options:focus-visible {
+    outline: 2px solid #7893b8;
+    outline-offset: 3px;
+}
+
+.listbox-demo__option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 36px;
+    padding: 0 10px;
+    border-radius: 5px;
+    color: #475569;
+    font-size: 12px;
+    cursor: pointer;
+    transition:
+        background 0.12s ease,
+        color 0.12s ease;
+}
+
+.listbox-demo__option[data-highlighted] {
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+.listbox-demo__option[data-selected] {
+    color: #42658f;
+    font-weight: 600;
+}
+
+.listbox-demo__option[data-disabled] {
+    color: #cbd5e1;
+    cursor: not-allowed;
+}
+
+.listbox-demo__check {
+    color: #6386b2;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.listbox-demo__disabled-label {
+    color: #cbd5e1;
+    font-size: 10px;
+    font-weight: 400;
+}
+
+.listbox-demo__footer {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding-top: 3px;
+}
+
+.listbox-demo__selection {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    color: #526b8f;
+    font-size: 11px;
+}
+
+.listbox-demo__selection-label {
+    color: #94a3b8;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.listbox-demo__selection strong {
+    color: #475569;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.listbox-demo__state {
+    color: #94a3b8;
+    font-size: 10px;
+}
+
+.listbox-demo__state strong {
+    color: #526b8f;
+    font-weight: 600;
+}

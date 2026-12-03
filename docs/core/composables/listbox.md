@@ -14,23 +14,7 @@ import { useListbox, useListboxOption, provideListboxContext } from '@lucentis/h
 
 Create a listbox with `useListbox` and register its options with `useListboxOption`. Pass the listbox API as the second argument to each option composable.
 
-```vue
-<script setup lang="ts">
-import { useListbox, useListboxOption } from '@lucentis/headless-ui-core'
-
-const listbox = useListbox()
-
-const apple = useListboxOption({ value: 'apple' }, listbox)
-const banana = useListboxOption({ value: 'banana' }, listbox)
-</script>
-
-<template>
-    <div :ref="listbox.rootRef" v-bind="listbox.bindings.root">
-        <div v-bind="apple.bindings.root">Apple</div>
-        <div v-bind="banana.bindings.root">Banana</div>
-    </div>
-</template>
-```
+<ListboxExample />
 
 ## Composing components
 
@@ -111,7 +95,6 @@ When `multiple` is enabled, the default value is an empty array. Otherwise, it i
 | `isDisabled`     | `boolean`                    | Whether the listbox is disabled       |
 | `multiple`       | `boolean`                    | Whether multiple selection is enabled |
 | `orientation`    | `'horizontal' \| 'vertical'` | Current navigation orientation        |
-| `listboxId`      | `string`                     | Generated listbox ID                  |
 
 #### Actions
 
@@ -140,6 +123,8 @@ When `multiple` is enabled, the default value is an empty array. Otherwise, it i
 | `aria-disabled`         | Set when the listbox is disabled            |
 | `aria-activedescendant` | References the highlighted option, when any |
 | `aria-orientation`      | Set to `horizontal` in horizontal mode      |
+| `data-orientation`      | Current orientation                         |
+| `data-disabled`         | Present when disabled                       |
 | `tabindex`              | `0`                                         |
 | `onKeydown`             | Handles keyboard navigation and selection   |
 
@@ -170,7 +155,6 @@ The optional second argument accepts a `ListboxApi`. If omitted, the composable 
 | `isSelected`    | `boolean` | Whether the option is selected    |
 | `isHighlighted` | `boolean` | Whether the option is highlighted |
 | `isDisabled`    | `boolean` | Whether the option is disabled    |
-| `optionId`      | `string`  | Generated option ID               |
 
 #### Bindings
 
@@ -187,9 +171,11 @@ The optional second argument accepts a `ListboxApi`. If omitted, the composable 
 | `data-selected`    | Present when selected                                   |
 | `onMousedown`      | Prevents the default mouse focus behavior               |
 | `onClick`          | Focuses the listbox and toggles the option when enabled |
-| `onMouseenter`     | Highlights the option when enabled                      |
+| `onPointerenter`   | Highlights the option                                   |
 
 Options are registered when mounted and unregistered when unmounted.
+
+The custom `onClick` handler runs even when the option is disabled. Calling `event.preventDefault()` prevents the default selection behavior.
 
 ## Keyboard interaction
 
@@ -206,7 +192,7 @@ Keyboard navigation depends on the listbox orientation.
 | `Enter`      | Toggle highlighted option | Toggle highlighted option |
 | `Space`      | Toggle highlighted option | Toggle highlighted option |
 
-Navigation skips disabled options.
+Keyboard navigation skips disabled options.
 
 ## Disabled options
 
@@ -214,14 +200,14 @@ Disabled options:
 
 - Receive `aria-disabled="true"` and `data-disabled`.
 - Are skipped during keyboard navigation.
-- Cannot be highlighted with the mouse.
+- Can still be highlighted with the pointer.
 - Cannot be selected.
 
 Disabling the listbox also disables all its options.
 
 ## Selection
 
-In single-selection mode, selecting an option replaces the previous selection.
+In single-selection mode, selecting an option replaces the previous selection. Toggling the selected option clears the selection.
 
 In multiple-selection mode, selecting an option adds it to the selected values. Selecting it again removes it.
 
