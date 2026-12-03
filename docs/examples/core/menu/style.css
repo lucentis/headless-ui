@@ -1,0 +1,117 @@
+.menu-demo {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    min-height: 245px;
+    padding-top: 12px;
+}
+
+.menu-demo__trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 14px;
+    border: 1px solid #dce4ed;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.menu-demo__trigger:hover {
+    background: #f8fafc;
+}
+
+.menu-demo__trigger:focus-visible {
+    outline: 2px solid #7893b8;
+    outline-offset: 3px;
+}
+
+.menu-demo__chevron {
+    color: #94a3b8;
+    font-size: 15px;
+}
+
+.menu-demo__content {
+    position: absolute;
+    top: 54px;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    width: 220px;
+    padding: 5px;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    background: #ffffff;
+    box-shadow: 0 8px 24px rgb(15 23 42 / 10%);
+    outline: none;
+}
+
+.menu-demo__group-label {
+    padding: 7px 9px 6px;
+    color: #94a3b8;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.menu-demo__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 9px;
+    border-radius: 5px;
+    color: #475569;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.12s ease;
+}
+
+.menu-demo__item[data-highlighted] {
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+.menu-demo__item[data-disabled] {
+    color: #cbd5e1;
+    cursor: not-allowed;
+}
+
+.menu-demo__shortcut {
+    color: #a0aec0;
+    font-size: 10px;
+}
+
+.menu-demo__separator {
+    height: 1px;
+    margin: 4px 3px;
+    background: #edf1f5;
+}
+
+.menu-demo__item--danger {
+    color: #c65b65;
+}
+
+.menu-demo__item--danger[data-highlighted] {
+    background: #fff1f2;
+    color: #b84250;
+}
+
+.menu-demo__state {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 18px;
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+.menu-demo__state strong {
+    color: #526b8f;
+    font-weight: 600;
+}
