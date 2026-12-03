@@ -6,20 +6,32 @@ import { transformerNotationHighlight } from '@shikijs/transformers'
 type Tab = 'preview' | 'vue' | 'css'
 type VueLanguage = 'typescript' | 'javascript'
 
-const props = defineProps<{
-    typescript: string
-    javascript: string
-    css: string
-}>()
+const props = withDefaults(
+    defineProps<{
+        typescript: string
+        javascript?: string
+        css?: string
+        defaultTab?: Tab
+        codeLabel?: string
+    }>(),
+    {
+        defaultTab: 'preview',
+        codeLabel: 'Vue',
+    },
+)
 
-const activeTab = ref<Tab>('preview')
+const activeTab = ref<Tab>(props.defaultTab)
 const vueLanguage = ref<VueLanguage>('typescript')
 const highlightedCode = ref('')
 
 const currentCode = computed(() => {
-    if (activeTab.value === 'css') return props.css
+    if (activeTab.value === 'css' && props.css) return props.css
 
-    return vueLanguage.value === 'typescript' ? props.typescript : props.javascript
+    if (vueLanguage.value === 'javascript' && props.javascript) {
+        return props.javascript
+    }
+
+    return props.typescript
 })
 
 const currentLanguage = computed(() => (activeTab.value === 'css' ? 'css' : 'vue'))
@@ -72,10 +84,11 @@ async function copyCode() {
                     :aria-selected="activeTab === 'vue'"
                     @click="activeTab = 'vue'"
                 >
-                    Vue
+                    {{ codeLabel }}
                 </button>
 
                 <button
+                    v-if="css"
                     type="button"
                     class="example-tab"
                     :class="{ 'is-active': activeTab === 'css' }"
@@ -88,7 +101,7 @@ async function copyCode() {
             </div>
 
             <div class="example-actions">
-                <div v-if="activeTab === 'vue'" class="example-language">
+                <div v-if="activeTab === 'vue' && javascript" class="example-language">
                     <button
                         type="button"
                         :class="{ 'is-active': vueLanguage === 'typescript' }"

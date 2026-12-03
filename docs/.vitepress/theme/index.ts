@@ -10,6 +10,7 @@ import TooltipExample from './components/demos/TooltipExample.vue'
 import MenuExample from './components/demos/MenuExample.vue'
 import ListboxExample from './components/demos/ListboxExample.vue'
 import SelectExample from './components/demos/SelectExample.vue'
+import UseDisabledExample from './components/demos/UseDisabledExample.vue'
 
 import './style.css'
 
@@ -28,5 +29,6 @@ export default {
         app.component('MenuExample', MenuExample)
         app.component('ListboxExample', ListboxExample)
         app.component('SelectExample', SelectExample)
+        app.component('UseDisabledExample', UseDisabledExample)
     },
 }

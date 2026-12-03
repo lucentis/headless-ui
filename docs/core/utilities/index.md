@@ -25,28 +25,9 @@ You do not need to use a Core composable to benefit from its utilities. Each exp
 
 For example, `useDisabled` provides a reactive disabled state from a boolean value or Vue ref.
 
-You can use it directly in a component and derive the disabled state from other reactive values:
+The example below uses it directly in a Vue component. Try entering an email address in the preview to see the button become enabled.
 
-```vue
-<script setup lang="ts">
-import { computed, ref } from 'vue'
-import { useDisabled } from '@lucentis/headless-ui-core'
-
-const email = ref('')
-
-// The button is disabled until an email is entered.
-const isDisabled = useDisabled(computed(() => !email.value.trim()))
-</script>
-
-<template>
-    <form>
-        <label for="email">Email address</label>
-        <input id="email" v-model="email" type="email" />
-
-        <button type="submit" :disabled="isDisabled">Continue</button>
-    </form>
-</template>
-```
+<UseDisabledExample />
 
 Here, `useDisabled` returns a computed value that automatically updates when the email changes. No component composable is needed.
 
