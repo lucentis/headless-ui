@@ -117,6 +117,90 @@ describe('useDialog', () => {
         })
     })
 
+    describe('bindings.trigger', () => {
+        function click() {
+            return new MouseEvent('click', { cancelable: true })
+        }
+
+        it('aria-haspopup is dialog', () => {
+            const { bindings, wrapper } = createHost()
+            expect(bindings.trigger['aria-haspopup']).toBe('dialog')
+            wrapper.unmount()
+        })
+
+        it('aria-controls matches the content id', () => {
+            const { bindings, wrapper } = createHost()
+            expect(bindings.trigger['aria-controls']).toBe(bindings.content.id)
+            wrapper.unmount()
+        })
+
+        it('aria-expanded and data-state reflect isOpen', async () => {
+            const { bindings, actions, wrapper } = createHost()
+            expect(bindings.trigger['aria-expanded']).toBe(false)
+            expect(bindings.trigger['data-state']).toBe('closed')
+
+            actions.open()
+            await nextTick()
+
+            expect(bindings.trigger['aria-expanded']).toBe(true)
+            expect(bindings.trigger['data-state']).toBe('open')
+            wrapper.unmount()
+        })
+
+        it('onClick opens the dialog', async () => {
+            const { state, bindings, wrapper } = createHost()
+            bindings.trigger.onClick(click())
+            await nextTick()
+            expect(state.isOpen).toBe(true)
+            wrapper.unmount()
+        })
+
+        it('onClick never closes an open dialog', async () => {
+            const { state, bindings, wrapper } = createHost({ defaultOpen: true })
+            bindings.trigger.onClick(click())
+            await nextTick()
+            expect(state.isOpen).toBe(true)
+            wrapper.unmount()
+        })
+    })
+
+    describe('onTriggerClick', () => {
+        function click() {
+            return new MouseEvent('click', { cancelable: true })
+        }
+
+        it('runs the handler with the click event before opening', async () => {
+            const openStates: boolean[] = []
+            const events: MouseEvent[] = []
+            const { state, bindings, wrapper } = createHost({
+                onTriggerClick: (event) => {
+                    openStates.push(state.isOpen)
+                    events.push(event)
+                },
+            })
+            const event = click()
+            bindings.trigger.onClick(event)
+            await nextTick()
+            expect(openStates).toEqual([false])
+            expect(events).toEqual([event])
+            expect(state.isOpen).toBe(true)
+            wrapper.unmount()
+        })
+
+        it('does not open when the handler calls preventDefault', async () => {
+            const onOpenChange = vi.fn()
+            const { state, bindings, wrapper } = createHost({
+                onOpenChange,
+                onTriggerClick: (event) => event.preventDefault(),
+            })
+            bindings.trigger.onClick(click())
+            await nextTick()
+            expect(state.isOpen).toBe(false)
+            expect(onOpenChange).not.toHaveBeenCalled()
+            wrapper.unmount()
+        })
+    })
+
     describe('bindings.overlay', () => {
         it('aria-hidden is always true', () => {
             const { bindings, wrapper } = createHost()

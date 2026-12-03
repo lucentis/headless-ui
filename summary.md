@@ -218,7 +218,7 @@ usePortal
 ...
 ```
 
-**Status:** `useRegistry` and `useHighlight` are internal for now (not exported from the public index). `useDismiss` is exported publicly. `useRovingFocus`, `useTypeahead` and `usePortal` do not exist yet. See section 44.
+**Status:** `useRegistry` and `useHighlight` are internal for now (not exported from the public index). `useDismiss` and `useLayer` are exported publicly. `useRovingFocus`, `useTypeahead` and `usePortal` do not exist yet. See section 44.
 
 ## Internal API
 
@@ -1048,7 +1048,7 @@ Level 1: a handler bound in the template runs after the internal one and cannot 
 
 Level 2: the shipped trigger components declare `onClick` as a prop (`TriggerProps`) and build their bindings with the internal `useTrigger(props, () => bindings.trigger)` helper of `packages/components`. It runs the consumer handlers (one function, or an array when several listeners are bound, for example `@click` with `@click.prevent`), then calls `bindings.trigger.onClick(event)` unless `event.defaultPrevented`.
 
-**Status:** only `useCollapsible` and `useAccordionItem` take `onTriggerClick`. The triggers of Menu, Popover, Select and Tabs still bind a parameterless `onClick`.
+**Status:** only `useCollapsible`, `useAccordionItem` and `useDialog` take `onTriggerClick`. The triggers of Menu, Popover, Select and Tabs still bind a parameterless `onClick`.
 
 ---
 
@@ -1329,12 +1329,13 @@ Because utilities accept `MaybeRef`, a per-instance override requires no change 
 
 Current usage:
 
-| Component API                              | Reads                                                                     | Passes to                                                            |
-| ------------------------------------------ | ------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `useDialog`                                | `animationDuration`, `scrollLock`, `closeOnEscape`, `closeOnOutsideClick` | `useOpenState`, `useScrollLock`, its own escape and overlay handlers |
-| `usePopover`, `useMenu`, `useSelect`       | `animationDuration`, `closeOnEscape`, `closeOnOutsideClick`               | `useOpenState`, `useDismiss`                                         |
-| `useAlert`, `useCollapsible`, `useTooltip` | `animationDuration`                                                       | `useOpenState`                                                       |
-| `useAccordionItem`                         | `animationDuration`                                                       | `usePresence`                                                        |
+| Component API                        | Reads                                                                     | Passes to                                     |
+| ------------------------------------ | ------------------------------------------------------------------------- | --------------------------------------------- |
+| `useDialog`                          | `animationDuration`, `scrollLock`, `closeOnEscape`, `closeOnOutsideClick` | `useOpenState`, `useScrollLock`, `useDismiss` |
+| `usePopover`, `useMenu`, `useSelect` | `animationDuration`, `closeOnEscape`, `closeOnOutsideClick`               | `useOpenState`, `useDismiss`                  |
+| `useAlert`, `useCollapsible`         | `animationDuration`                                                       | `useOpenState`                                |
+| `useTooltip`                         | `animationDuration`, `closeOnEscape`                                      | `useOpenState`, `useEscape`, `useLayer`       |
+| `useAccordionItem`                   | `animationDuration`                                                       | `usePresence`                                 |
 
 Pending: `useId` still falls back to `config.idPrefix`. Every call site passes an explicit prefix, so that branch is not reached today.
 
@@ -1424,6 +1425,7 @@ No speculative utility layer is built upfront.
 | `useOutsideClick`      | Outside interaction              | Yes    |
 | `useEscape`            | Escape handling                  | Yes    |
 | `useDismiss`           | Escape + outside-click dismissal | Yes    |
+| `useLayer`             | Stack of open overlays           | Yes    |
 | `useDisabled`          | Disabled state unwrapping        | Yes    |
 | `useFocusTrap`         | Focus trapping                   | Yes    |
 | `usePortal`            | Overlay portals                  | Yes    |
@@ -1447,6 +1449,7 @@ interface UseDismissOptions {
     active: MaybeRef<boolean>
     targets: Ref<HTMLElement | null>[]
     onDismiss: () => void
+    modal?: MaybeRef<boolean> // default false, see 30.2
     escape?: MaybeRef<boolean> // default true
     outsideClick?: MaybeRef<boolean> // default true
 }
@@ -1468,14 +1471,40 @@ useDismiss({
 
 `useDismiss` is agnostic of configuration (see 27.1).
 
-Used by Popover, Menu and Select. Not used by:
-
-- Dialog: it has no trigger and closes on a click on its own overlay, not on outside-click detection.
-- Tooltip: it only reacts to Escape and is not gated by configuration.
+Used by Dialog, Popover, Menu and Select. A dialog passes its trigger and its content as targets, so a click on the trigger is not an outside click, and a click on the overlay is. Tooltip does not use it: it only reacts to Escape, through `useEscape` and `useLayer` directly.
 
 `useDismiss` is covered by its own test suite (`useDismiss.test.ts`): Escape and outside click are tested independently, together, and reactively (each can be toggled on or off while active).
 
-What is deliberately not shared: ids, refs, open state and bindings stay in each composable. The shared piece is only what is identical across Popover, Menu and Select, the dismissal wiring. A previous attempt (`useOverlayTrigger`) also generated ids, refs and part of the bindings. It was rejected because each bindings object could no longer be read in a single file.
+What is deliberately not shared: ids, refs, open state and bindings stay in each composable. The shared piece is only what is identical across Dialog, Popover, Menu and Select, the dismissal wiring. A previous attempt (`useOverlayTrigger`) also generated ids, refs and part of the bindings. It was rejected because each bindings object could no longer be read in a single file.
+
+## 30.2 `useLayer`
+
+Keeps the stack of the overlays (dialogs, popovers, menus, selects, tooltips) that are open at the same time, so that nested overlays are dismissed in the right order.
+
+```ts
+interface UseLayerOptions {
+    active: MaybeRef<boolean> // the layer is on the stack while true
+    targets?: Ref<HTMLElement | null>[] // typically the trigger and the content
+    modal?: MaybeRef<boolean> // default false
+}
+
+interface Layer {
+    isTopLayer: Readonly<Ref<boolean>>
+    acceptsOutsideClick: (target: Node) => boolean
+}
+```
+
+Rules:
+
+- Escape: only the topmost layer reacts. A popover opened inside a dialog closes first, and a second Escape closes the dialog.
+- Outside click: a layer ignores a click that is inside a layer above it, and every click while a modal layer is above it. Clicking the overlay of a modal dialog dismisses the dialog, but never the layers below it.
+- A layer joins the stack when `active` becomes true, goes back to the top when it is reactivated, and leaves it when it becomes inactive or when its component is unmounted.
+
+The stack is module-level state shared by every instance, like the counter of `useScrollLock`. It is only maintained on the client, and it is updated synchronously (`flush: 'sync'`), so an event handled right after a change already sees the new stack.
+
+`useDismiss` creates the layer and hands it to `useEscape` and `useOutsideClick`, so Dialog, Popover, Menu and Select get this behavior without extra code. `useTooltip` calls `useLayer` and `useEscape` itself, because a tooltip has no outside click.
+
+Tested in `useLayer.test.ts` (stack and outside click) and `useDismiss.layers.test.ts` (nested overlays).
 
 ---
 
@@ -1881,7 +1910,7 @@ The full shape of `state`, `actions` and `bindings` is visible in the composable
 
 ### Do not force an abstraction
 
-A shared utility exists because several consumers repeat the exact same thing. When each consumer needs variations, or would use only a fraction of what the utility offers, the abstraction is the wrong shape (Dialog and `useDismiss`).
+A shared utility exists because several consumers repeat the exact same thing. When each consumer needs variations, or would use only a fraction of what the utility offers, the abstraction is the wrong shape (`useOverlayTrigger`, section 30.1).
 
 ---
 
@@ -1939,7 +1968,7 @@ Component APIs
 Utilities
     useControllableState, useOpenState, usePresence, useDisabled, useId,
     useRegistry, useHighlight, useArrowNavigation, useEscape, useOutsideClick,
-    useDismiss, useFocusTrap, useScrollLock, Keys, composeHandlers
+    useDismiss, useLayer, useFocusTrap, useScrollLock, Keys, composeHandlers
 ```
 
 Implemented in `packages/components`:
@@ -1958,7 +1987,7 @@ Tooltip, TooltipTrigger, TooltipContent
 Open items, component layer:
 
 - `Accordion` emits `string | string[]` whatever its `type`, so a `v-model` bound to a `ref<string>` does not type-check: the ref must be typed `string | string[]`. Generic values (section 6) will remove this.
-- `onTriggerClick` exists on `useCollapsible` and `useAccordionItem` only (section 21.1). `useTrigger` is used by `CollapsibleTrigger` and `AccordionItemTrigger`, and the triggers of Menu, Popover, Select and Tabs reuse it once they have components.
+- `onTriggerClick` exists on `useCollapsible`, `useAccordionItem` and `useDialog` only (section 21.1). `useTrigger` is used by `CollapsibleTrigger`, `AccordionItemTrigger`, `DialogTrigger` and `PopoverTrigger`, and the triggers of Menu, Select and Tabs reuse it once they have components.
 - An item `value` is read once: at registration in Menu, Listbox, Select and Tabs, and at setup in `AccordionItem.vue`. It must stay the same for the lifetime of the item, so items rendered in a list need a stable `key`.
 - The component layer still redeclares some defaults owned by the API layer (for example `orientation` and `decorative` on Separator).
 - There is no polymorphism (`as`): Button is always a `button` and Separator a `div`.
@@ -1968,8 +1997,7 @@ Open items, core:
 
 - `useId` still reads `config.idPrefix` (that branch is not reached today).
 - `useDismiss` is now exported from the public index, with tests (`useDismiss.test.ts`). `useRegistry` and `useHighlight` remain internal by design (child-registration coordination, not a public contract).
-- Add `closeOnEscape` / `closeOnOutsideClick` (and scroll lock, animation) props to component APIs so the component layer can override configuration per instance.
-- Tooltip's Escape handling is not gated by configuration. Confirm intent.
+- Add `closeOnEscape` / `closeOnOutsideClick` (and scroll lock, animation) props to component APIs so the component layer can override configuration per instance. Only `useTooltip` takes `closeOnEscape` today.
 - Shared ARIA types (`AriaRole`, `AriaHasPopup`, `AriaOrientation`, `AriaLive`) are declared but unused.
 - `updateItem` / `updateOption` are still declared in Menu and Select internals. Nothing calls them.
 - `HighlightItem` is a fixed shape, not generic over each `XRegistryItem`.

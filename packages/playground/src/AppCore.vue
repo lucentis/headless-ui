@@ -84,6 +84,13 @@ const dialog = useDialog()
 
 const dialog2 = useDialog()
 
+const dialogBlocked = useDialog({
+    onTriggerClick: (event) => {
+        console.log('dialog onTriggerClick, opening blocked:', event)
+        event.preventDefault()
+    },
+})
+
 const tooltip = useTooltip({ delayDuration: 500 })
 
 const popover = usePopover()
@@ -260,7 +267,18 @@ const optEs = useSelectOption({ value: 'es', label: 'Spanish' }, select)
     <!-- dialog -->
     <h2>DIALOG API</h2>
     <div class="">
-        <button @click="dialog.actions.open">Open Dialog</button>
+        <button
+            :ref="
+                (el) => {
+                    dialog.triggerRef.value = el as HTMLElement | null
+                }
+            "
+            v-bind="dialog.bindings.trigger"
+        >
+            Open Dialog
+        </button>
+
+        <button v-bind="dialogBlocked.bindings.trigger">Dialog: preventDefault in onTriggerClick (never opens)</button>
 
         <Teleport to="body">
             <template v-if="dialog.state.isPresent">
@@ -293,7 +311,16 @@ const optEs = useSelectOption({ value: 'es', label: 'Spanish' }, select)
                     <button @click="dialog.actions.close">Close</button>
 
                     <div class="">
-                        <button @click="dialog2.actions.open">Open Dialog2 in dialog</button>
+                        <button
+                            :ref="
+                                (el) => {
+                                    dialog2.triggerRef.value = el as HTMLElement | null
+                                }
+                            "
+                            v-bind="dialog2.bindings.trigger"
+                        >
+                            Open Dialog2 in dialog
+                        </button>
 
                         <Teleport to="body">
                             <template v-if="dialog2.state.isPresent">

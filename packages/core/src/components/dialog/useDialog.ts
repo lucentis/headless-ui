@@ -4,6 +4,7 @@ import { useScrollLock } from '../../utils/useScrollLock'
 import { useFocusTrap } from '../../utils/useFocusTrap'
 import { useDismiss } from '../../utils/useDismiss'
 import { useId } from '../../utils/useId'
+import { composeHandlers } from '../../utils/eventHandler'
 import { useConfig } from '../../config'
 import type { UseDialogProps, DialogApi, DialogState, DialogActions, DialogBindings } from './types'
 
@@ -56,6 +57,14 @@ export function useDialog(props: UseDialogProps = {}): DialogApi {
 
     const actions: DialogActions = { open, close }
 
+    const triggerBindings = computed(() => ({
+        'aria-haspopup': 'dialog' as const,
+        'aria-expanded': isOpen.value,
+        'aria-controls': contentId,
+        'data-state': isOpen.value ? ('open' as const) : ('closed' as const),
+        onClick: composeHandlers(props.onTriggerClick, () => actions.open()),
+    }))
+
     const overlayBindings = computed(() => ({
         'aria-hidden': true as const,
         'data-state': isOpen.value ? ('open' as const) : ('closed' as const),
@@ -71,6 +80,9 @@ export function useDialog(props: UseDialogProps = {}): DialogApi {
     }))
 
     const bindings: DialogBindings = {
+        get trigger() {
+            return triggerBindings.value
+        },
         get overlay() {
             return overlayBindings.value
         },

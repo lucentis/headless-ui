@@ -30,8 +30,8 @@ const api = useTooltip({
     open: props.open === undefined ? undefined : toRef(() => props.open as boolean),
     defaultOpen: props.defaultOpen,
     // undefined is handled by the API: it falls back to its defaults
-    delayDuration: props.delayDuration,
-    disabled: props.disabled,
+    delayDuration: toRef(() => props.delayDuration as number),
+    disabled: toRef(() => props.disabled as boolean),
     closeOnEscape: props.closeOnEscape === undefined ? undefined : toRef(() => props.closeOnEscape as boolean),
     onOpenChange: (value) => emit('update:open', value),
 })

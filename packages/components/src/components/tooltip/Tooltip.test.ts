@@ -228,6 +228,58 @@ describe('TooltipContent', () => {
     })
 })
 
+describe('Tooltip reactive props', () => {
+    it('does not open once disabled at runtime', async () => {
+        vi.useFakeTimers()
+        try {
+            const wrapper = mountTooltip({ disabled: false, delayDuration: 100 })
+
+            await wrapper.setProps({ disabled: true })
+            await wrapper.get('button').trigger('pointerenter')
+            vi.advanceTimersByTime(100)
+            await nextTick()
+
+            expect(wrapper.find('[role="tooltip"]').exists()).toBe(false)
+        } finally {
+            vi.useRealTimers()
+        }
+    })
+
+    it('uses the latest delayDuration', async () => {
+        vi.useFakeTimers()
+        try {
+            const wrapper = mountTooltip({ delayDuration: 700 })
+
+            await wrapper.setProps({ delayDuration: 100 })
+            await wrapper.get('button').trigger('pointerenter')
+            vi.advanceTimersByTime(100)
+            await nextTick()
+
+            expect(wrapper.find('[role="tooltip"]').exists()).toBe(true)
+        } finally {
+            vi.useRealTimers()
+        }
+    })
+
+    it('falls back to the default delay when delayDuration is not set', async () => {
+        vi.useFakeTimers()
+        try {
+            const wrapper = mountTooltip()
+
+            await wrapper.get('button').trigger('pointerenter')
+            vi.advanceTimersByTime(699)
+            await nextTick()
+            expect(wrapper.find('[role="tooltip"]').exists()).toBe(false)
+
+            vi.advanceTimersByTime(1)
+            await nextTick()
+            expect(wrapper.find('[role="tooltip"]').exists()).toBe(true)
+        } finally {
+            vi.useRealTimers()
+        }
+    })
+})
+
 describe('Tooltip v-model', () => {
     it('keeps a bound ref in sync in both directions', async () => {
         const open = ref(false)
