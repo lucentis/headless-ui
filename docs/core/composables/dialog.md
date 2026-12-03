@@ -12,31 +12,15 @@ import { useDialog } from '@lucentis/headless-ui-core'
 
 ## Usage
 
-```vue
-<script setup lang="ts">
-import { useDialog } from '@lucentis/headless-ui-core'
+Create a Dialog instance and attach its refs to the corresponding DOM elements.
 
-const dialog = useDialog()
-</script>
-
-<template>
-    <button @click="dialog.actions.open()">Open dialog</button>
-
-    <div v-if="dialog.state.isPresent" v-bind="dialog.bindings.overlay">
-        <div ref="dialog.contentRef" v-bind="dialog.bindings.content">
-            <h2 v-bind="dialog.bindings.title">Dialog title</h2>
-
-            <p v-bind="dialog.bindings.description">Dialog description.</p>
-
-            <button @click="dialog.actions.close()">Close</button>
-        </div>
-    </div>
-</template>
-```
+<DialogExample />
 
 The `contentRef` must be attached to the dialog content element. It is required for focus trapping and initial focus management.
 
 The `triggerRef` can be attached to the element that opens the dialog. It allows dismissal handling to recognize the trigger as an associated element.
+
+The overlay and content are separate elements. The overlay is not required to contain the dialog content.
 
 ## Visibility
 
@@ -146,9 +130,7 @@ The dialog API provides separate bindings for the overlay, content, title and de
 ### Overlay
 
 ```vue
-<div v-bind="dialog.bindings.overlay">
-  ...
-</div>
+<div v-bind="dialog.bindings.overlay" />
 ```
 
 The overlay receives:
@@ -161,8 +143,8 @@ The overlay receives:
 ### Content
 
 ```vue
-<div ref="dialog.contentRef" v-bind="dialog.bindings.content">
-  ...
+<div :ref="dialog.contentRef" v-bind="dialog.bindings.content">
+    ...
 </div>
 ```
 
@@ -181,7 +163,7 @@ The content receives:
 
 ```vue
 <h2 v-bind="dialog.bindings.title">
-  Dialog title
+    Dialog title
 </h2>
 ```
 
@@ -193,7 +175,7 @@ The dialog should have an accessible name. Without an element using the title bi
 
 ```vue
 <p v-bind="dialog.bindings.description">
-  Dialog description.
+    Dialog description.
 </p>
 ```
 

@@ -213,6 +213,9 @@ async function copyCode() {
 }
 
 .example-code :deep(pre) {
+    width: max-content;
+    min-width: 100%;
+    box-sizing: border-box;
     margin: 0;
     padding: 20px 24px;
     background: transparent !important;
@@ -221,12 +224,16 @@ async function copyCode() {
 }
 
 .example-code :deep(code) {
+    display: block;
+    width: max-content;
+    min-width: 100%;
     font-family: var(--vp-font-family-mono);
 }
 
 .example-code :deep(.line.highlighted) {
     display: inline-block;
-    width: 100%;
+    box-sizing: border-box;
+    min-width: 100%;
     margin: 0 -24px;
     padding: 0 24px;
     background: var(--vp-code-line-highlight-color);

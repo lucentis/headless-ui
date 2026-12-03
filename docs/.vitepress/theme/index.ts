@@ -4,6 +4,7 @@ import SeparatorExample from './components/demos/SeparatorExample.vue'
 import AlertExample from './components/demos/AlertExample.vue'
 import CollapsibleExample from './components/demos/CollapsibleExample.vue'
 import TabsExample from './components/demos/TabsExample.vue'
+import DialogExample from './components/demos/DialogExample.vue'
 import './style.css'
 
 export default {
@@ -15,5 +16,6 @@ export default {
         app.component('AlertExample', AlertExample)
         app.component('CollapsibleExample', CollapsibleExample)
         app.component('TabsExample', TabsExample)
+        app.component('DialogExample', DialogExample)
     },
 }

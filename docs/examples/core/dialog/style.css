@@ -1,0 +1,214 @@
+.dialog-demo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+}
+
+.dialog-demo__open {
+    padding: 9px 16px;
+    border: 1px solid #456b9c;
+    border-radius: 7px;
+    background: #527cac;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.dialog-demo__open:hover {
+    background: #426b9d;
+}
+
+.dialog-demo__open:focus-visible,
+.dialog-demo__button:focus-visible,
+.dialog-demo__nested-trigger:focus-visible {
+    outline: 2px solid #7893b8;
+    outline-offset: 3px;
+}
+
+.dialog-demo__overlay {
+    position: fixed;
+    z-index: 1000;
+    inset: 0;
+    background: rgb(15 23 42 / 38%);
+    backdrop-filter: blur(2px);
+}
+
+.dialog-demo__content {
+    position: fixed;
+    z-index: 1001;
+    top: 50%;
+    left: 50%;
+    width: min(420px, calc(100vw - 32px));
+    padding: 24px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 20px 60px rgb(15 23 42 / 18%);
+    transform: translate(-50%, -50%);
+}
+
+.dialog-demo__header {
+    margin-bottom: 20px;
+}
+
+.dialog-demo__eyebrow {
+    display: block;
+    margin-bottom: 8px;
+    color: #7890ae;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+}
+
+.dialog-demo__header h2 {
+    margin: 0 0 7px;
+    color: #26384e;
+    font-size: 18px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+}
+
+.dialog-demo__header p {
+    margin: 0;
+    color: #718096;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.dialog-demo__body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 0;
+    border-top: 1px solid #edf1f5;
+    border-bottom: 1px solid #edf1f5;
+}
+
+.dialog-demo__setting {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.dialog-demo__setting-icon {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    place-items: center;
+    border: 1px solid #e3eaf2;
+    border-radius: 8px;
+    background: #f5f8fc;
+    color: #6684aa;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.dialog-demo__setting div {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.dialog-demo__setting strong {
+    color: #3d5068;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.dialog-demo__setting div span {
+    color: #8a98a9;
+    font-size: 11px;
+}
+
+.dialog-demo__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 20px;
+}
+
+.dialog-demo__button {
+    padding: 8px 12px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background 0.15s ease,
+        border-color 0.15s ease;
+}
+
+.dialog-demo__button--secondary {
+    border-color: #dce4ed;
+    background: #ffffff;
+    color: #607187;
+}
+
+.dialog-demo__button--secondary:hover {
+    background: #f6f8fb;
+}
+
+.dialog-demo__button--primary {
+    border-color: #456b9c;
+    background: #527cac;
+    color: #ffffff;
+}
+
+.dialog-demo__button--primary:hover {
+    background: #426b9d;
+}
+
+.dialog-demo__nested {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid #edf1f5;
+}
+
+.dialog-demo__nested-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 7px 0;
+    border: 0;
+    background: transparent;
+    color: #527cac;
+    font-size: 11px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.dialog-demo__nested-trigger span {
+    font-size: 14px;
+}
+
+.dialog-demo__overlay--nested {
+    z-index: 1010;
+    background: rgb(15 23 42 / 48%);
+}
+
+.dialog-demo__content--nested {
+    z-index: 1011;
+    width: min(340px, calc(100vw - 32px));
+}
+
+.dialog-demo__state {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 18px;
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+.dialog-demo__state strong {
+    color: #526b8f;
+    font-weight: 600;
+}
