@@ -5,6 +5,7 @@ import AlertExample from './components/demos/AlertExample.vue'
 import CollapsibleExample from './components/demos/CollapsibleExample.vue'
 import TabsExample from './components/demos/TabsExample.vue'
 import DialogExample from './components/demos/DialogExample.vue'
+import PopoverExample from './components/demos/PopoverExample.vue'
 import './style.css'
 
 export default {
@@ -17,5 +18,6 @@ export default {
         app.component('CollapsibleExample', CollapsibleExample)
         app.component('TabsExample', TabsExample)
         app.component('DialogExample', DialogExample)
+        app.component('PopoverExample', PopoverExample)
     },
 }

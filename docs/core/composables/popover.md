@@ -12,23 +12,7 @@ import { usePopover } from '@lucentis/headless-ui-core'
 
 ## Usage
 
-```vue
-<script setup lang="ts">
-import { usePopover } from '@lucentis/headless-ui-core'
-
-const popover = usePopover()
-</script>
-
-<template>
-    <div>
-        <button :ref="popover.triggerRef" v-bind="popover.bindings.trigger">Open popover</button>
-
-        <div v-if="popover.state.isPresent" :ref="popover.contentRef" v-bind="popover.bindings.content">
-            Popover content
-        </div>
-    </div>
-</template>
-```
+<PopoverExample />
 
 Both `triggerRef` and `contentRef` must be attached to their corresponding DOM elements.
 
@@ -106,7 +90,7 @@ Attach this ref to the trigger element.
 
 ```vue
 <button :ref="popover.triggerRef" v-bind="popover.bindings.trigger">
-  Open
+    Open
 </button>
 ```
 
@@ -118,7 +102,7 @@ Attach this ref to the popover content.
 
 ```vue
 <div v-if="popover.state.isPresent" :ref="popover.contentRef" v-bind="popover.bindings.content">
-  Content
+    Content
 </div>
 ```
 
