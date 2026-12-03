@@ -14,40 +14,7 @@ import { useSelect, useSelectOption, provideSelectContext } from '@lucentis/head
 
 Create a select with `useSelect` and register its options with `useSelectOption`. Pass the select API as the second argument to each option composable.
 
-```vue
-<script setup lang="ts">
-import { useSelect, useSelectOption } from '@lucentis/headless-ui-core'
-
-const select = useSelect({ placeholder: 'Choose a fruit' })
-
-const apple = useSelectOption(
-    {
-        value: 'apple',
-        label: 'Apple',
-    },
-    select,
-)
-
-const banana = useSelectOption(
-    {
-        value: 'banana',
-        label: 'Banana',
-    },
-    select,
-)
-</script>
-
-<template>
-    <button :ref="select.triggerRef" v-bind="select.bindings.trigger">
-        {{ select.state.selectedLabel ?? select.state.placeholder }}
-    </button>
-
-    <div v-if="select.state.isPresent" :ref="select.contentRef" v-bind="select.bindings.content">
-        <div v-bind="apple.bindings.root">Apple</div>
-        <div v-bind="banana.bindings.root">Banana</div>
-    </div>
-</template>
-```
+<SelectExample />
 
 ## Composing components
 
@@ -111,7 +78,7 @@ const option = useSelectOption({
 </template>
 ```
 
-Each option must have a unique `value` and a `label`. The label is used to expose the selected option's text through the select state.
+Each option must have a unique `value` and a `label`. The label is exposed through `state.selectedLabel` when the option is selected.
 
 ## API
 
@@ -119,46 +86,46 @@ Each option must have a unique `value` and a `label`. The label is used to expos
 
 #### Options
 
-| Option          | Type                       | Default | Description                                      |
-| --------------- | -------------------------- | ------- | ------------------------------------------------ |
-| `defaultValue`  | `string`                   | `''`    | Initial selected value                           |
-| `value`         | `MaybeRef<string>`         | —       | Controlled selected value                        |
-| `onValueChange` | `(value: string) => void`  | —       | Called when the selected value changes           |
-| `defaultOpen`   | `boolean`                  | `false` | Initial open state                               |
-| `open`          | `MaybeRef<boolean>`        | —       | Controlled open state                            |
-| `onOpenChange`  | `(value: boolean) => void` | —       | Called when the open state changes               |
-| `disabled`      | `MaybeRef<boolean>`        | `false` | Disables the select                              |
-| `placeholder`   | `string`                   | —       | Placeholder displayed when no option is selected |
+| Option          | Type                       | Default | Description                                  |
+| --------------- | -------------------------- | ------- | -------------------------------------------- |
+| `defaultValue`  | `string`                   | `''`    | Initial selected value                       |
+| `value`         | `MaybeRef<string>`         | —       | Controlled selected value                    |
+| `onValueChange` | `(value: string) => void`  | —       | Called when the selected value should change |
+| `defaultOpen`   | `boolean`                  | `false` | Initial open state                           |
+| `open`          | `MaybeRef<boolean>`        | —       | Controlled open state                        |
+| `onOpenChange`  | `(value: boolean) => void` | —       | Called when the open state should change     |
+| `disabled`      | `MaybeRef<boolean>`        | `false` | Disables the select                          |
+| `placeholder`   | `MaybeRef<string>`         | —       | Placeholder exposed through the select state |
+
+When `value` or `open` is provided, the corresponding state is controlled. Provide the matching change callback to handle requested updates.
 
 #### State
 
-| Property         | Type                  | Description                                                 |
-| ---------------- | --------------------- | ----------------------------------------------------------- |
-| `value`          | `string`              | Currently selected value                                    |
-| `selectedLabel`  | `string \| null`      | Label of the selected option                                |
-| `highlightValue` | `string \| null`      | Value of the highlighted option                             |
-| `isOpen`         | `boolean`             | Whether the select is open                                  |
-| `isPresent`      | `boolean`             | Whether the select is present, including its exit animation |
-| `isDisabled`     | `boolean`             | Whether the select is disabled                              |
-| `placeholder`    | `string \| undefined` | Placeholder text                                            |
-| `triggerId`      | `string`              | Generated trigger ID                                        |
-| `contentId`      | `string`              | Generated content ID                                        |
+| Property         | Type                  | Description                                                  |
+| ---------------- | --------------------- | ------------------------------------------------------------ |
+| `value`          | `string`              | Currently selected value                                     |
+| `selectedLabel`  | `string \| null`      | Label of the selected option, or `null` when unavailable     |
+| `highlightValue` | `string \| null`      | Value of the highlighted option                              |
+| `isOpen`         | `boolean`             | Whether the select is open                                   |
+| `isPresent`      | `boolean`             | Whether the content is present, including its exit animation |
+| `isDisabled`     | `boolean`             | Whether the select is disabled                               |
+| `placeholder`    | `string \| undefined` | Placeholder text                                             |
 
 #### Actions
 
-| Action                 | Description                             |
-| ---------------------- | --------------------------------------- |
-| `open()`               | Opens the select                        |
-| `close()`              | Closes the select                       |
-| `toggle()`             | Toggles the select                      |
-| `select(value)`        | Selects an option and closes the select |
-| `highlight(value)`     | Highlights an option by its value       |
-| `highlightFirst()`     | Highlights the first enabled option     |
-| `highlightLast()`      | Highlights the last enabled option      |
-| `highlightNext()`      | Highlights the next enabled option      |
-| `highlightPrev()`      | Highlights the previous enabled option  |
-| `isSelected(value)`    | Checks whether an option is selected    |
-| `isHighlighted(value)` | Checks whether an option is highlighted |
+| Action                 | Description                                                |
+| ---------------------- | ---------------------------------------------------------- |
+| `open()`               | Opens the select                                           |
+| `close()`              | Closes the select                                          |
+| `toggle()`             | Toggles the select                                         |
+| `select(value)`        | Selects a registered, enabled option and closes the select |
+| `highlight(value)`     | Highlights an option by its value                          |
+| `highlightFirst()`     | Highlights the first enabled option                        |
+| `highlightLast()`      | Highlights the last enabled option                         |
+| `highlightNext()`      | Highlights the next enabled option                         |
+| `highlightPrev()`      | Highlights the previous enabled option                     |
+| `isSelected(value)`    | Checks whether an option is selected                       |
+| `isHighlighted(value)` | Checks whether an option is highlighted                    |
 
 #### Bindings
 
@@ -196,7 +163,7 @@ Each option must have a unique `value` and a `label`. The label is used to expos
 | `triggerRef` | Attach to the trigger element        |
 | `contentRef` | Attach to the select content element |
 
-These refs are used for outside-click handling. The content is also focused when the select opens.
+These refs are used for outside-click handling. The content receives focus when the select opens, and the trigger regains focus after an option is selected.
 
 ### useSelectOption
 
@@ -205,7 +172,7 @@ These refs are used for outside-click handling. The content is also focused when
 | Option     | Type                          | Default  | Description                             |
 | ---------- | ----------------------------- | -------- | --------------------------------------- |
 | `value`    | `string`                      | Required | Unique option value                     |
-| `label`    | `string`                      | Required | Option label used for the selected text |
+| `label`    | `string`                      | Required | Option label exposed as `selectedLabel` |
 | `disabled` | `MaybeRef<boolean>`           | `false`  | Disables the option                     |
 | `onClick`  | `(event: MouseEvent) => void` | —        | Custom click handler                    |
 
@@ -218,40 +185,42 @@ The optional second argument accepts a `SelectApi`. If omitted, the composable r
 | `isSelected`    | `boolean` | Whether the option is selected    |
 | `isHighlighted` | `boolean` | Whether the option is highlighted |
 | `isDisabled`    | `boolean` | Whether the option is disabled    |
-| `optionId`      | `string`  | Generated option ID               |
 
 #### Bindings
 
 **`bindings.root`**
 
-| Attribute / Event  | Description                               |
-| ------------------ | ----------------------------------------- |
-| `id`               | Generated option ID                       |
-| `role`             | `option`                                  |
-| `aria-selected`    | Reflects the selected state               |
-| `aria-disabled`    | Indicates whether the option is disabled  |
-| `data-disabled`    | Present when disabled                     |
-| `data-highlighted` | Present when highlighted                  |
-| `data-selected`    | Present when selected                     |
-| `onMousedown`      | Prevents the default mouse focus behavior |
-| `onClick`          | Selects the option when enabled           |
-| `onMouseenter`     | Highlights the option when enabled        |
+| Attribute / Event  | Description                                             |
+| ------------------ | ------------------------------------------------------- |
+| `id`               | Generated option ID                                     |
+| `role`             | `option`                                                |
+| `aria-selected`    | Reflects the selected state                             |
+| `aria-disabled`    | Indicates whether the option is disabled                |
+| `data-disabled`    | Present when disabled                                   |
+| `data-highlighted` | Present when highlighted                                |
+| `data-selected`    | Present when selected                                   |
+| `onMousedown`      | Prevents the default mouse focus behavior               |
+| `onClick`          | Focuses the trigger and selects the option when enabled |
+| `onPointerenter`   | Highlights the option                                   |
 
 Options are registered when mounted and unregistered when unmounted.
+
+The custom `onClick` handler runs even when the option is disabled. Calling `event.preventDefault()` prevents the default selection behavior.
 
 ## Keyboard interaction
 
 The select content handles the following keys:
 
-| Key         | Behavior                               |
-| ----------- | -------------------------------------- |
-| `ArrowDown` | Highlights the next enabled option     |
-| `ArrowUp`   | Highlights the previous enabled option |
-| `Home`      | Highlights the first enabled option    |
-| `End`       | Highlights the last enabled option     |
-| `Enter`     | Selects the highlighted option         |
-| `Space`     | Selects the highlighted option         |
-| `Tab`       | Closes the select                      |
+| Key         | Behavior                                          |
+| ----------- | ------------------------------------------------- |
+| `ArrowDown` | Highlights the next enabled option                |
+| `ArrowUp`   | Highlights the previous enabled option            |
+| `Home`      | Highlights the first enabled option               |
+| `End`       | Highlights the last enabled option                |
+| `Enter`     | Selects the highlighted option                    |
+| `Space`     | Selects the highlighted option                    |
+| `Tab`       | Closes the select                                 |
+| `Escape`    | Closes the select when `closeOnEscape` is enabled |
 
 Navigation skips disabled options.
 
@@ -261,7 +230,7 @@ Disabled options:
 
 - Receive `aria-disabled="true"` and `data-disabled`.
 - Are skipped during keyboard navigation.
-- Cannot be highlighted with the mouse.
+- Can still be highlighted with the pointer.
 - Cannot be selected.
 
 Disabling the select also disables all its options.
