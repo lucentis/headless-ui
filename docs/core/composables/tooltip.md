@@ -12,21 +12,7 @@ import { useTooltip } from '@lucentis/headless-ui-core'
 
 ## Usage
 
-```vue
-<script setup lang="ts">
-import { useTooltip } from '@lucentis/headless-ui-core'
-
-const tooltip = useTooltip()
-</script>
-
-<template>
-    <div>
-        <button v-bind="tooltip.bindings.trigger">Save</button>
-
-        <div v-if="tooltip.state.isPresent" v-bind="tooltip.bindings.content">Save your changes</div>
-    </div>
-</template>
-```
+<TooltipExample />
 
 The trigger and content bindings establish the accessible relationship between the trigger and the tooltip.
 

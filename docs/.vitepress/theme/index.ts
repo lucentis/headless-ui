@@ -6,6 +6,8 @@ import CollapsibleExample from './components/demos/CollapsibleExample.vue'
 import TabsExample from './components/demos/TabsExample.vue'
 import DialogExample from './components/demos/DialogExample.vue'
 import PopoverExample from './components/demos/PopoverExample.vue'
+import TooltipExample from './components/demos/TooltipExample.vue'
+
 import './style.css'
 
 export default {
@@ -19,5 +21,6 @@ export default {
         app.component('TabsExample', TabsExample)
         app.component('DialogExample', DialogExample)
         app.component('PopoverExample', PopoverExample)
+        app.component('TooltipExample', TooltipExample)
     },
 }
