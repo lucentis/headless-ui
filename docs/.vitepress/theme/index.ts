@@ -14,6 +14,7 @@ import UseDisabledExample from './components/demos/UseDisabledExample.vue'
 import UseControllableStateExample from './components/demos/UseControllableStateExample.vue'
 import UseOpenStateExample from './components/demos/UseOpenStateExample.vue'
 import UsePresenceExample from './components/demos/UsePresenceExample.vue'
+import UseArrowNavigationExample from './components/demos/UseArrowNavigationExample.vue'
 
 import './style.css'
 
@@ -36,5 +37,6 @@ export default {
         app.component('UseControllableStateExample', UseControllableStateExample)
         app.component('UseOpenStateExample', UseOpenStateExample)
         app.component('UsePresenceExample', UsePresenceExample)
+        app.component('UseArrowNavigationExample', UseArrowNavigationExample)
     },
 }

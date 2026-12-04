@@ -6,7 +6,7 @@ import typescript from '../../../../examples/utilities/use-open-state/UseOpenSta
 </script>
 
 <template>
-    <Example :typescript="typescript" default-tab="vue" code-label="Code">
+    <Example :typescript="typescript" default-tab="preview" code-label="Code">
         <template #preview>
             <UseOpenStatePreview />
         </template>

@@ -14,45 +14,7 @@ It does not manage the active item itself. Instead, it calls the callbacks you p
 
 The following example implements horizontal navigation between items:
 
-```vue
-<script setup lang="ts">
-import { ref } from 'vue'
-import { useArrowNavigation } from '@lucentis/headless-ui-core'
-
-const items = ['First', 'Second', 'Third']
-const activeIndex = ref(0)
-
-const navigation = useArrowNavigation({
-    orientation: 'horizontal',
-
-    onNext: () => {
-        activeIndex.value = (activeIndex.value + 1) % items.length
-    },
-
-    onPrev: () => {
-        activeIndex.value = (activeIndex.value - 1 + items.length) % items.length
-    },
-
-    onFirst: () => {
-        activeIndex.value = 0
-    },
-
-    onLast: () => {
-        activeIndex.value = items.length - 1
-    },
-})
-</script>
-
-<template>
-    <div role="group" aria-label="Choose an item" @keydown="navigation.onKeydown">
-        <button v-for="(item, index) in items" :key="item" type="button" :aria-pressed="activeIndex === index">
-            {{ item }}
-        </button>
-    </div>
-
-    <p>Selected: {{ items[activeIndex] }}</p>
-</template>
-```
+<UseArrowNavigationExample />
 
 The utility handles the keyboard events and delegates the actual navigation to your callbacks.
 
