@@ -18,6 +18,7 @@ import UseArrowNavigationExample from './components/demos/UseArrowNavigationExam
 import UseEscapeExample from './components/demos/UseEscapeExample.vue'
 import UseOutsideClickExample from './components/demos/UseOutsideClickExample.vue'
 import UseDismissExample from './components/demos/UseDismissExample.vue'
+import UseScrollLockExample from './components/demos/UseScrollLockExample.vue'
 
 import './style.css'
 
@@ -43,6 +44,7 @@ export default {
         app.component('UseArrowNavigationExample', UseArrowNavigationExample)
         app.component('UseEscapeExample', UseEscapeExample)
         app.component('UseOutsideClickExample', UseOutsideClickExample)
+        app.component('UseScrollLockExample', UseScrollLockExample)
         app.component('UseDismissExample', UseDismissExample)
     },
 }

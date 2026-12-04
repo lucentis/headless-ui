@@ -161,32 +161,7 @@ It is commonly used by modal dialogs and other overlays that should prevent back
 
 ### Usage
 
-```vue
-<script setup lang="ts">
-import { ref, watch } from 'vue'
-import { useScrollLock } from '@lucentis/headless-ui-core'
-
-const isOpen = ref(false)
-const scrollLock = useScrollLock()
-
-watch(isOpen, (open) => {
-    if (open) {
-        scrollLock.lock()
-    } else {
-        scrollLock.unlock()
-    }
-})
-</script>
-
-<template>
-    <button type="button" @click="isOpen = true">Open modal</button>
-
-    <div v-if="isOpen">
-        <p>Background scrolling is locked.</p>
-        <button type="button" @click="isOpen = false">Close modal</button>
-    </div>
-</template>
-```
+<UseScrollLockExample />
 
 Calling `lock()` prevents body scrolling. Calling `unlock()` restores the original body styles.
 
