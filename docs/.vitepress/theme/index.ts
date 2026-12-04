@@ -16,6 +16,8 @@ import UseOpenStateExample from './components/demos/UseOpenStateExample.vue'
 import UsePresenceExample from './components/demos/UsePresenceExample.vue'
 import UseArrowNavigationExample from './components/demos/UseArrowNavigationExample.vue'
 import UseEscapeExample from './components/demos/UseEscapeExample.vue'
+import UseOutsideClickExample from './components/demos/UseOutsideClickExample.vue'
+import UseDismissExample from './components/demos/UseDismissExample.vue'
 
 import './style.css'
 
@@ -40,5 +42,7 @@ export default {
         app.component('UsePresenceExample', UsePresenceExample)
         app.component('UseArrowNavigationExample', UseArrowNavigationExample)
         app.component('UseEscapeExample', UseEscapeExample)
+        app.component('UseOutsideClickExample', UseOutsideClickExample)
+        app.component('UseDismissExample', UseDismissExample)
     },
 }

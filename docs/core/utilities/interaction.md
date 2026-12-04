@@ -97,30 +97,7 @@ It is useful for dismissing content when the user interacts elsewhere on the pag
 
 ### Usage
 
-```vue
-<script setup lang="ts">
-import { ref } from 'vue'
-import { useOutsideClick } from '@lucentis/headless-ui-core'
-
-const isOpen = ref(false)
-const triggerRef = ref<HTMLElement | null>(null)
-const contentRef = ref<HTMLElement | null>(null)
-
-useOutsideClick({
-    active: isOpen,
-    targets: [triggerRef, contentRef],
-    onOutsideClick: () => {
-        isOpen.value = false
-    },
-})
-</script>
-
-<template>
-    <button :ref="triggerRef" type="button" @click="isOpen = !isOpen">Toggle content</button>
-
-    <div v-if="isOpen" :ref="contentRef">Content</div>
-</template>
-```
+<UseOutsideClickExample />
 
 Both the trigger and the content are considered inside the interaction boundary. Clicking either one does not invoke `onOutsideClick`.
 
@@ -153,33 +130,7 @@ Use it when an element should be dismissible through one or both interactions.
 
 ### Usage
 
-```vue
-<script setup lang="ts">
-import { ref } from 'vue'
-import { useDismiss } from '@lucentis/headless-ui-core'
-
-const isOpen = ref(false)
-const triggerRef = ref<HTMLElement | null>(null)
-const contentRef = ref<HTMLElement | null>(null)
-
-useDismiss({
-    active: isOpen,
-    targets: [triggerRef, contentRef],
-    onDismiss: () => {
-        isOpen.value = false
-    },
-})
-</script>
-
-<template>
-    <button :ref="triggerRef" type="button" @click="isOpen = !isOpen">Toggle popover</button>
-
-    <div v-if="isOpen" :ref="contentRef">
-        <p>Popover content</p>
-        <button type="button" @click="isOpen = false">Close</button>
-    </div>
-</template>
-```
+<UseDismissExample />
 
 By default, the content is dismissed when Escape is pressed or when the user interacts outside the specified targets.
 
