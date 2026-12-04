@@ -6,6 +6,7 @@ import './style.css'
 
 const email = ref('')
 
+// [!code highlight:1]
 const isDisabled = useDisabled(computed(() => !email.value.trim()))
 </script>
 
@@ -19,6 +20,7 @@ const isDisabled = useDisabled(computed(() => !email.value.trim()))
             <p class="hint">Enter an email address to enable the button.</p>
         </div>
 
+        <!-- [!code highlight:1] -->
         <button type="submit" :disabled="isDisabled">Continue</button>
     </form>
 </template>

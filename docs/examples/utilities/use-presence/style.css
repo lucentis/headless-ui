@@ -1,0 +1,140 @@
+.presence-example {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    max-width: 520px;
+}
+
+.task-list-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.task-list-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.task-list-heading h3 {
+    margin: 0;
+    color: var(--vp-c-text-1);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.task-list-heading p {
+    margin: 0;
+    color: var(--vp-c-text-2);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.task-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.task-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-sizing: border-box;
+    max-height: 0;
+    margin-bottom: 0;
+    padding: 0 14px;
+    overflow: hidden;
+    border: 0 solid transparent;
+    border-radius: 8px;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition:
+        max-height 1s ease,
+        margin-bottom 1s ease,
+        padding 1s ease,
+        border-width 1s ease,
+        opacity 1s ease,
+        transform 1s ease;
+}
+
+.task-item.is-active {
+    max-height: 100px;
+    margin-bottom: 8px;
+    padding: 13px 14px;
+    border-width: 1px;
+    border-color: var(--vp-c-divider);
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.task-content {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.task-content strong {
+    color: var(--vp-c-text-1);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.task-content span {
+    color: var(--vp-c-text-2);
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.restore-button,
+.remove-button {
+    flex-shrink: 0;
+    padding: 7px 11px;
+    border: 1px solid var(--vp-c-divider);
+    border-radius: 6px;
+    background: var(--vp-c-bg);
+    color: var(--vp-c-text-1);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+        background 0.15s ease,
+        border-color 0.15s ease,
+        opacity 0.15s ease;
+}
+
+.restore-button:hover:not(:disabled),
+.remove-button:hover:not(:disabled) {
+    border-color: var(--vp-c-brand-1);
+    background: var(--vp-c-brand-soft);
+}
+
+.restore-button:disabled,
+.remove-button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.presence-summary {
+    display: flex;
+    gap: 18px;
+    padding-top: 12px;
+    border-top: 1px solid var(--vp-c-divider);
+    color: var(--vp-c-text-2);
+    font-size: 12px;
+}
+
+.presence-summary strong {
+    color: var(--vp-c-text-1);
+    font-weight: 600;
+}
+
+@media (max-width: 480px) {
+    .task-list-header {
+        align-items: flex-start;
+    }
+}

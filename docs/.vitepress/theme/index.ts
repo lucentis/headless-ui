@@ -11,6 +11,9 @@ import MenuExample from './components/demos/MenuExample.vue'
 import ListboxExample from './components/demos/ListboxExample.vue'
 import SelectExample from './components/demos/SelectExample.vue'
 import UseDisabledExample from './components/demos/UseDisabledExample.vue'
+import UseControllableStateExample from './components/demos/UseControllableStateExample.vue'
+import UseOpenStateExample from './components/demos/UseOpenStateExample.vue'
+import UsePresenceExample from './components/demos/UsePresenceExample.vue'
 
 import './style.css'
 
@@ -30,5 +33,8 @@ export default {
         app.component('ListboxExample', ListboxExample)
         app.component('SelectExample', SelectExample)
         app.component('UseDisabledExample', UseDisabledExample)
+        app.component('UseControllableStateExample', UseControllableStateExample)
+        app.component('UseOpenStateExample', UseOpenStateExample)
+        app.component('UsePresenceExample', UsePresenceExample)
     },
 }
