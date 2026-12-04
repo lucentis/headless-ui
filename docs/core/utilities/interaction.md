@@ -67,29 +67,7 @@ It is useful for closing custom overlays, menus, popovers, or other dismissible 
 
 ### Usage
 
-```vue
-<script setup lang="ts">
-import { ref } from 'vue'
-import { useEscape } from '@lucentis/headless-ui-core'
-
-const isOpen = ref(false)
-
-useEscape({
-    active: isOpen,
-    onEscape: () => {
-        isOpen.value = false
-    },
-})
-</script>
-
-<template>
-    <button type="button" @click="isOpen = true">Open</button>
-
-    <div v-if="isOpen">
-        <p>Press Escape to close this content.</p>
-    </div>
-</template>
-```
+<UseEscapeExample />
 
 The listener is registered while `active` is `true` and removed when it becomes `false`.
 
