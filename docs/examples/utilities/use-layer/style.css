@@ -1,0 +1,194 @@
+.layer-demo {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    width: 100%;
+    color: var(--vp-c-text-1);
+}
+
+.layer-demo__controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+}
+
+.layer-demo__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.375rem;
+    padding: 0.5rem 0.875rem;
+    border: 1px solid transparent;
+    border-radius: 0.5rem;
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+        background-color 150ms ease,
+        border-color 150ms ease;
+}
+
+.layer-demo__button:focus-visible,
+.layer-demo__text-button:focus-visible {
+    outline: 2px solid var(--vp-c-brand-1);
+    outline-offset: 3px;
+}
+
+.layer-demo__button--primary {
+    background: var(--vp-c-brand-1);
+    color: white;
+}
+
+.layer-demo__button--primary:hover {
+    background: var(--vp-c-brand-2);
+}
+
+.layer-demo__button--secondary {
+    border-color: var(--vp-c-border);
+    background: var(--vp-c-bg);
+    color: var(--vp-c-text-1);
+}
+
+.layer-demo__button--secondary:hover {
+    background: var(--vp-c-default-soft);
+}
+
+.layer-demo__surface {
+    position: relative;
+    display: grid;
+    min-height: 15rem;
+    place-items: center;
+    overflow: hidden;
+    padding: 1.25rem;
+    border: 1px solid var(--vp-c-divider);
+    border-radius: 0.75rem;
+    background: var(--vp-c-bg-soft);
+}
+
+.layer-demo__empty {
+    color: var(--vp-c-text-2);
+    font-size: 0.875rem;
+    text-align: center;
+}
+
+.layer-demo__menu {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.875rem;
+    width: min(100%, 22rem);
+    padding: 1.125rem;
+    border: 1px solid var(--vp-c-divider);
+    border-radius: 0.75rem;
+    background: var(--vp-c-bg);
+    box-shadow: 0 8px 24px rgb(15 23 42 / 7%);
+}
+
+.layer-demo__panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+}
+
+.layer-demo__panel-header > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.layer-demo__eyebrow {
+    color: var(--vp-c-text-2);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.layer-demo__panel-header strong {
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.layer-demo__tag {
+    flex: 0 0 auto;
+    padding: 0.25rem 0.5rem;
+    border-radius: 999px;
+    background: var(--vp-c-default-soft);
+    color: var(--vp-c-text-2);
+    font-size: 0.6875rem;
+    font-weight: 600;
+}
+
+.layer-demo__tag.is-top {
+    background: var(--vp-c-brand-soft);
+    color: var(--vp-c-brand-1);
+}
+
+.layer-demo__menu p,
+.layer-demo__dialog p {
+    margin: 0;
+    color: var(--vp-c-text-2);
+    font-size: 0.8125rem;
+    line-height: 1.55;
+}
+
+.layer-demo__text-button {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--vp-c-text-2);
+    font: inherit;
+    font-size: 0.8125rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.layer-demo__text-button:hover {
+    color: var(--vp-c-text-1);
+}
+
+.layer-demo__dialog-overlay {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+    background: rgb(15 23 42 / 30%);
+}
+
+.layer-demo__dialog {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    width: min(100%, 21rem);
+    padding: 1.125rem;
+    border: 1px solid var(--vp-c-divider);
+    border-radius: 0.75rem;
+    background: var(--vp-c-bg);
+    box-shadow: 0 16px 40px rgb(15 23 42 / 16%);
+}
+
+.layer-demo__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    cursor: pointer;
+}
+
+.layer-demo__toggle input {
+    accent-color: var(--vp-c-brand-1);
+}
+
+.layer-demo__hint {
+    margin: 0;
+    color: var(--vp-c-text-2);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+}

@@ -19,6 +19,8 @@ import UseEscapeExample from './components/demos/UseEscapeExample.vue'
 import UseOutsideClickExample from './components/demos/UseOutsideClickExample.vue'
 import UseDismissExample from './components/demos/UseDismissExample.vue'
 import UseScrollLockExample from './components/demos/UseScrollLockExample.vue'
+import UseFocusTrapExample from './components/demos/UseFocusTrapExample.vue'
+import UseLayerExample from './components/demos/UseLayerExample.vue'
 
 import './style.css'
 
@@ -46,5 +48,7 @@ export default {
         app.component('UseOutsideClickExample', UseOutsideClickExample)
         app.component('UseScrollLockExample', UseScrollLockExample)
         app.component('UseDismissExample', UseDismissExample)
+        app.component('UseFocusTrapExample', UseFocusTrapExample)
+        app.component('UseLayerExample', UseLayerExample)
     },
 }
