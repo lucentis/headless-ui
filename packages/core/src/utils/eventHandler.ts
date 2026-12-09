@@ -11,14 +11,3 @@ export function composeHandlers<E extends Event>(
         }
     }
 }
-
-// // for handlers that do not receive a DOM event (e.g. onClick: () => void)
-// export function composeHandlers(
-//     userHandler: (() => void) | undefined,
-//     internalHandler: () => void,
-// ): () => void {
-//     return () => {
-//         userHandler?.()
-//         internalHandler()
-//     }
-// }
