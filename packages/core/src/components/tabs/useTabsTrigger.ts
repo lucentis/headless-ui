@@ -35,7 +35,6 @@ export function useTabsTrigger(props: UseTabsTriggerProps, tabs?: TabsApi): Tabs
                 return
             }
             tabsApi.actions.select(props.value)
-            tabsApi.actions.highlight(props.value)
         },
     }
 

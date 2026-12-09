@@ -10,6 +10,12 @@ export interface UseDialogProps {
     onOpenChange?: (value: boolean) => void
     /** A modal dialog locks the page scroll, traps the focus and sets `aria-modal`. Defaults to `true`. */
     modal?: MaybeRef<boolean>
+    /**
+     * Runs on click of the trigger, before the dialog opens.
+     * `event.preventDefault()` prevents it from opening.
+     * A click handler bound directly on `bindings.trigger` cannot prevent it, use this prop instead.
+     */
+    onTriggerClick?: (event: MouseEvent) => void
 }
 
 export interface DialogState {
@@ -25,10 +31,17 @@ export interface DialogActions {
 }
 
 export interface DialogBindings {
+    /** The trigger only opens the dialog, it never closes it. Attach `triggerRef` to the same element. */
+    trigger: {
+        'aria-haspopup': 'dialog'
+        'aria-expanded': boolean
+        'aria-controls': string
+        'data-state': 'open' | 'closed'
+        onClick: (event: MouseEvent) => void
+    }
     overlay: {
         'aria-hidden': true
         'data-state': 'open' | 'closed'
-        onClick: () => void
     }
     content: {
         id: string
@@ -51,4 +64,5 @@ export interface DialogBindings {
 export interface DialogApi extends ComponentApi<DialogState, DialogActions, DialogBindings> {
     /** Attach to the dialog content element. Required for the focus trap and initial focus. */
     contentRef: Ref<HTMLElement | null>
+    triggerRef: Ref<HTMLElement | null>
 }

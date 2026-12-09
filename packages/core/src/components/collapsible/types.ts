@@ -10,6 +10,8 @@ export interface UseCollapsibleProps {
     onOpenChange?: (value: boolean) => void
     /** A disabled collapsible blocks `open`, `close` and `toggle`. Calling them directly logs a dev warning. */
     disabled?: MaybeRef<boolean>
+    /** Called before the trigger toggles the item. Calling preventDefault() cancels the toggle. */
+    onTriggerClick?: (event: MouseEvent) => void
 }
 
 export interface CollapsibleState {
@@ -34,7 +36,7 @@ export interface CollapsibleBindings {
         'aria-disabled': true | undefined
         'data-disabled': '' | undefined
         'data-state': 'open' | 'closed'
-        onClick: () => void
+        onClick: (event: MouseEvent) => void
     }
     content: {
         id: string

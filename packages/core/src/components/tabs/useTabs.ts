@@ -42,6 +42,11 @@ export function useTabs(props: UseTabsProps = {}): TabsApi {
 
     highlightValue.value = value.value || null
 
+    // The highlight follows the value when it changes from outside (a controlled prop, `select`).
+    watch(value, (newValue) => {
+        highlightValue.value = newValue || null
+    })
+
     watch(
         highlightValue,
         (newHighlight) => {
@@ -53,7 +58,7 @@ export function useTabs(props: UseTabsProps = {}): TabsApi {
                 item.triggerRef.value?.focus()
             }
 
-            if (activation.value === 'automatic' && !item?.disabled.value) {
+            if (activation.value === 'automatic' && !item?.disabled.value && newHighlight != value.value) {
                 actions.select(newHighlight)
             }
         },
