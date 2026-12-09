@@ -44,29 +44,21 @@ export function useTabs(props: UseTabsProps = {}): TabsApi {
 
     // The highlight follows the value when it changes from outside (a controlled prop, `select`).
     watch(value, (newValue) => {
-        console.log('watch: value change')
-
         highlightValue.value = newValue || null
     })
 
     watch(
         highlightValue,
         (newHighlight) => {
-            console.log('watch: highlight change')
-
             if (newHighlight === null) return
 
             const item = getItem(newHighlight)
 
             if (item?.triggerRef) {
-                console.log('focus change to highlight')
-
                 item.triggerRef.value?.focus()
             }
 
             if (activation.value === 'automatic' && !item?.disabled.value && newHighlight != value.value) {
-                console.log('watch: select auto')
-
                 actions.select(newHighlight)
             }
         },
