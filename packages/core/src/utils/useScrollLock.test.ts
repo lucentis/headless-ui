@@ -1,14 +1,14 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { defineComponent } from 'vue'
 import { mount } from '@vue/test-utils'
 import { useScrollLock } from './useScrollLock'
 
-function createHost() {
+function createHost(mode: 'padding' | 'margin' | 'none' = 'padding') {
     let exposed: ReturnType<typeof useScrollLock>
 
     const Host = defineComponent({
         setup() {
-            exposed = useScrollLock()
+            exposed = useScrollLock(mode)
         },
         template: '<div />',
     })
@@ -30,6 +30,10 @@ describe('useScrollLock', () => {
         document.body.style.overflow = ''
         document.body.style.paddingRight = ''
         document.body.style.marginRight = ''
+    })
+
+    afterEach(() => {
+        vi.restoreAllMocks()
     })
 
     describe('single instance', () => {
@@ -68,6 +72,73 @@ describe('useScrollLock', () => {
             const { unlock, wrapper } = createHost()
             unlock()
             expect(document.body.style.overflow).toBe('')
+            wrapper.unmount()
+        })
+
+        it('compensates the scrollbar with padding', () => {
+            vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1000)
+            vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(980)
+
+            document.body.style.paddingRight = '12px'
+
+            const { lock, unlock, wrapper } = createHost('padding')
+            lock()
+
+            expect(document.body.style.paddingRight).toBe('32px')
+
+            unlock()
+            expect(document.body.style.paddingRight).toBe('12px')
+            wrapper.unmount()
+        })
+
+        it('compensates the scrollbar with margin', () => {
+            vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1000)
+            vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(980)
+
+            document.body.style.marginRight = '8px'
+
+            const { lock, unlock, wrapper } = createHost('margin')
+            lock()
+
+            expect(document.body.style.marginRight).toBe('28px')
+
+            unlock()
+            expect(document.body.style.marginRight).toBe('8px')
+            wrapper.unmount()
+        })
+
+        it('does not compensate the scrollbar in none mode', () => {
+            vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1000)
+            vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(980)
+
+            const { lock, unlock, wrapper } = createHost('none')
+            lock()
+
+            expect(document.body.style.overflow).toBe('hidden')
+            expect(document.body.style.paddingRight).toBe('')
+            expect(document.body.style.marginRight).toBe('')
+
+            unlock()
+            expect(document.body.style.overflow).toBe('')
+            wrapper.unmount()
+        })
+
+        it('restores all original inline styles', () => {
+            document.body.style.overflow = 'auto'
+            document.body.style.paddingRight = '12px'
+            document.body.style.marginRight = '8px'
+
+            const { lock, unlock, wrapper } = createHost()
+            lock()
+
+            expect(document.body.style.overflow).toBe('hidden')
+
+            unlock()
+
+            expect(document.body.style.overflow).toBe('auto')
+            expect(document.body.style.paddingRight).toBe('12px')
+            expect(document.body.style.marginRight).toBe('8px')
+
             wrapper.unmount()
         })
     })

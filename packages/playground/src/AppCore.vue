@@ -80,7 +80,7 @@ const panel2 = useTabsPanel({ value: 'tab-2' }, tabs)
 const panel3 = useTabsPanel({ value: 'tab-3' }, tabs)
 const panel4 = useTabsPanel({ value: 'tab-4' }, tabs)
 
-const dialog = useDialog()
+const dialog = useDialog({ defaultOpen: true })
 
 const dialog2 = useDialog()
 

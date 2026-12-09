@@ -44,6 +44,7 @@ export function useFocusTrap(options: UseFocusTrapOptions): void {
     const { container, active, initialFocus } = options
 
     let previousFocus: HTMLElement | null = null
+    let isTrapped = false
 
     function onKeydown(event: KeyboardEvent): void {
         if (event.key !== 'Tab') return
@@ -74,7 +75,7 @@ export function useFocusTrap(options: UseFocusTrapOptions): void {
     }
 
     function activate(): void {
-        if (!isClient) return
+        if (!isClient || isTrapped) return
 
         const el = container.value
         if (!el) return
@@ -85,10 +86,11 @@ export function useFocusTrap(options: UseFocusTrapOptions): void {
         target.focus({ preventScroll: true })
 
         document.addEventListener('keydown', onKeydown)
+        isTrapped = true
     }
 
     function deactivate(): void {
-        if (!isClient) return
+        if (!isClient || !isTrapped) return
 
         document.removeEventListener('keydown', onKeydown)
 
@@ -97,12 +99,13 @@ export function useFocusTrap(options: UseFocusTrapOptions): void {
         }
 
         previousFocus = null
+        isTrapped = false
     }
 
     watch(
-        active,
-        (isActive) => {
-            if (isActive) activate()
+        [active, container],
+        ([isActive, el]) => {
+            if (isActive && el) activate()
             else deactivate()
         },
         { immediate: true, flush: 'post' },

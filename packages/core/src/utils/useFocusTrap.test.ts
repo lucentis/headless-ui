@@ -55,6 +55,13 @@ describe('useFocusTrap', () => {
         wrapper.unmount()
     })
 
+    it('moves focus when initially active and container becomes available', async () => {
+        const { wrapper } = createHost({ active: true })
+        await nextTick()
+        expect(document.activeElement?.id).toBe('btn1')
+        wrapper.unmount()
+    })
+
     it('moves focus to data-autofocus element', async () => {
         const { active, wrapper } = createHost({
             active: false,
