@@ -29,7 +29,7 @@ function createHost(props: Parameters<typeof useAlert>[0] = {}) {
 
 describe('useAlert', () => {
     describe('state', () => {
-        it('isOpen defaults to false', () => {
+        it('isOpen defaults to true', () => {
             const { state } = createHost()
             expect(state.isOpen).toBe(true)
         })
@@ -124,7 +124,7 @@ describe('useAlert', () => {
             expect(bindings.root['aria-atomic']).toBe(true)
         })
 
-        it('data-state is closed by default', () => {
+        it('data-state is open by default', () => {
             const { bindings } = createHost()
             expect(bindings.root['data-state']).toBe('open')
         })

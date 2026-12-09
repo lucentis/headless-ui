@@ -3,6 +3,12 @@ import { useOpenState } from '../../utils/useOpenState'
 import { useConfig } from '../../config'
 import type { UseAlertProps, AlertApi, AlertState, AlertActions, AlertBindings } from './types'
 
+/**
+ * Provides the state, actions and accessibility bindings for an alert.
+ *
+ * @param props - Alert configuration.
+ * @returns The alert API.
+ */
 export function useAlert(props: UseAlertProps = {}): AlertApi {
     const { isOpen, isPresent, open, close } = useOpenState({
         open: props.open,
