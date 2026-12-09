@@ -30,9 +30,6 @@ function createHost() {
         get unregister() {
             return exposed.unregister
         },
-        get updateItem() {
-            return exposed.updateItem
-        },
         get getItem() {
             return exposed.getItem
         },
@@ -87,30 +84,6 @@ describe('useRegistry', () => {
             register({ value: 'a', id: 'id-a', disabled: false })
             unregister('unknown')
             expect(registry.value).toHaveLength(1)
-        })
-    })
-
-    describe('updateItem', () => {
-        it('updates a field on an existing item', () => {
-            const { register, updateItem, registry } = createHost()
-            register({ value: 'a', id: 'id-a', disabled: false })
-            updateItem('a', { disabled: true })
-            expect(registry.value[0].disabled).toBe(true)
-        })
-
-        it('preserves other fields when updating', () => {
-            const { register, updateItem, registry } = createHost()
-            register({ value: 'a', id: 'id-a', disabled: false })
-            updateItem('a', { disabled: true })
-            expect(registry.value[0].id).toBe('id-a')
-            expect(registry.value[0].value).toBe('a')
-        })
-
-        it('does nothing for unknown value', () => {
-            const { register, updateItem, registry } = createHost()
-            register({ value: 'a', id: 'id-a', disabled: false })
-            updateItem('unknown', { disabled: true })
-            expect(registry.value[0].disabled).toBe(false)
         })
     })
 

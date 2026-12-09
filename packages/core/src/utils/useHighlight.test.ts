@@ -1,10 +1,12 @@
 import { describe, it, expect } from 'vitest'
-import { defineComponent, nextTick, shallowRef } from 'vue'
+import { computed, defineComponent, nextTick, shallowRef } from 'vue'
+import type { ComputedRef } from 'vue'
 import { mount } from '@vue/test-utils'
 import { useHighlight } from './useHighlight'
 
 type HighlightItem = {
     value: string
+    disabled?: ComputedRef<boolean>
 }
 
 function createHost(items: HighlightItem[] = []) {
@@ -74,6 +76,15 @@ describe('useHighlight', () => {
 
             expect(highlightValue.value).toBeNull()
         })
+
+        it('does not highlight a disabled item when skipDisabled is enabled', () => {
+            const registry = shallowRef<HighlightItem[]>([{ value: 'a', disabled: computed(() => true) }])
+            const { highlight, highlightValue } = useHighlight(registry, { skipDisabled: true })
+
+            highlight('a')
+
+            expect(highlightValue.value).toBeNull()
+        })
     })
 
     describe('highlightFirst', () => {
@@ -92,6 +103,18 @@ describe('useHighlight', () => {
 
             expect(highlightValue.value).toBeNull()
         })
+
+        it('skips disabled items when skipDisabled is enabled', () => {
+            const registry = shallowRef<HighlightItem[]>([
+                { value: 'a', disabled: computed(() => true) },
+                { value: 'b' },
+            ])
+            const { highlightFirst, highlightValue } = useHighlight(registry, { skipDisabled: true })
+
+            highlightFirst()
+
+            expect(highlightValue.value).toBe('b')
+        })
     })
 
     describe('highlightLast', () => {
@@ -109,6 +132,18 @@ describe('useHighlight', () => {
             highlightLast()
 
             expect(highlightValue.value).toBeNull()
+        })
+
+        it('skips disabled items when skipDisabled is enabled', () => {
+            const registry = shallowRef<HighlightItem[]>([
+                { value: 'a' },
+                { value: 'b', disabled: computed(() => true) },
+            ])
+            const { highlightLast, highlightValue } = useHighlight(registry, { skipDisabled: true })
+
+            highlightLast()
+
+            expect(highlightValue.value).toBe('a')
         })
     })
 
@@ -171,6 +206,20 @@ describe('useHighlight', () => {
 
             expect(highlightValue.value).toBe('b')
         })
+
+        it('skips disabled items when skipDisabled is enabled', () => {
+            const registry = shallowRef<HighlightItem[]>([
+                { value: 'a' },
+                { value: 'b', disabled: computed(() => true) },
+                { value: 'c' },
+            ])
+            const { highlight, highlightNext, highlightValue } = useHighlight(registry, { skipDisabled: true })
+
+            highlight('a')
+            highlightNext()
+
+            expect(highlightValue.value).toBe('c')
+        })
     })
 
     describe('highlightPrev', () => {
@@ -228,6 +277,20 @@ describe('useHighlight', () => {
 
             await nextTick()
 
+            highlightPrev()
+
+            expect(highlightValue.value).toBe('a')
+        })
+
+        it('skips disabled items when skipDisabled is enabled', () => {
+            const registry = shallowRef<HighlightItem[]>([
+                { value: 'a' },
+                { value: 'b', disabled: computed(() => true) },
+                { value: 'c' },
+            ])
+            const { highlight, highlightPrev, highlightValue } = useHighlight(registry, { skipDisabled: true })
+
+            highlight('c')
             highlightPrev()
 
             expect(highlightValue.value).toBe('a')
