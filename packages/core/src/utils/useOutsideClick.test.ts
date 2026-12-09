@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { defineComponent, nextTick, ref } from 'vue'
 import { mount } from '@vue/test-utils'
 import { useOutsideClick } from './useOutsideClick'
+import { useLayer } from './useLayer'
 
 function createHost(active: boolean, onOutsideClick: () => void) {
     const activeRef = ref(active)
@@ -131,6 +132,43 @@ describe('useOutsideClick', () => {
         target2.value.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
         expect(onOutsideClick).not.toHaveBeenCalled()
 
+        wrapper.unmount()
+    })
+
+    it('does not call onOutsideClick when clicking inside another layer above', () => {
+        const onOutsideClick = vi.fn()
+        const lowerTarget = ref<HTMLElement | null>(null)
+        const upperTarget = ref<HTMLElement | null>(null)
+
+        const Host = defineComponent({
+            setup() {
+                const lowerLayer = useLayer({
+                    active: ref(true),
+                    targets: [lowerTarget],
+                })
+
+                useLayer({
+                    active: ref(true),
+                    targets: [upperTarget],
+                })
+
+                useOutsideClick({
+                    targets: [lowerTarget],
+                    active: ref(true),
+                    onOutsideClick,
+                    layer: lowerLayer,
+                })
+            },
+            template: '<div><div id="lower" /><div id="upper" /></div>',
+        })
+
+        const wrapper = mount(Host, { attachTo: document.body })
+        lowerTarget.value = wrapper.find('#lower').element as HTMLElement
+        upperTarget.value = wrapper.find('#upper').element as HTMLElement
+
+        upperTarget.value.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+
+        expect(onOutsideClick).not.toHaveBeenCalled()
         wrapper.unmount()
     })
 })

@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { defineComponent, nextTick, ref } from 'vue'
 import { mount } from '@vue/test-utils'
 import { useEscape } from './useEscape'
+import { useLayer } from './useLayer'
 
 function createHost(active: boolean, onEscape: () => void) {
     const activeRef = ref(active)
@@ -74,5 +75,42 @@ describe('useEscape', () => {
         wrapper.unmount()
         document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
         expect(onEscape).not.toHaveBeenCalled()
+    })
+
+    it('does not call onEscape when another layer is above', () => {
+        const onEscape = vi.fn()
+
+        const Host = defineComponent({
+            setup() {
+                const lowerLayer = useLayer({ active: ref(true) })
+                useLayer({ active: ref(true) })
+
+                useEscape({
+                    active: ref(true),
+                    onEscape,
+                    layer: lowerLayer,
+                })
+            },
+            template: '<div />',
+        })
+
+        const wrapper = mount(Host, { attachTo: document.body })
+
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+        expect(onEscape).not.toHaveBeenCalled()
+
+        wrapper.unmount()
+    })
+
+    it('stops propagation when Escape is handled', () => {
+        const onEscape = vi.fn()
+        const { wrapper } = createHost(true, onEscape)
+        const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
+        const stopPropagation = vi.spyOn(event, 'stopPropagation')
+
+        document.dispatchEvent(event)
+
+        expect(stopPropagation).toHaveBeenCalledTimes(1)
+        wrapper.unmount()
     })
 })
