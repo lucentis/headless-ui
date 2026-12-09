@@ -69,8 +69,8 @@ const itemDisabled = useAccordionItem(
     },
     accordion,
 )
-
-const tabs = useTabs({ defaultValue: 'tab-1', activation: 'automatic' })
+const tabValue = ref('tab-4')
+const tabs = useTabs({ defaultValue: 'tab-1', value: tabValue, onValueChange: (value) => (tabValue.value = value) })
 const trigger1 = useTabsTrigger({ value: 'tab-1' }, tabs)
 const trigger2 = useTabsTrigger({ value: 'tab-2' }, tabs)
 const trigger3 = useTabsTrigger({ value: 'tab-3', disabled: true }, tabs)
@@ -247,6 +247,8 @@ const optEs = useSelectOption({ value: 'es', label: 'Spanish' }, select)
 
     <!-- tabs -->
     <h2>TABS API</h2>
+    <button @click="tabs.actions.select('tab-2')">change focus to 2 via action</button>
+    <button @click="tabValue = 'tab-1'">change focus to 1 via ref</button>
     <div>
         <div v-bind="tabs.bindings.list">
             <button v-bind="trigger1.bindings.trigger" :ref="trigger1.triggerRef">Tab 1</button>

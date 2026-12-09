@@ -35,7 +35,6 @@ export function useTabsTrigger(props: UseTabsTriggerProps, tabs?: TabsApi): Tabs
                 return
             }
             tabsApi.actions.select(props.value)
-            tabsApi.actions.highlight(props.value)
         },
     }
 
@@ -52,6 +51,8 @@ export function useTabsTrigger(props: UseTabsTriggerProps, tabs?: TabsApi): Tabs
         tabindex: isHighlighted.value ? (0 as const) : (-1 as const),
         onClick: () => {
             if (!isDisabled.value) {
+                console.log('select from trigger click')
+
                 actions.select()
             }
         },
