@@ -3,25 +3,18 @@ import { defineComponent, nextTick, ref } from 'vue'
 import { mount } from '@vue/test-utils'
 import { usePresence } from './usePresence'
 
-function createHost(initialOpen: boolean) {
+function createHost(initialOpen: boolean, animationDuration = 0) {
     const isOpen = ref(initialOpen)
     let exposed: ReturnType<typeof usePresence>
 
     const Host = defineComponent({
         setup() {
-            exposed = usePresence(isOpen)
+            exposed = usePresence(isOpen, animationDuration)
         },
         template: '<div />',
     })
 
-    // provide a config with the given animationDuration
-    const wrapper = mount(Host, {
-        global: {
-            provide: {
-                // matches the InjectionKey used in ConfigContext
-            },
-        },
-    })
+    const wrapper = mount(Host)
 
     return {
         wrapper,
@@ -36,114 +29,152 @@ describe('usePresence', () => {
     beforeEach(() => vi.useFakeTimers())
     afterEach(() => vi.useRealTimers())
 
-    describe('animationDuration = 0 (default)', () => {
-        it('isPresent mirrors isOpen initially when false', () => {
-            const { isPresent } = createHost(false)
+    describe('initial state', () => {
+        it('isPresent is false when isOpen is initially false', () => {
+            const { isPresent, wrapper } = createHost(false)
+
             expect(isPresent.value).toBe(false)
+
+            wrapper.unmount()
         })
 
-        it('isPresent mirrors isOpen initially when true', () => {
-            const { isPresent } = createHost(true)
+        it('isPresent is true when isOpen is initially true', () => {
+            const { isPresent, wrapper } = createHost(true)
+
             expect(isPresent.value).toBe(true)
-        })
 
-        it('isPresent becomes true immediately when isOpen goes true', async () => {
-            const { isOpen, isPresent } = createHost(false)
-            isOpen.value = true
-            await nextTick()
-            expect(isPresent.value).toBe(true)
-        })
-
-        it('isPresent becomes false immediately when isOpen goes false', async () => {
-            const { isOpen, isPresent } = createHost(true)
-            isOpen.value = false
-            await nextTick()
-            expect(isPresent.value).toBe(false)
+            wrapper.unmount()
         })
     })
 
-    describe('animationDuration > 0', () => {
-        it('isPresent becomes true immediately when isOpen goes true', async () => {
-            const isOpen = ref(false)
-            let exposed: ReturnType<typeof usePresence>
+    describe('without animation', () => {
+        it('becomes present when isOpen becomes true', async () => {
+            const { isOpen, isPresent, wrapper } = createHost(false)
 
-            const Host = defineComponent({
-                setup() {
-                    exposed = usePresence(isOpen, 300)
-                },
-                template: '<div />',
-            })
-
-            const wrapper = mount(Host)
-            isOpen.value = true
-            await nextTick()
-            expect(exposed!.value).toBe(true)
-            wrapper.unmount()
-        })
-
-        it('isPresent stays true immediately after isOpen goes false', async () => {
-            const isOpen = ref(true)
-            let exposed: ReturnType<typeof usePresence>
-
-            const Host = defineComponent({
-                setup() {
-                    exposed = usePresence(isOpen, 300)
-                },
-                template: '<div />',
-            })
-
-            const wrapper = mount(Host)
-            isOpen.value = false
-            await nextTick()
-            expect(exposed!.value).toBe(true)
-            wrapper.unmount()
-        })
-
-        it('isPresent goes false after animationDuration has elapsed', async () => {
-            const isOpen = ref(true)
-            let exposed: ReturnType<typeof usePresence>
-
-            const Host = defineComponent({
-                setup() {
-                    exposed = usePresence(isOpen, 200)
-                },
-                template: '<div />',
-            })
-
-            const wrapper = mount(Host)
-            isOpen.value = false
-            await nextTick()
-
-            vi.advanceTimersByTime(300)
-            await nextTick()
-
-            expect(exposed!.value).toBe(false)
-            wrapper.unmount()
-        })
-
-        it('cancels the exit timer if isOpen goes true again before it fires', async () => {
-            const isOpen = ref(true)
-            let exposed: ReturnType<typeof usePresence>
-
-            const Host = defineComponent({
-                setup() {
-                    exposed = usePresence(isOpen, 300)
-                },
-                template: '<div />',
-            })
-
-            const wrapper = mount(Host)
-            isOpen.value = false
-            await nextTick()
-
-            vi.advanceTimersByTime(150)
             isOpen.value = true
             await nextTick()
 
-            vi.advanceTimersByTime(300)
+            expect(isPresent.value).toBe(true)
+
+            wrapper.unmount()
+        })
+
+        it('becomes absent when isOpen becomes false', async () => {
+            const { isOpen, isPresent, wrapper } = createHost(true)
+
+            isOpen.value = false
             await nextTick()
 
-            expect(exposed!.value).toBe(true)
+            expect(isPresent.value).toBe(false)
+
+            wrapper.unmount()
+        })
+    })
+
+    describe('with animation', () => {
+        it('becomes present immediately when isOpen becomes true', async () => {
+            const { isOpen, isPresent, wrapper } = createHost(false, 200)
+
+            isOpen.value = true
+            await nextTick()
+
+            expect(isPresent.value).toBe(true)
+
+            wrapper.unmount()
+        })
+
+        it('stays present until the animation duration has elapsed', async () => {
+            const { isOpen, isPresent, wrapper } = createHost(true, 200)
+
+            isOpen.value = false
+            await nextTick()
+
+            vi.advanceTimersByTime(199)
+            expect(isPresent.value).toBe(true)
+
+            vi.advanceTimersByTime(1)
+            expect(isPresent.value).toBe(false)
+
+            wrapper.unmount()
+        })
+
+        it('cancels the exit timer when isOpen becomes true again', async () => {
+            const { isOpen, isPresent, wrapper } = createHost(true, 200)
+
+            isOpen.value = false
+            await nextTick()
+
+            vi.advanceTimersByTime(100)
+
+            isOpen.value = true
+            await nextTick()
+
+            vi.advanceTimersByTime(200)
+
+            expect(isPresent.value).toBe(true)
+
+            wrapper.unmount()
+        })
+
+        it('starts a new exit timer after reopening', async () => {
+            const { isOpen, isPresent, wrapper } = createHost(true, 200)
+
+            isOpen.value = false
+            await nextTick()
+
+            vi.advanceTimersByTime(100)
+
+            isOpen.value = true
+            await nextTick()
+
+            isOpen.value = false
+            await nextTick()
+
+            vi.advanceTimersByTime(199)
+            expect(isPresent.value).toBe(true)
+
+            vi.advanceTimersByTime(1)
+            expect(isPresent.value).toBe(false)
+
+            wrapper.unmount()
+        })
+
+        it('clears the exit timer when the component unmounts', async () => {
+            const { isOpen, wrapper } = createHost(true, 200)
+
+            isOpen.value = false
+            await nextTick()
+
+            expect(vi.getTimerCount()).toBe(1)
+
+            wrapper.unmount()
+
+            expect(vi.getTimerCount()).toBe(0)
+        })
+    })
+
+    describe('animation duration', () => {
+        it('does not delay removal when the duration is zero', async () => {
+            const { isOpen, isPresent, wrapper } = createHost(true, 0)
+
+            isOpen.value = false
+            await nextTick()
+
+            expect(isPresent.value).toBe(false)
+            expect(vi.getTimerCount()).toBe(0)
+
+            wrapper.unmount()
+        })
+
+        it('does not delay removal when the duration is negative', async () => {
+            const { isOpen, isPresent, wrapper } = createHost(true, -100)
+
+            isOpen.value = false
+            await nextTick()
+
+            expect(isPresent.value).toBe(false)
+            expect(vi.getTimerCount()).toBe(0)
+
             wrapper.unmount()
         })
     })
