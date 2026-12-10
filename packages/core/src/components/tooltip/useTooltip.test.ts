@@ -60,7 +60,7 @@ describe('useTooltip', () => {
             wrapper.unmount()
         })
 
-        it('contentId is a stable string', () => {
+        it('content id is a string', () => {
             const { bindings, wrapper } = createHost()
             expect(typeof bindings.content.id).toBe('string')
             wrapper.unmount()
@@ -213,7 +213,7 @@ describe('useTooltip', () => {
             wrapper.unmount()
         })
 
-        it('onFocus opens immediately', async () => {
+        it('onFocus opens after the default delay', async () => {
             const { state, bindings, wrapper } = createHost()
 
             bindings.trigger.onFocus()
@@ -229,13 +229,17 @@ describe('useTooltip', () => {
             wrapper.unmount()
         })
 
-        it('onBlur closes immediately', async () => {
-            const { state, bindings, wrapper } = createHost()
+        it('onBlur closes after the close delay', async () => {
+            const { state, actions, bindings, wrapper } = createHost()
 
-            bindings.trigger.onFocus()
+            actions.open()
             await nextTick()
 
             bindings.trigger.onBlur()
+
+            expect(state.isOpen).toBe(true)
+
+            vi.advanceTimersByTime(100)
             await nextTick()
 
             expect(state.isOpen).toBe(false)
@@ -283,12 +287,6 @@ describe('useTooltip', () => {
 
             expect(bindings.content['data-state']).toBe('open')
 
-            wrapper.unmount()
-        })
-
-        it('id matches contentId', () => {
-            const { bindings, wrapper } = createHost()
-            expect(bindings.content.id).toBe(bindings.content.id)
             wrapper.unmount()
         })
     })

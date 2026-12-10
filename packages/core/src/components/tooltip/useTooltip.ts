@@ -11,6 +11,12 @@ import type { UseTooltipProps, TooltipApi, TooltipState, TooltipActions, Tooltip
 const DEFAULT_DELAY = 700
 const CLOSE_DELAY = 100
 
+/**
+ * Provides the state, actions and accessibility bindings for a tooltip.
+ *
+ * @param props - Tooltip configuration.
+ * @returns The tooltip API.
+ */
 export function useTooltip(props: UseTooltipProps = {}): TooltipApi {
     const config = useConfig()
     const isDisabled = useDisabled(props.disabled)
@@ -33,8 +39,8 @@ export function useTooltip(props: UseTooltipProps = {}): TooltipApi {
     let closeTimer: ReturnType<typeof setTimeout> | null = null
 
     function clearTimers() {
-        if (openTimer) clearTimeout(openTimer)
-        if (closeTimer) clearTimeout(closeTimer)
+        if (openTimer !== null) clearTimeout(openTimer)
+        if (closeTimer !== null) clearTimeout(closeTimer)
         openTimer = null
         closeTimer = null
     }
