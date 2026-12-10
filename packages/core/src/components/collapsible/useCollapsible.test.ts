@@ -50,7 +50,7 @@ describe('useCollapsible', () => {
             expect(state.isPresent).toBe(state.isOpen)
         })
 
-        it('triggerId and contentId are stable strings', () => {
+        it('triggerId and contentId are distinct strings', () => {
             const { bindings } = createHost()
             expect(typeof bindings.trigger.id).toBe('string')
             expect(typeof bindings.content.id).toBe('string')

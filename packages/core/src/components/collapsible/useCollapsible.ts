@@ -13,6 +13,12 @@ import type {
     CollapsibleBindings,
 } from './types'
 
+/**
+ * Provides the state, actions and accessibility bindings for a collapsible.
+ *
+ * @param props - Collapsible configuration.
+ * @returns The collapsible API.
+ */
 export function useCollapsible(props: UseCollapsibleProps = {}): CollapsibleApi {
     const { isOpen, isPresent, open, close, toggle } = useOpenState({
         open: props.open,
