@@ -5,6 +5,12 @@ import { useDismiss } from '../../utils/useDismiss'
 import { useConfig } from '../../config'
 import type { UsePopoverProps, PopoverApi, PopoverState, PopoverActions, PopoverBindings } from './types'
 
+/**
+ * Provides the state, actions and accessibility bindings for a popover.
+ *
+ * @param props - Popover configuration.
+ * @returns The popover API.
+ */
 export function usePopover(props: UsePopoverProps = {}): PopoverApi {
     const config = useConfig()
 

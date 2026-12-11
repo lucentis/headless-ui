@@ -53,7 +53,7 @@ describe('usePopover', () => {
             wrapper.unmount()
         })
 
-        it('triggerId and contentId are stable strings', () => {
+        it('trigger and content ids are distinct strings', () => {
             const { bindings, wrapper } = createHost()
             expect(typeof bindings.trigger.id).toBe('string')
             expect(typeof bindings.content.id).toBe('string')
@@ -235,6 +235,24 @@ describe('usePopover', () => {
             wrapper.unmount()
             triggerEl.remove()
         })
+
+        it('does not close when clicking content', async () => {
+            const { state, actions, contentRef, wrapper } = createHost()
+
+            const contentEl = document.createElement('div')
+            document.body.appendChild(contentEl)
+            contentRef.value = contentEl
+
+            actions.open()
+            await nextTick()
+
+            contentEl.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+            await nextTick()
+
+            expect(state.isOpen).toBe(true)
+            wrapper.unmount()
+            contentEl.remove()
+        })
     })
 
     describe('context', () => {
@@ -267,9 +285,12 @@ describe('usePopover', () => {
                 template: '<Child />',
             })
 
-            mount(Parent, { attachTo: document.body })
+            const wrapper = mount(Parent, { attachTo: document.body })
+
             expect(innerApi).toBeDefined()
             expect(typeof innerApi!.state.isOpen).toBe('boolean')
+
+            wrapper.unmount()
         })
     })
 })
