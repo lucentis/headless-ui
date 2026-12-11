@@ -24,6 +24,12 @@ function toIdSegment(value: string): string {
     return value.replace(/[^\w-]/g, (char) => `_${char.charCodeAt(0).toString(16)}`)
 }
 
+/**
+ * Provides the state, actions and accessibility bindings for tabs.
+ *
+ * @param props - Tabs configuration.
+ * @returns The tabs API.
+ */
 export function useTabs(props: UseTabsProps = {}): TabsApi {
     const { value, setValue } = useControllableState({
         value: props.value,

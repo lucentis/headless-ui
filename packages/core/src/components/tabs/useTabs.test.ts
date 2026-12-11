@@ -172,21 +172,21 @@ describe('useTabs', () => {
             expect(actions.isSelected('tab-2')).toBe(false)
         })
 
-        it('focus updates focusedValue', async () => {
+        it('highlight updates highlightValue', async () => {
             const { tabs } = createTriggerHost({ activation: 'automatic' }, { value: 'tab-1' })
             tabs.actions.highlight('tab-1')
             await nextTick()
             expect(tabs.state.highlightValue).toBe('tab-1')
         })
 
-        it('focus also selects in automatic mode', async () => {
+        it('highlight also selects in automatic mode', async () => {
             const { tabs } = createTriggerHost({ activation: 'automatic' }, { value: 'tab-1' })
             tabs.actions.highlight('tab-1')
             await nextTick()
             expect(tabs.state.value).toBe('tab-1')
         })
 
-        it('focus does not select in manual mode', async () => {
+        it('highlight does not select in manual mode', async () => {
             const { state, actions } = createTabsHost({ activation: 'manual' })
             actions.highlight('tab-1')
             await nextTick()

@@ -16,7 +16,7 @@ export interface TabsInternals {
 }
 
 export interface UseTabsProps {
-    /** Initial selected tab when uncontrolled. */
+    /** Initial selected tab when uncontrolled. Defaults to `''`, which represents no selection. */
     defaultValue?: string
     /** Controlled selected tab. When provided, also provide `onValueChange`, otherwise changes are ignored (a dev warning is logged). */
     value?: MaybeRef<string>
