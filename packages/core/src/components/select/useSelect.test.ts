@@ -28,6 +28,12 @@ function createSelectHost(props: Parameters<typeof useSelect>[0] = {}) {
         get bindings() {
             return exposed.bindings
         },
+        get triggerRef() {
+            return exposed.triggerRef
+        },
+        get contentRef() {
+            return exposed.contentRef
+        },
         registerOption: (value: string, label: string) =>
             exposed[SelectInternalKey].registerOption({
                 value,
@@ -228,6 +234,32 @@ describe('useSelect', () => {
             expect(state.highlightValue).toBe('fr')
             wrapper.unmount()
         })
+
+        it('focuses content when opening', async () => {
+            const { actions, contentRef, wrapper } = createSelectHost()
+            const content = document.createElement('div')
+            const focus = vi.spyOn(content, 'focus')
+
+            contentRef.value = content
+            actions.open()
+            await nextTick()
+
+            expect(focus).toHaveBeenCalledOnce()
+            wrapper.unmount()
+        })
+
+        it('restores focus to trigger when closing', async () => {
+            const { actions, triggerRef, wrapper } = createSelectHost({ defaultOpen: true })
+            const trigger = document.createElement('button')
+            const focus = vi.spyOn(trigger, 'focus')
+
+            triggerRef.value = trigger
+            actions.close()
+            await nextTick()
+
+            expect(focus).toHaveBeenCalledOnce()
+            wrapper.unmount()
+        })
     })
 
     describe('actions.select warnings', () => {
@@ -426,7 +458,7 @@ describe('useSelect', () => {
             expect(bindings.content['aria-activedescendant']).toBeUndefined()
             actions.highlight('fr')
             await nextTick()
-            expect(bindings.content['aria-activedescendant']).toBe(`select-option-fr`)
+            expect(bindings.content['aria-activedescendant']).toBe('select-option-fr')
             wrapper.unmount()
         })
 
@@ -501,7 +533,7 @@ describe('useSelectOption', () => {
             expect(state.isSelected).toBe(true)
         })
 
-        it('isHighlight reflects select state', async () => {
+        it('isHighlighted reflects select state', async () => {
             const { state, select } = createOptionHost({}, { value: 'fr', label: 'French' })
             expect(state.isHighlighted).toBe(false)
             select.actions.highlight('fr')
@@ -519,7 +551,7 @@ describe('useSelectOption', () => {
             expect(state.isDisabled).toBe(true)
         })
 
-        it('optionId is a stable string', () => {
+        it('option id is a string', () => {
             const { bindings } = createOptionHost({}, { value: 'fr', label: 'French' })
             expect(typeof bindings.root.id).toBe('string')
         })
@@ -560,15 +592,43 @@ describe('useSelectOption', () => {
             expect(select.state.isOpen).toBe(false)
         })
 
-        it('onClick does nothing when disabled', async () => {
+        it('calls onClick even when the option is disabled', async () => {
+            const onClick = vi.fn()
             const { bindings, select } = createOptionHost(
                 { defaultOpen: true },
-                { value: 'fr', label: 'French', disabled: true },
+                { value: 'fr', label: 'French', disabled: true, onClick },
             )
-            bindings.root.onClick(new MouseEvent('click'))
+
+            bindings.root.onClick(new MouseEvent('click', { cancelable: true }))
             await nextTick()
+
+            expect(onClick).toHaveBeenCalledOnce()
             expect(select.state.value).toBe('')
             expect(select.state.isOpen).toBe(true)
+        })
+
+        it('preventDefault in onClick prevents selection', async () => {
+            const onClick = vi.fn((event: MouseEvent) => event.preventDefault())
+            const { bindings, select } = createOptionHost(
+                { defaultOpen: true },
+                { value: 'fr', label: 'French', onClick },
+            )
+
+            bindings.root.onClick(new MouseEvent('click', { cancelable: true }))
+            await nextTick()
+
+            expect(onClick).toHaveBeenCalledOnce()
+            expect(select.state.value).toBe('')
+            expect(select.state.isOpen).toBe(true)
+        })
+
+        it('onMousedown prevents the default focus behavior', () => {
+            const { bindings } = createOptionHost({}, { value: 'fr', label: 'French' })
+            const event = new MouseEvent('mousedown', { cancelable: true })
+
+            bindings.root.onMousedown(event)
+
+            expect(event.defaultPrevented).toBe(true)
         })
 
         it('onPointerenter highlights option', async () => {

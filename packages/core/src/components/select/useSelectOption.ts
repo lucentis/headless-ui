@@ -6,6 +6,13 @@ import { useDisabled } from '../../utils/useDisabled'
 import type { UseSelectOptionProps, SelectOptionApi, SelectApi } from './types'
 import { SelectInternalKey } from '../../keys/internal-keys'
 
+/**
+ * Provides the state and accessibility bindings for a select option.
+ *
+ * @param props - Select option configuration.
+ * @param select - Optional parent Select API. Uses the provided context when omitted.
+ * @returns The select option API.
+ */
 export function useSelectOption(props: UseSelectOptionProps, select?: SelectApi): SelectOptionApi {
     const selectApi = select ?? useSelectContext()
     const { registerOption, unregisterOption } = selectApi[SelectInternalKey]
@@ -37,7 +44,6 @@ export function useSelectOption(props: UseSelectOptionProps, select?: SelectApi)
         onMousedown: (event: MouseEvent) => event.preventDefault(),
         onClick: composeHandlers(props.onClick, () => {
             if (!isDisabled.value) {
-                selectApi.triggerRef.value?.focus()
                 selectApi.actions.select(props.value)
             }
         }),

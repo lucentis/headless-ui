@@ -15,7 +15,7 @@ export interface SelectInternals {
 }
 
 export interface UseSelectProps {
-    /** Initial value when uncontrolled. */
+    /** Initial value when uncontrolled. Defaults to `''`, which represents no selection. */
     defaultValue?: string
     /** Controlled value. When provided, also provide `onValueChange`, otherwise changes are ignored (a dev warning is logged). */
     value?: MaybeRef<string>
@@ -34,6 +34,7 @@ export interface UseSelectProps {
 }
 
 export interface SelectState {
+    /** Currently selected option value. An empty string represents no selection. */
     value: string
     /** Label of the selected option. `null` when nothing is selected, or while the selected option is not registered (for example when it is unmounted). */
     selectedLabel: string | null
@@ -95,7 +96,7 @@ export interface SelectBindings {
 export interface SelectApi extends ComponentApi<SelectState, SelectActions, SelectBindings> {
     /** Attach to the trigger element. A click on it is not an outside click, and it regains the focus after a selection. */
     triggerRef: Ref<HTMLElement | null>
-    /** Attach to the content element. It receives the focus on opening. Without it, every click is treated as an outside click. */
+    /** Attach to the content element so clicks inside it are not treated as outside clicks. */
     contentRef: Ref<HTMLElement | null>
     readonly [SelectInternalKey]: SelectInternals
 }
@@ -103,15 +104,15 @@ export interface SelectApi extends ComponentApi<SelectState, SelectActions, Sele
 // --- Option ---
 
 export interface UseSelectOptionProps {
-    /** Identifies the option. Must be unique, and the option must stay mounted for `select(value)` to be accepted. */
+    /** Identifies the option. Must be non-empty, unique within the Select, and remain stable while mounted. */
     value: string
     /** Text exposed as `selectedLabel` while this option is selected. */
     label: string
-    /** A disabled option can be highlighted but not selected. The select's `disabled` also applies. */
+    /** A disabled option can be highlighted but not selected. The Select's `disabled` also applies. */
     disabled?: MaybeRef<boolean>
     /**
-     * Runs on click, even when the option is disabled, which allows logging.
-     * The selection only changes for an enabled option, and `event.preventDefault()` keeps it unchanged.
+     * Called on click, including when the option is disabled.
+     * Calling preventDefault() cancels the selection.
      */
     onClick?: (event: MouseEvent) => void
 }

@@ -20,6 +20,12 @@ import type {
 } from './types'
 import { SelectInternalKey } from '../../keys/internal-keys'
 
+/**
+ * Provides the state, actions and accessibility bindings for a select.
+ *
+ * @param props - Select configuration.
+ * @returns The select API.
+ */
 export function useSelect(props: UseSelectProps = {}): SelectApi {
     const config = useConfig()
     const isDisabled = useDisabled(props.disabled)
@@ -41,13 +47,14 @@ export function useSelect(props: UseSelectProps = {}): SelectApi {
     const contentRef = ref<HTMLElement | null>(null)
 
     watch(
-        isOpen,
-        (newOpen) => {
-            if (!newOpen) {
+        [isOpen, contentRef],
+        ([newOpen]) => {
+            if (newOpen) {
+                contentRef.value?.focus()
+            } else {
                 clearHighlight()
-                return
+                triggerRef.value?.focus()
             }
-            contentRef.value?.focus()
         },
         { flush: 'post' },
     )

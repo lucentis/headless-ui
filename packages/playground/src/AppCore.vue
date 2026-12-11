@@ -132,6 +132,8 @@ const select = useSelect({
     placeholder: 'Select a language',
     value: language,
     open,
+    onValueChange: (value) => (language.value = value),
+    onOpenChange: (value) => (open.value = value),
 })
 
 const optFr = useSelectOption({ value: 'fr', label: 'French' }, select)
