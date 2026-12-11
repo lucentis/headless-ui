@@ -1,6 +1,7 @@
 import { watch, onUnmounted } from 'vue'
 import type { Ref } from 'vue'
 import { isClient } from './isClient'
+import { Keys } from './keys'
 
 const FOCUSABLE_SELECTOR = [
     'a[href]',
@@ -47,7 +48,7 @@ export function useFocusTrap(options: UseFocusTrapOptions): void {
     let isTrapped = false
 
     function onKeydown(event: KeyboardEvent): void {
-        if (event.key !== 'Tab') return
+        if (event.key !== Keys.Tab) return
 
         const el = container.value
         if (!el) return

@@ -16,6 +16,7 @@ import type {
     MenuBindings,
 } from './types'
 import { MenuInternalKey } from '../../keys/internal-keys'
+import { Keys } from '../../utils/keys'
 
 /**
  * Provides the state, actions and accessibility bindings for a menu.
@@ -123,7 +124,7 @@ export function useMenu(props: UseMenuProps = {}): MenuApi {
         'data-state': isOpen.value ? ('open' as const) : ('closed' as const),
         tabindex: -1 as const,
         onKeydown: (event: KeyboardEvent) => {
-            if (event.key === 'Tab') {
+            if (event.key === Keys.Tab) {
                 actions.close()
                 return
             }

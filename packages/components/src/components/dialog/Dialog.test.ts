@@ -146,7 +146,6 @@ describe('Dialog', () => {
             const wrapper = mountDialog({ defaultOpen: true })
             const content = wrapper.get('[role="dialog"]')
             const title = wrapper.get('h2')
-            const description = wrapper.get('p')
 
             expect(content.attributes('aria-labelledby')).toBe(title.attributes('id'))
         })

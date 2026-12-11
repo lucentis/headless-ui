@@ -9,7 +9,6 @@ export const Keys = {
     Space: ' ',
     Escape: 'Escape',
     Tab: 'Tab',
-    Backspace: 'Backspace',
 } as const
 
 export type Key = (typeof Keys)[keyof typeof Keys]
