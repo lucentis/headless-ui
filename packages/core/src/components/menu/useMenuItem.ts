@@ -6,6 +6,13 @@ import { useDisabled } from '../../utils/useDisabled'
 import type { MenuApi, MenuItemApi, MenuItemState, MenuItemBindings, UseMenuItemProps } from './types'
 import { MenuInternalKey } from '../../keys/internal-keys'
 
+/**
+ * Provides the state and accessibility bindings for a menu item.
+ *
+ * @param props - Menu item configuration.
+ * @param menu - Optional parent Menu API. Uses the provided context when omitted.
+ * @returns The menu item API.
+ */
 export function useMenuItem(props: UseMenuItemProps, menu?: MenuApi): MenuItemApi {
     const menuApi = menu ?? useMenuContext()
     const { registerItem, unregisterItem } = menuApi[MenuInternalKey]

@@ -63,7 +63,7 @@ describe('useMenu', () => {
             wrapper.unmount()
         })
 
-        it('triggerId and contentId are stable strings', () => {
+        it('triggerId and contentId are distinct strings', () => {
             const { bindings, wrapper } = createHost()
             expect(typeof bindings.trigger.id).toBe('string')
             expect(typeof bindings.content.id).toBe('string')
@@ -149,7 +149,7 @@ describe('useMenu', () => {
             wrapper.unmount()
         })
 
-        it('isHighlight returns true for highlighted item', async () => {
+        it('isHighlighted returns true for highlighted item', async () => {
             const { actions, wrapper, registerItem } = createHost()
             registerItem('item-1')
             actions.highlight('item-1')
@@ -390,6 +390,55 @@ describe('useMenu', () => {
             await nextTick()
             expect(state.isOpen).toBe(false)
             wrapper.unmount()
+        })
+
+        it('aria-labelledby references the trigger id', () => {
+            const { bindings, wrapper } = createHost()
+
+            expect(bindings.content['aria-labelledby']).toBe(bindings.trigger.id)
+
+            wrapper.unmount()
+        })
+
+        it('trigger aria-controls references the content id', () => {
+            const { bindings, wrapper } = createHost()
+
+            expect(bindings.trigger['aria-controls']).toBe(bindings.content.id)
+
+            wrapper.unmount()
+        })
+    })
+
+    describe('focus', () => {
+        it('focuses content when the menu opens', async () => {
+            const { actions, contentRef, wrapper } = createHost()
+            const content = document.createElement('div')
+
+            document.body.append(content)
+            contentRef.value = content
+
+            actions.open()
+            await nextTick()
+
+            expect(document.activeElement).toBe(content)
+
+            wrapper.unmount()
+            content.remove()
+        })
+
+        it('focuses content when the menu is initially open', async () => {
+            const { contentRef, wrapper } = createHost({ defaultOpen: true })
+            const content = document.createElement('div')
+
+            document.body.append(content)
+            contentRef.value = content
+
+            await nextTick()
+
+            expect(document.activeElement).toBe(content)
+
+            wrapper.unmount()
+            content.remove()
         })
     })
 

@@ -78,11 +78,11 @@ export interface UseMenuItemProps {
     /** Identifies the item. Must be unique within the menu. */
     value: string
     /**
-     * Runs on click, even when the item is disabled, which allows logging.
+     * Called when the item is activated (by click or keyboard), even when disabled.
      * The menu is only closed for an enabled item, and `event.preventDefault()` keeps it open.
      */
     onClick?: (event: MouseEvent) => void
-    /** A disabled item cannot trigger the menu's own behavior. */
+    /** Prevents the item from closing the menu when activated. Disabled items can still be highlighted. */
     disabled?: MaybeRef<boolean>
 }
 

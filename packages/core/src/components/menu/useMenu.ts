@@ -17,8 +17,20 @@ import type {
 } from './types'
 import { MenuInternalKey } from '../../keys/internal-keys'
 
+/**
+ * Provides the state, actions and accessibility bindings for a menu.
+ *
+ * @param props - Menu configuration.
+ * @returns The menu API.
+ */
 export function useMenu(props: UseMenuProps = {}): MenuApi {
     const config = useConfig()
+
+    const triggerId = useId('menu-trigger')
+    const contentId = useId('menu-content')
+
+    const triggerRef = ref<HTMLElement | null>(null)
+    const contentRef = ref<HTMLElement | null>(null)
 
     const { isOpen, isPresent, open, close, toggle } = useOpenState({
         open: props.open,
@@ -28,7 +40,7 @@ export function useMenu(props: UseMenuProps = {}): MenuApi {
     })
 
     watch(
-        isOpen,
+        [isOpen, contentRef],
         (newOpen) => {
             if (!newOpen) {
                 clearHighlight()
@@ -36,7 +48,7 @@ export function useMenu(props: UseMenuProps = {}): MenuApi {
             }
             contentRef.value?.focus()
         },
-        { flush: 'post' },
+        { flush: 'post', immediate: true },
     )
 
     const { registry, register, unregister, getItem } = useRegistry<MenuRegistryItem>()
@@ -50,12 +62,6 @@ export function useMenu(props: UseMenuProps = {}): MenuApi {
         isHighlighted,
         clearHighlight,
     } = useHighlight(registry)
-
-    const triggerId = useId('menu-trigger')
-    const contentId = useId('menu-content')
-
-    const triggerRef = ref<HTMLElement | null>(null)
-    const contentRef = ref<HTMLElement | null>(null)
 
     useDismiss({
         active: isOpen,
@@ -73,7 +79,10 @@ export function useMenu(props: UseMenuProps = {}): MenuApi {
 
     const actions: MenuActions = {
         open,
-        close,
+        close: () => {
+            clearHighlight()
+            close()
+        },
         toggle,
         highlight,
         highlightFirst,
