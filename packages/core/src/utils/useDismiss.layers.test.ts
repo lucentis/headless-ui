@@ -3,7 +3,13 @@ import { defineComponent, ref } from 'vue'
 import { mount } from '@vue/test-utils'
 import { useDismiss } from './useDismiss'
 
-function createOverlay(options: { modal?: boolean } = {}) {
+function createOverlay(
+    options: {
+        modal?: boolean
+        escape?: boolean
+        parent?: HTMLElement
+    } = {},
+) {
     const active = ref(true)
     const onDismiss = vi.fn(() => {
         active.value = false
@@ -16,22 +22,59 @@ function createOverlay(options: { modal?: boolean } = {}) {
                 active,
                 targets: [content],
                 modal: options.modal ?? false,
+                escape: options.escape ?? true,
                 onDismiss,
             })
         },
         template: '<div ref="content" />',
     })
 
-    const wrapper = mount(Host, { attachTo: document.body })
+    const wrapper = mount(Host, {
+        attachTo: options.parent ?? document.body,
+    })
     content.value = wrapper.element as HTMLElement
 
     return { wrapper, active, content, onDismiss }
 }
 
 describe('useDismiss layers', () => {
-    it('only dismisses the topmost layer on Escape', () => {
-        const first = createOverlay()
-        const second = createOverlay()
+    it('dismisses nested layers one at a time on Escape', () => {
+        const dialog = createOverlay()
+        const menu = createOverlay({
+            parent: dialog.content.value!,
+        })
+
+        const dispatchEscape = () => {
+            document.dispatchEvent(
+                new KeyboardEvent('keydown', {
+                    key: 'Escape',
+                    bubbles: true,
+                }),
+            )
+        }
+
+        dispatchEscape()
+
+        expect(menu.onDismiss).toHaveBeenCalledOnce()
+        expect(menu.active.value).toBe(false)
+        expect(dialog.onDismiss).not.toHaveBeenCalled()
+        expect(dialog.active.value).toBe(true)
+
+        dispatchEscape()
+
+        expect(dialog.onDismiss).toHaveBeenCalledOnce()
+        expect(dialog.active.value).toBe(false)
+
+        menu.wrapper.unmount()
+        dialog.wrapper.unmount()
+    })
+
+    it('does not dismiss lower layers when the topmost layer disables Escape', () => {
+        const dialog = createOverlay()
+        const menu = createOverlay({
+            escape: false,
+            parent: dialog.content.value!,
+        })
 
         document.dispatchEvent(
             new KeyboardEvent('keydown', {
@@ -40,11 +83,13 @@ describe('useDismiss layers', () => {
             }),
         )
 
-        expect(first.onDismiss).not.toHaveBeenCalled()
-        expect(second.onDismiss).toHaveBeenCalledOnce()
+        expect(menu.onDismiss).not.toHaveBeenCalled()
+        expect(dialog.onDismiss).not.toHaveBeenCalled()
+        expect(menu.active.value).toBe(true)
+        expect(dialog.active.value).toBe(true)
 
-        first.wrapper.unmount()
-        second.wrapper.unmount()
+        menu.wrapper.unmount()
+        dialog.wrapper.unmount()
     })
 
     it('does not dismiss lower layers when clicking inside the topmost layer', () => {
