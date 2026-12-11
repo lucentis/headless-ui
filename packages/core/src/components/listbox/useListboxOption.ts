@@ -12,6 +12,13 @@ import type {
 } from './types'
 import { ListboxInternalKey } from '../../keys/internal-keys'
 
+/**
+ * Provides the state and accessibility bindings for a listbox option.
+ *
+ * @param props - Listbox option configuration.
+ * @param listbox - Optional parent Listbox API. Uses the provided context when omitted.
+ * @returns The listbox option API.
+ */
 export function useListboxOption(props: UseListboxOptionProps, listbox?: ListboxApi): ListboxOptionApi {
     const listboxApi = listbox ?? useListboxContext()
     const { registerOption, unregisterOption } = listboxApi[ListboxInternalKey]

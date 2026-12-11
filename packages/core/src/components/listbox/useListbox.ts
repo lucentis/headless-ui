@@ -17,6 +17,12 @@ import type {
 } from './types'
 import { ListboxInternalKey } from '../../keys/internal-keys'
 
+/**
+ * Provides the state, actions and accessibility bindings for a listbox.
+ *
+ * @param props - Listbox configuration.
+ * @returns The listbox API.
+ */
 export function useListbox(props: UseListboxProps = {}): ListboxApi {
     const multiple = computed(() => toValue(props.multiple) ?? false)
     const orientation = computed(() => toValue(props.orientation) ?? 'vertical')

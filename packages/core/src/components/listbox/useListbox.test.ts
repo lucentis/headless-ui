@@ -606,10 +606,35 @@ describe('useListboxOption', () => {
         })
 
         it('onClick does nothing when disabled', async () => {
-            const { state, bindings } = createOptionHost({}, { value: 'option-1', disabled: true })
-            bindings.root.onClick(new MouseEvent('click'))
+            const onClick = vi.fn()
+            const { state, bindings } = createOptionHost({}, { value: 'option-1', disabled: true, onClick })
+            const event = new MouseEvent('click')
+
+            bindings.root.onClick(event)
             await nextTick()
+
             expect(state.isSelected).toBe(false)
+            expect(onClick).toHaveBeenCalledWith(event)
+        })
+
+        it('preventDefault prevents option selection', async () => {
+            const { state, bindings } = createOptionHost({}, { value: 'option-1' })
+            const event = new MouseEvent('click', { cancelable: true })
+
+            event.preventDefault()
+            bindings.root.onClick(event)
+            await nextTick()
+
+            expect(state.isSelected).toBe(false)
+        })
+
+        it('onPointerenter highlights the option', async () => {
+            const { state, bindings } = createOptionHost({}, { value: 'option-1' })
+
+            bindings.root.onPointerenter()
+            await nextTick()
+
+            expect(state.isHighlighted).toBe(true)
         })
     })
 })

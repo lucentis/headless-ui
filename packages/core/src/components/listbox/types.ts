@@ -83,8 +83,8 @@ export interface UseListboxOptionProps {
     /** A disabled option can be highlighted but not selected. The listbox's `disabled` also applies. */
     disabled?: MaybeRef<boolean>
     /**
-     * Runs on click, even when the option is disabled, which allows logging.
-     * The selection only changes for an enabled option, and `event.preventDefault()` keeps it unchanged.
+     * Called on click before toggling the selection, including when the option is disabled.
+     * Calling preventDefault() cancels the toggle.
      */
     onClick?: (event: MouseEvent) => void
 }
