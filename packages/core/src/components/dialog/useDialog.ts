@@ -8,6 +8,12 @@ import { composeHandlers } from '../../utils/eventHandler'
 import { useConfig } from '../../config'
 import type { UseDialogProps, DialogApi, DialogState, DialogActions, DialogBindings } from './types'
 
+/**
+ * Provides the state, actions and accessibility bindings for a dialog.
+ *
+ * @param props - Dialog configuration.
+ * @returns The dialog API.
+ */
 export function useDialog(props: UseDialogProps = {}): DialogApi {
     const config = useConfig()
     const contentId = useId('dialog-content')
@@ -75,7 +81,6 @@ export function useDialog(props: UseDialogProps = {}): DialogApi {
         role: 'dialog' as const,
         'aria-modal': isModal.value ? (true as const) : undefined,
         'aria-labelledby': titleId,
-        'aria-describedby': descriptionId,
         'data-state': isOpen.value ? ('open' as const) : ('closed' as const),
     }))
 

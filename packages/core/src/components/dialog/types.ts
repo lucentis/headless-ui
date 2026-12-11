@@ -51,7 +51,7 @@ export interface DialogBindings {
         'aria-describedby': string
         'data-state': 'open' | 'closed'
     }
-    /** Spread on the element that names the dialog. Without it, the dialog has no accessible name and a dev warning is logged (an `aria-label` on the content also works). */
+    /** Spread on the element that names the dialog. Required unless an `aria-label` is provided on the content. */
     title: {
         id: string
     }
