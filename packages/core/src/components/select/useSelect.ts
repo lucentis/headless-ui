@@ -19,6 +19,7 @@ import type {
     SelectBindings,
 } from './types'
 import { SelectInternalKey } from '../../keys/internal-keys'
+import { Keys } from '../../utils/keys'
 
 /**
  * Provides the state, actions and accessibility bindings for a select.
@@ -192,7 +193,7 @@ export function useSelect(props: UseSelectProps = {}): SelectApi {
         'data-state': isOpen.value ? ('open' as const) : ('closed' as const),
         tabindex: -1 as const,
         onKeydown: (event: KeyboardEvent) => {
-            if (event.key === 'Tab') {
+            if (event.key === Keys.Tab) {
                 actions.close()
                 return
             }
