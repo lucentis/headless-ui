@@ -293,12 +293,12 @@ describe('useTabsTrigger', () => {
             expect(bindings.trigger['aria-selected']).toBe(true)
         })
 
-        it('tabindex is 0 when selected', () => {
+        it('tabindex is 0 when highlighted', () => {
             const { bindings } = createTriggerHost({ defaultValue: 'tab-1' }, { value: 'tab-1' })
             expect(bindings.trigger.tabindex).toBe(0)
         })
 
-        it('tabindex is -1 when not selected', () => {
+        it('tabindex is -1 when not highlighted', () => {
             const { bindings } = createTriggerHost({}, { value: 'tab-1' })
             expect(bindings.trigger.tabindex).toBe(-1)
         })
@@ -330,6 +330,16 @@ describe('useTabsTrigger', () => {
         it('data-orientation reflects tabs orientation', () => {
             const { bindings } = createTriggerHost({ orientation: 'vertical' }, { value: 'tab-1' })
             expect(bindings.trigger['data-orientation']).toBe('vertical')
+        })
+
+        it('tabindex is 0 when highlighted but not selected in manual mode', async () => {
+            const { tabs, bindings } = createTriggerHost({ activation: 'manual' }, { value: 'tab-1' })
+
+            tabs.actions.highlight('tab-1')
+            await nextTick()
+
+            expect(bindings.trigger.tabindex).toBe(0)
+            expect(bindings.trigger['aria-selected']).toBe(false)
         })
     })
 })

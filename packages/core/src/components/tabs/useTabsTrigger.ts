@@ -5,6 +5,13 @@ import { useTabsContext } from './TabsContext'
 import type { UseTabsTriggerProps, TabsTriggerApi, TabsApi, TabsTriggerState } from './types'
 import { TabsInternalKey } from '../../keys/internal-keys'
 
+/**
+ * Provides the state, actions and accessibility bindings for a tabs trigger.
+ *
+ * @param props - Tabs trigger configuration.
+ * @param tabs - Optional parent Tabs API. Uses the provided context when omitted.
+ * @returns The tabs trigger API.
+ */
 export function useTabsTrigger(props: UseTabsTriggerProps, tabs?: TabsApi): TabsTriggerApi {
     const tabsApi = tabs ?? useTabsContext()
     const { getTriggerId, getPanelId, linkTrigger, unlinkTrigger } = tabsApi[TabsInternalKey]
