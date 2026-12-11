@@ -127,7 +127,6 @@ provideConfig({
     closeOnOutsideClick: true,
     animationDuration: 200,
     scrollLock: 'padding',
-    idPrefix: 'app',
 })
 ```
 
