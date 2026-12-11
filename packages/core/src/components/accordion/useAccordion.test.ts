@@ -285,7 +285,7 @@ describe('useAccordionItem', () => {
             expect(state.isDisabled).toBe(true)
         })
 
-        it('triggerId and contentId are stable strings', () => {
+        it('triggerId and contentId are distinct strings', () => {
             const { bindings } = createItemHost({}, { value: 'item-1' })
             expect(typeof bindings.trigger.id).toBe('string')
             expect(typeof bindings.content.id).toBe('string')

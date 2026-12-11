@@ -4,6 +4,12 @@ import { useDisabled } from '../../utils/useDisabled'
 import { warnDev } from '../../utils/warnDev'
 import type { UseAccordionProps, AccordionApi, AccordionState, AccordionActions } from './types'
 
+/**
+ * Provides the state and actions for an accordion.
+ *
+ * @param props - Accordion configuration.
+ * @returns The accordion API.
+ */
 export function useAccordion(props: UseAccordionProps = {}): AccordionApi {
     const type = computed(() => toValue(props.type) ?? 'single')
     const isDisabled = useDisabled(props.disabled)

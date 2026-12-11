@@ -15,6 +15,13 @@ import type {
     AccordionItemBindings,
 } from './types'
 
+/**
+ * Provides the state, actions and accessibility bindings for an accordion item.
+ *
+ * @param props - Accordion item configuration.
+ * @param accordion - Optional parent Accordion API. Uses the provided context when omitted.
+ * @returns The accordion item API.
+ */
 export function useAccordionItem(props: UseAccordionItemProps, accordion?: AccordionApi): AccordionItemApi {
     const accordionApi = accordion ?? useAccordionContext()
 

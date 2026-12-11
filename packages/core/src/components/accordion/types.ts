@@ -4,7 +4,7 @@ import type { ComponentApi } from '../../types'
 export interface UseAccordionProps {
     /** `'single'` keeps one item open and uses a string value, `'multiple'` uses an array. Defaults to `'single'`. A value of the wrong shape logs a dev warning. */
     type?: MaybeRef<'single' | 'multiple'>
-    /** Initial value when uncontrolled. */
+    /** Initial value when uncontrolled. Use a string in `single` mode and an array in `multiple` mode. */
     defaultValue?: string | string[]
     /** Controlled value. When provided, also provide `onValueChange`, otherwise changes are ignored (a dev warning is logged). */
     value?: MaybeRef<string | string[]>
@@ -39,7 +39,7 @@ export interface UseAccordionItemProps {
     value: string
     /** A disabled item blocks its own `expand`, `collapse` and `toggle`. The accordion's `disabled` also applies. */
     disabled?: MaybeRef<boolean>
-    /** Called before the trigger toggles the item. Calling preventDefault() cancels the toggle. */
+    /** Called whenever the trigger is clicked, before toggling the item. Calling preventDefault() cancels the toggle. */
     onTriggerClick?: (event: MouseEvent) => void
 }
 
