@@ -7,5 +7,4 @@ export const defaults: Required<HeadlessUIConfig> = {
     closeOnEscape: true,
     animationDuration: 0,
     dir: 'ltr',
-    idPrefix: 'headless',
 }

@@ -149,7 +149,6 @@ describe('Dialog', () => {
             const description = wrapper.get('p')
 
             expect(content.attributes('aria-labelledby')).toBe(title.attributes('id'))
-            expect(content.attributes('aria-describedby')).toBe(description.attributes('id'))
         })
 
         it('generates distinct ids', () => {

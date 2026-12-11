@@ -18,7 +18,6 @@ describe('configuration context', () => {
 
         expect(result.config?.closeOnEscape).toBe(true)
         expect(result.config?.animationDuration).toBe(0)
-        expect(result.config?.idPrefix).toBe('headless')
     })
 
     it('merges a subtree override with its parent configuration', () => {
@@ -54,7 +53,6 @@ describe('configuration context', () => {
                 provideConfig({
                     closeOnEscape: true,
                     animationDuration: 200,
-                    idPrefix: 'app',
                 })
 
                 return () => h('div', [h(Nested), h(Sibling)])
@@ -65,11 +63,9 @@ describe('configuration context', () => {
 
         expect(result.nested?.closeOnEscape).toBe(false)
         expect(result.nested?.animationDuration).toBe(200)
-        expect(result.nested?.idPrefix).toBe('app')
 
         expect(result.sibling?.closeOnEscape).toBe(true)
         expect(result.sibling?.animationDuration).toBe(200)
-        expect(result.sibling?.idPrefix).toBe('app')
     })
 
     it('uses library defaults for options not set by any provider', () => {

@@ -15,6 +15,4 @@ export interface HeadlessUIConfig {
     animationDuration?: number
     /** Reserved: no composable reads this yet. */
     dir?: 'ltr' | 'rtl'
-    /** Prefix of generated ids when a composable does not pass its own. Defaults to `'headless'`. */
-    idPrefix?: string
 }

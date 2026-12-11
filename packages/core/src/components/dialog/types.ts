@@ -48,7 +48,6 @@ export interface DialogBindings {
         role: 'dialog'
         'aria-modal': true | undefined
         'aria-labelledby': string
-        'aria-describedby': string
         'data-state': 'open' | 'closed'
     }
     /** Spread on the element that names the dialog. Required unless an `aria-label` is provided on the content. */

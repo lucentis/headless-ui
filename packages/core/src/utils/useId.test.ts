@@ -1,27 +1,15 @@
 import { describe, it, expect } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { mount } from '@vue/test-utils'
-import { provideConfig } from '../config'
-import type { HeadlessUIConfig } from '../config'
 import { useId } from './useId'
 
-function createHost(prefixes: (string | undefined)[], config?: Partial<HeadlessUIConfig>) {
+function createHost(prefixes: (string | undefined)[]) {
     let ids: string[] = []
-
-    const Child = defineComponent({
-        setup() {
-            ids = prefixes.map((prefix) => useId(prefix))
-            return () => h('div')
-        },
-    })
 
     const Host = defineComponent({
         setup() {
-            if (config) {
-                provideConfig(config)
-            }
-
-            return () => h(Child)
+            ids = prefixes.map((prefix) => useId(prefix))
+            return () => h('div')
         },
     })
 
@@ -41,18 +29,6 @@ describe('useId', () => {
         const [id] = createHost([undefined])
 
         expect(id).toMatch(/^headless-/)
-    })
-
-    it('uses the configured prefix when none is provided', () => {
-        const [id] = createHost([undefined], { idPrefix: 'custom' })
-
-        expect(id).toMatch(/^custom-/)
-    })
-
-    it('prioritizes the explicit prefix over the configured prefix', () => {
-        const [id] = createHost(['dialog-content'], { idPrefix: 'custom' })
-
-        expect(id).toMatch(/^dialog-content-/)
     })
 
     it('generates unique ids for multiple calls', () => {
