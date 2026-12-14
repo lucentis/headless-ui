@@ -249,11 +249,16 @@ describe('useSelect', () => {
         })
 
         it('restores focus to trigger when closing', async () => {
-            const { actions, triggerRef, wrapper } = createSelectHost({ defaultOpen: true })
+            const { actions, triggerRef, contentRef, wrapper } = createSelectHost({ defaultOpen: true })
             const trigger = document.createElement('button')
+            const content = document.createElement('div')
             const focus = vi.spyOn(trigger, 'focus')
 
+            document.body.append(trigger, content)
             triggerRef.value = trigger
+            contentRef.value = content
+            await nextTick()
+
             actions.close()
             await nextTick()
 

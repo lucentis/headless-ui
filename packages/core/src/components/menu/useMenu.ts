@@ -2,6 +2,7 @@ import { computed, ref, reactive, watch } from 'vue'
 import { useId } from '../../utils/useId'
 import { useOpenState } from '../../utils/useOpenState'
 import { useDismiss } from '../../utils/useDismiss'
+import { useFocusManagement } from '../../utils/useFocusManagement'
 import { useRegistry } from '../../utils/useRegistry'
 import { useHighlight } from '../../utils/useHighlight'
 import { useArrowNavigation } from '../../utils/useArrowNavigation'
@@ -40,18 +41,6 @@ export function useMenu(props: UseMenuProps = {}): MenuApi {
         animationDuration: config.animationDuration,
     })
 
-    watch(
-        [isOpen, contentRef],
-        (newOpen) => {
-            if (!newOpen) {
-                clearHighlight()
-                return
-            }
-            contentRef.value?.focus()
-        },
-        { flush: 'post', immediate: true },
-    )
-
     const { registry, register, unregister, getItem } = useRegistry<MenuRegistryItem>()
     const {
         highlightValue,
@@ -63,6 +52,33 @@ export function useMenu(props: UseMenuProps = {}): MenuApi {
         isHighlighted,
         clearHighlight,
     } = useHighlight(registry)
+
+    let shouldRestoreFocusOnClose = true
+
+    watch(
+        isOpen,
+        (isActive) => {
+            if (isActive) {
+                shouldRestoreFocusOnClose = true
+            } else {
+                clearHighlight()
+            }
+        },
+        { flush: 'post' },
+    )
+
+    useFocusManagement({
+        container: contentRef,
+        initialFocus: contentRef,
+        active: isOpen,
+        returnFocus: triggerRef,
+        shouldRestoreFocus: () => {
+            if (!shouldRestoreFocusOnClose) return false
+
+            const current = document.activeElement
+            return !current || current === document.body || (contentRef.value?.contains(current) ?? false)
+        },
+    })
 
     useDismiss({
         active: isOpen,
@@ -125,6 +141,7 @@ export function useMenu(props: UseMenuProps = {}): MenuApi {
         tabindex: -1 as const,
         onKeydown: (event: KeyboardEvent) => {
             if (event.key === Keys.Tab) {
+                shouldRestoreFocusOnClose = false
                 actions.close()
                 return
             }

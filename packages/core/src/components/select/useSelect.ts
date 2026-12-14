@@ -4,6 +4,7 @@ import { useControllableState } from '../../utils/useControllableState'
 import { useDisabled } from '../../utils/useDisabled'
 import { useOpenState } from '../../utils/useOpenState'
 import { useDismiss } from '../../utils/useDismiss'
+import { useFocusManagement } from '../../utils/useFocusManagement'
 import { useRegistry } from '../../utils/useRegistry'
 import { useHighlight } from '../../utils/useHighlight'
 import { useArrowNavigation } from '../../utils/useArrowNavigation'
@@ -47,19 +48,6 @@ export function useSelect(props: UseSelectProps = {}): SelectApi {
     const triggerRef = ref<HTMLElement | null>(null)
     const contentRef = ref<HTMLElement | null>(null)
 
-    watch(
-        [isOpen, contentRef],
-        ([newOpen]) => {
-            if (newOpen) {
-                contentRef.value?.focus()
-            } else {
-                clearHighlight()
-                triggerRef.value?.focus()
-            }
-        },
-        { flush: 'post' },
-    )
-
     const { registry, register, unregister, getItem } = useRegistry<SelectRegistryItem>()
     const {
         highlightValue,
@@ -71,6 +59,33 @@ export function useSelect(props: UseSelectProps = {}): SelectApi {
         isHighlighted,
         clearHighlight,
     } = useHighlight(registry)
+
+    let shouldRestoreFocusOnClose = true
+
+    watch(
+        isOpen,
+        (isActive) => {
+            if (isActive) {
+                shouldRestoreFocusOnClose = true
+            } else {
+                clearHighlight()
+            }
+        },
+        { flush: 'post' },
+    )
+
+    useFocusManagement({
+        container: contentRef,
+        initialFocus: contentRef,
+        active: isOpen,
+        returnFocus: triggerRef,
+        shouldRestoreFocus: () => {
+            if (!shouldRestoreFocusOnClose) return false
+
+            const current = document.activeElement
+            return !current || current === document.body || (contentRef.value?.contains(current) ?? false)
+        },
+    })
 
     const triggerId = useId('select-trigger')
     const contentId = useId('select-content')
@@ -194,6 +209,7 @@ export function useSelect(props: UseSelectProps = {}): SelectApi {
         tabindex: -1 as const,
         onKeydown: (event: KeyboardEvent) => {
             if (event.key === Keys.Tab) {
+                shouldRestoreFocusOnClose = false
                 actions.close()
                 return
             }
