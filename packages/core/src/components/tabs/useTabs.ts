@@ -64,7 +64,7 @@ export function useTabs(props: UseTabsProps = {}): TabsApi {
                 item.triggerRef.value?.focus()
             }
 
-            if (activation.value === 'automatic' && !item?.disabled.value && newHighlight != value.value) {
+            if (activation.value === 'automatic' && !item?.disabled.value && newHighlight !== value.value) {
                 actions.select(newHighlight)
             }
         },
@@ -150,11 +150,24 @@ export function useTabs(props: UseTabsProps = {}): TabsApi {
         },
     }
 
+    // The tab stop is the highlighted trigger, or the first enabled one while nothing is highlighted.
+    // Before any trigger is registered (first render, SSR) the highlight is trusted as it is.
+    function isTabStop(tabValue: string): boolean {
+        const highlighted = highlightValue.value
+
+        if (highlighted !== null && (registry.value.length === 0 || getItem(highlighted))) {
+            return highlighted === tabValue
+        }
+
+        return registry.value.find((item) => !item.disabled.value)?.value === tabValue
+    }
+
     const internals: TabsInternals = {
         linkTrigger: register,
         unlinkTrigger: unregister,
         getTriggerId: (tabValue: string) => `${listId}-trigger-${toIdSegment(tabValue)}`,
         getPanelId: (tabValue: string) => `${listId}-panel-${toIdSegment(tabValue)}`,
+        isTabStop,
     }
 
     return {

@@ -13,6 +13,8 @@ export interface TabsInternals {
     unlinkTrigger: (value: string) => void
     getTriggerId: (value: string) => string
     getPanelId: (value: string) => string
+    /** The roving tab stop: the highlighted trigger, or the first enabled one while nothing is highlighted. */
+    isTabStop: (value: string) => boolean
 }
 
 export interface UseTabsProps {
@@ -32,6 +34,7 @@ export interface UseTabsProps {
 
 export interface TabsState {
     value: string
+    /** Value of the highlighted tab. It follows the selected value when that changes from outside. */
     highlightValue: string | null
     orientation: AriaOrientation
     activation: 'automatic' | 'manual'

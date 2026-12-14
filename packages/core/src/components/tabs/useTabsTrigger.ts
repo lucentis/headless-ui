@@ -6,9 +6,9 @@ import type {
     UseTabsTriggerProps,
     TabsTriggerApi,
     TabsApi,
+    TabsTriggerBindings,
     TabsTriggerState,
     TabsTriggerActions,
-    TabsTriggerBindings,
 } from './types'
 import { TabsInternalKey } from '../../keys/internal-keys'
 
@@ -21,7 +21,7 @@ import { TabsInternalKey } from '../../keys/internal-keys'
  */
 export function useTabsTrigger(props: UseTabsTriggerProps, tabs?: TabsApi): TabsTriggerApi {
     const tabsApi = tabs ?? useTabsContext()
-    const { getTriggerId, getPanelId, linkTrigger, unlinkTrigger } = tabsApi[TabsInternalKey]
+    const { getTriggerId, getPanelId, linkTrigger, unlinkTrigger, isTabStop } = tabsApi[TabsInternalKey]
 
     const ownDisabled = useDisabled(props.disabled)
     const isDisabled = computed(() => tabsApi.state.isDisabled || ownDisabled.value)
@@ -71,7 +71,7 @@ export function useTabsTrigger(props: UseTabsTriggerProps, tabs?: TabsApi): Tabs
         'data-state': isSelected.value ? ('active' as const) : ('inactive' as const),
         'data-highlighted': isHighlighted.value ? ('' as const) : undefined,
         'data-orientation': tabsApi.state.orientation,
-        tabindex: isHighlighted.value ? (0 as const) : (-1 as const),
+        tabindex: isTabStop(props.value) ? (0 as const) : (-1 as const),
         onClick: () => {
             if (!isDisabled.value) {
                 actions.select()
