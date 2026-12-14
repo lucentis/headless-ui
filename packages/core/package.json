@@ -38,14 +38,16 @@
         "./package.json": "./package.json"
     },
     "files": [
-        "dist"
+        "dist",
+        "CHANGELOG.md"
     ],
     "publishConfig": {
         "access": "public"
     },
     "scripts": {
-        "build": "vue-tsc --noEmit && vite build",
-        "typecheck": "vue-tsc --noEmit"
+        "build": "vue-tsc --noEmit -p tsconfig.build.json && vite build",
+        "typecheck": "vue-tsc --noEmit",
+        "prepublishOnly": "npm --prefix ../.. run ci"
     },
     "peerDependencies": {
         "vue": "^3.5.0"

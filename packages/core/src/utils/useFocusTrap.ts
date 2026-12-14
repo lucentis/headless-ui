@@ -9,7 +9,7 @@ const FOCUSABLE_SELECTOR = [
     'input:not([disabled])',
     'select:not([disabled])',
     'textarea:not([disabled])',
-    '[tabindex]:not([tabindex="-1"])',
+    '[tabindex]:not([tabindex^="-"])',
 ].join(', ')
 
 export interface UseFocusTrapOptions {
@@ -19,9 +19,14 @@ export interface UseFocusTrapOptions {
 }
 
 function getFocusableElements(container: HTMLElement): HTMLElement[] {
-    return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
-        (el) => !el.closest('[inert]'),
-    )
+    return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter((el) => {
+        if (el.closest('[inert]')) return false
+        if (el.closest('[hidden]')) return false
+
+        const style = window.getComputedStyle(el)
+
+        return style.display !== 'none' && style.visibility !== 'hidden'
+    })
 }
 
 function getInitialFocusTarget(container: HTMLElement, initialFocus?: HTMLElement | null): HTMLElement {
@@ -29,8 +34,18 @@ function getInitialFocusTarget(container: HTMLElement, initialFocus?: HTMLElemen
     if (initialFocus) return initialFocus
 
     // 2. data-autofocus attribute
-    const autofocus = container.querySelector<HTMLElement>('[data-autofocus]')
-    if (autofocus) return autofocus
+    const autofocus = container.querySelectorAll<HTMLElement>('[data-autofocus]')
+
+    for (const el of autofocus) {
+        if (el.matches(':disabled')) continue
+        if (el.closest('[inert]') || el.closest('[hidden]')) continue
+
+        const style = window.getComputedStyle(el)
+
+        if (style.display !== 'none' && style.visibility !== 'hidden') {
+            return el
+        }
+    }
 
     // 3. first focusable element
     const focusable = getFocusableElements(container)
