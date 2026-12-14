@@ -9,7 +9,7 @@ export interface UseDialogProps {
     /** Called when the open state should change. */
     onOpenChange?: (value: boolean) => void
     /** A modal dialog locks the page scroll, traps the focus and sets `aria-modal`. Defaults to `true`. */
-    modal?: MaybeRef<boolean>
+    modal?: boolean
     /**
      * Runs on click of the trigger, before the dialog opens.
      * `event.preventDefault()` prevents it from opening.

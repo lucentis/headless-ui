@@ -119,16 +119,6 @@ describe('Dialog', () => {
 
             expect(wrapper.get('[role="dialog"]').attributes('aria-modal')).toBeUndefined()
         })
-
-        it('updates when the modal prop changes', async () => {
-            const wrapper = mountDialog({ defaultOpen: true, modal: false })
-
-            expect(wrapper.get('[role="dialog"]').attributes('aria-modal')).toBeUndefined()
-
-            await wrapper.setProps({ modal: true })
-
-            expect(wrapper.get('[role="dialog"]').attributes('aria-modal')).toBe('true')
-        })
     })
 
     describe('accessibility wiring', () => {

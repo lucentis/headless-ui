@@ -1,6 +1,7 @@
-import { computed, ref, toValue, watch, reactive } from 'vue'
+import { computed, ref, watch, reactive } from 'vue'
 import { useOpenState } from '../../utils/useOpenState'
 import { useScrollLock } from '../../utils/useScrollLock'
+import { useFocusManagement } from '../../utils/useFocusManagement'
 import { useFocusTrap } from '../../utils/useFocusTrap'
 import { useDismiss } from '../../utils/useDismiss'
 import { useId } from '../../utils/useId'
@@ -25,7 +26,7 @@ export function useDialog(props: UseDialogProps = {}): DialogApi {
         animationDuration: config.animationDuration,
     })
 
-    const isModal = computed(() => toValue(props.modal) ?? true)
+    const isModal = props.modal ?? true
 
     const titleId = useId('dialog-title')
     const descriptionId = useId('dialog-description')
@@ -35,16 +36,23 @@ export function useDialog(props: UseDialogProps = {}): DialogApi {
 
     const { lock, unlock } = useScrollLock(config.scrollLock)
 
-    watch(
-        () => isOpen.value && isModal.value,
-        (shouldLock) => (shouldLock ? lock() : unlock()),
-        { immediate: true },
-    )
+    if (isModal) {
+        watch(
+            () => isOpen.value,
+            (shouldLock) => (shouldLock ? lock() : unlock()),
+            { immediate: true },
+        )
 
-    useFocusTrap({
-        container: contentRef,
-        active: computed(() => isOpen.value && isModal.value),
-    })
+        useFocusTrap({
+            container: contentRef,
+            active: isOpen,
+        })
+    } else {
+        useFocusManagement({
+            container: contentRef,
+            active: isOpen,
+        })
+    }
 
     useDismiss({
         active: isOpen,
@@ -79,7 +87,7 @@ export function useDialog(props: UseDialogProps = {}): DialogApi {
     const contentBindings = computed(() => ({
         id: contentId,
         role: 'dialog' as const,
-        'aria-modal': isModal.value ? (true as const) : undefined,
+        'aria-modal': isModal ? (true as const) : undefined,
         'aria-labelledby': titleId,
         'data-state': isOpen.value ? ('open' as const) : ('closed' as const),
     }))
