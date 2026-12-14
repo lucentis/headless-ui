@@ -8,6 +8,7 @@ function createHost(
         active?: boolean
         html?: string
         initialFocus?: HTMLElement | null
+        shouldRestoreFocus?: () => boolean
     } = {},
 ) {
     const active = ref(options.active ?? false)
@@ -16,7 +17,12 @@ function createHost(
 
     const Host = defineComponent({
         setup() {
-            useFocusManagement({ container, active, initialFocus })
+            useFocusManagement({
+                container,
+                active,
+                initialFocus,
+                shouldRestoreFocus: options.shouldRestoreFocus,
+            })
         },
         template:
             options.html ??
@@ -133,6 +139,31 @@ describe('useFocusManagement', () => {
 
         wrapper.unmount()
         trigger.remove()
+    })
+
+    it('does not restore focus when shouldRestoreFocus returns false', async () => {
+        const trigger = document.createElement('button')
+        const outside = document.createElement('button')
+        document.body.append(trigger, outside)
+        trigger.focus()
+
+        const { active, wrapper } = createHost({
+            active: false,
+            shouldRestoreFocus: () => false,
+        })
+
+        active.value = true
+        await nextTick()
+
+        outside.focus()
+        active.value = false
+        await nextTick()
+
+        expect(document.activeElement).toBe(outside)
+
+        wrapper.unmount()
+        trigger.remove()
+        outside.remove()
     })
 
     it('restores focus on unmount', async () => {

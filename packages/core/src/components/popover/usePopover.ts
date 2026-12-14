@@ -2,6 +2,7 @@ import { computed, ref, reactive } from 'vue'
 import { useId } from '../../utils/useId'
 import { useOpenState } from '../../utils/useOpenState'
 import { useDismiss } from '../../utils/useDismiss'
+import { useFocusManagement } from '../../utils/useFocusManagement'
 import { useConfig } from '../../config'
 import type { UsePopoverProps, PopoverApi, PopoverState, PopoverActions, PopoverBindings } from './types'
 
@@ -26,6 +27,12 @@ export function usePopover(props: UsePopoverProps = {}): PopoverApi {
 
     const triggerRef = ref<HTMLElement | null>(null)
     const contentRef = ref<HTMLElement | null>(null)
+
+    useFocusManagement({
+        container: contentRef,
+        active: isOpen,
+        shouldRestoreFocus: () => contentRef.value?.contains(document.activeElement) ?? false,
+    })
 
     useDismiss({
         active: isOpen,

@@ -15,6 +15,8 @@ export interface UseFocusManagementOptions {
     container: Ref<HTMLElement | null>
     active: Ref<boolean>
     initialFocus?: Ref<HTMLElement | null>
+    /** Determines whether focus should be restored when deactivated. Defaults to `true`. */
+    shouldRestoreFocus?: () => boolean
 }
 
 /** @internal */
@@ -63,7 +65,7 @@ function getInitialFocusTarget(container: HTMLElement, initialFocus?: HTMLElemen
  * @param options - Focus management configuration.
  */
 export function useFocusManagement(options: UseFocusManagementOptions): void {
-    const { container, active, initialFocus } = options
+    const { container, active, initialFocus, shouldRestoreFocus = () => true } = options
 
     let previousFocus: HTMLElement | null = null
     let isFocused = false
@@ -85,7 +87,7 @@ export function useFocusManagement(options: UseFocusManagementOptions): void {
     function deactivate(): void {
         if (!isClient || !isFocused) return
 
-        if (previousFocus && document.contains(previousFocus)) {
+        if (shouldRestoreFocus() && previousFocus && document.contains(previousFocus)) {
             previousFocus.focus({ preventScroll: true })
         }
 

@@ -180,6 +180,70 @@ describe('usePopover', () => {
         })
     })
 
+    describe('focus management', () => {
+        it('moves focus into the content on open and restores it on Escape', async () => {
+            const { actions, triggerRef, contentRef, wrapper } = createHost()
+
+            const trigger = document.createElement('button')
+            const content = document.createElement('div')
+            const firstFocusable = document.createElement('button')
+
+            content.appendChild(firstFocusable)
+            document.body.append(trigger, content)
+
+            triggerRef.value = trigger
+            contentRef.value = content
+            trigger.focus()
+
+            actions.open()
+            await nextTick()
+
+            expect(document.activeElement).toBe(firstFocusable)
+
+            document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+            await nextTick()
+
+            expect(document.activeElement).toBe(trigger)
+
+            wrapper.unmount()
+            trigger.remove()
+            content.remove()
+        })
+
+        it('does not restore focus over an outside pointer target', async () => {
+            const { state, actions, triggerRef, contentRef, wrapper } = createHost()
+
+            const trigger = document.createElement('button')
+            const content = document.createElement('div')
+            const firstFocusable = document.createElement('button')
+            const outside = document.createElement('button')
+
+            content.appendChild(firstFocusable)
+            document.body.append(trigger, content, outside)
+
+            triggerRef.value = trigger
+            contentRef.value = content
+            trigger.focus()
+
+            actions.open()
+            await nextTick()
+
+            expect(document.activeElement).toBe(firstFocusable)
+
+            outside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+            outside.focus()
+            await nextTick()
+
+            expect(state.isOpen).toBe(false)
+            expect(document.activeElement).toBe(outside)
+
+            wrapper.unmount()
+            trigger.remove()
+            content.remove()
+            outside.remove()
+        })
+    })
+
     describe('escape', () => {
         it('closes on Escape key', async () => {
             const { state, actions, wrapper } = createHost()
