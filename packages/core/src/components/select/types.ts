@@ -10,7 +10,7 @@ export interface SelectRegistryItem {
 }
 
 export interface SelectInternals {
-    registerOption: (item: SelectRegistryItem) => void
+    registerOption: (item: SelectRegistryItem) => boolean
     unregisterOption: (value: string) => void
 }
 

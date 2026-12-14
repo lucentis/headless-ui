@@ -24,8 +24,17 @@ export function useSelectOption(props: UseSelectOptionProps, select?: SelectApi)
 
     const optionId = useId('select-option')
 
-    onMounted(() => registerOption({ value: props.value, id: optionId, disabled: isDisabled, label: props.label }))
-    onUnmounted(() => unregisterOption(props.value))
+    let isRegistered = false
+
+    onMounted(() => {
+        isRegistered = registerOption({ value: props.value, id: optionId, disabled: isDisabled, label: props.label })
+    })
+
+    onUnmounted(() => {
+        if (isRegistered) {
+            unregisterOption(props.value)
+        }
+    })
 
     const state: SelectOptionState = reactive({
         isSelected,

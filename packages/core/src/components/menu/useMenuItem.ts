@@ -27,8 +27,17 @@ export function useMenuItem(props: UseMenuItemProps, menu?: MenuApi): MenuItemAp
         }
     })
 
-    onMounted(() => registerItem({ value: props.value, id: itemId, disabled: isDisabled, onClick }))
-    onUnmounted(() => unregisterItem(props.value))
+    let isRegistered = false
+
+    onMounted(() => {
+        isRegistered = registerItem({ value: props.value, id: itemId, disabled: isDisabled, onClick })
+    })
+
+    onUnmounted(() => {
+        if (isRegistered) {
+            unregisterItem(props.value)
+        }
+    })
 
     const state: MenuItemState = reactive({
         isHighlighted,

@@ -10,7 +10,7 @@ export interface MenuRegistryItem {
 }
 
 export interface MenuInternals {
-    registerItem: (item: MenuRegistryItem) => void
+    registerItem: (item: MenuRegistryItem) => boolean
     unregisterItem: (value: string) => void
 }
 

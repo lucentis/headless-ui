@@ -30,8 +30,17 @@ export function useListboxOption(props: UseListboxOptionProps, listbox?: Listbox
 
     const optionId = useId('listbox-option')
 
-    onMounted(() => registerOption({ value: props.value, id: optionId, disabled: isDisabled }))
-    onUnmounted(() => unregisterOption(props.value))
+    let isRegistered = false
+
+    onMounted(() => {
+        isRegistered = registerOption({ value: props.value, id: optionId, disabled: isDisabled })
+    })
+
+    onUnmounted(() => {
+        if (isRegistered) {
+            unregisterOption(props.value)
+        }
+    })
 
     const state: ListboxOptionState = reactive({
         isSelected,

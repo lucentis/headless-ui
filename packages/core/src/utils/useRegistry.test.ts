@@ -38,9 +38,11 @@ function createHost() {
 
 describe('useRegistry', () => {
     describe('register', () => {
-        it('adds an item to the registry', () => {
+        it('adds an item to the registry and returns true', () => {
             const { register, registry } = createHost()
-            register({ value: 'a', id: 'id-a', disabled: false })
+            const registered = register({ value: 'a', id: 'id-a', disabled: false })
+
+            expect(registered).toBe(true)
             expect(registry.value).toHaveLength(1)
             expect(registry.value[0].value).toBe('a')
         })
@@ -53,19 +55,36 @@ describe('useRegistry', () => {
             expect(registry.value.map((i) => i.value)).toEqual(['a', 'b', 'c'])
         })
 
-        it('warns and does not add duplicate values', () => {
+        it('warns, returns false and does not add duplicate values', () => {
             const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
             const { register, registry } = createHost()
 
             register({ value: 'a', id: 'id-a', disabled: false })
-            register({ value: 'a', id: 'id-a-2', disabled: false })
+            const registered = register({ value: 'a', id: 'id-a-2', disabled: false })
 
+            expect(registered).toBe(false)
             expect(registry.value).toHaveLength(1)
             expect(registry.value[0].id).toBe('id-a')
             expect(warnSpy).toHaveBeenCalledTimes(1)
             expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('already registered'))
 
             warnSpy.mockRestore()
+        })
+
+        it('does not remove the original item when a duplicate is unmounted', () => {
+            const { register, unregister, registry } = createHost()
+
+            const originalRegistered = register({ value: 'a', id: 'id-a', disabled: false })
+            const duplicateRegistered = register({ value: 'a', id: 'id-a-2', disabled: false })
+
+            if (duplicateRegistered) {
+                unregister('a')
+            }
+
+            expect(originalRegistered).toBe(true)
+            expect(duplicateRegistered).toBe(false)
+            expect(registry.value).toHaveLength(1)
+            expect(registry.value[0].id).toBe('id-a')
         })
     })
 

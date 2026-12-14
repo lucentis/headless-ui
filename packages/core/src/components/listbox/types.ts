@@ -9,7 +9,7 @@ export interface ListboxRegistryItem {
 }
 
 export interface ListboxInternals {
-    registerOption: (item: ListboxRegistryItem) => void
+    registerOption: (item: ListboxRegistryItem) => boolean
     unregisterOption: (value: string) => void
 }
 

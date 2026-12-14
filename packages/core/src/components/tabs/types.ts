@@ -9,7 +9,7 @@ export interface TabsRegistryItem {
 }
 
 export interface TabsInternals {
-    linkTrigger: (item: TabsRegistryItem) => void
+    linkTrigger: (item: TabsRegistryItem) => boolean
     unlinkTrigger: (value: string) => void
     getTriggerId: (value: string) => string
     getPanelId: (value: string) => string

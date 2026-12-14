@@ -30,8 +30,17 @@ export function useTabsTrigger(props: UseTabsTriggerProps, tabs?: TabsApi): Tabs
 
     const triggerRef = ref<HTMLElement | null>(null)
 
-    onMounted(() => linkTrigger({ value: props.value, triggerRef, disabled: isDisabled }))
-    onUnmounted(() => unlinkTrigger(props.value))
+    let isRegistered = false
+
+    onMounted(() => {
+        isRegistered = linkTrigger({ value: props.value, triggerRef, disabled: isDisabled })
+    })
+
+    onUnmounted(() => {
+        if (isRegistered) {
+            unlinkTrigger(props.value)
+        }
+    })
 
     const state: TabsTriggerState = reactive({
         isSelected,
