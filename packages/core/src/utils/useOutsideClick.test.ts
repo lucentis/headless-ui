@@ -26,37 +26,55 @@ describe('useOutsideClick', () => {
         document.body.innerHTML = ''
     })
 
-    it('calls onOutsideClick when clicking outside', async () => {
+    it('calls onOutsideClick when clicking outside', () => {
         const onOutsideClick = vi.fn()
         const { wrapper } = createHost(true, onOutsideClick)
 
         const outside = document.createElement('button')
         document.body.appendChild(outside)
-        outside.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+        outside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
 
         expect(onOutsideClick).toHaveBeenCalledTimes(1)
         wrapper.unmount()
         outside.remove()
     })
 
-    it('does not call onOutsideClick when clicking inside', async () => {
+    it('calls onOutsideClick for touch interactions outside', () => {
+        const onOutsideClick = vi.fn()
+        const { wrapper } = createHost(true, onOutsideClick)
+
+        const outside = document.createElement('button')
+        document.body.appendChild(outside)
+        outside.dispatchEvent(
+            new PointerEvent('pointerdown', {
+                bubbles: true,
+                pointerType: 'touch',
+            }),
+        )
+
+        expect(onOutsideClick).toHaveBeenCalledTimes(1)
+        wrapper.unmount()
+        outside.remove()
+    })
+
+    it('does not call onOutsideClick when clicking inside', () => {
         const onOutsideClick = vi.fn()
         const { wrapper } = createHost(true, onOutsideClick)
 
         const inside = wrapper.find('#inside').element
-        inside.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+        inside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
 
         expect(onOutsideClick).not.toHaveBeenCalled()
         wrapper.unmount()
     })
 
-    it('does not call onOutsideClick when inactive', async () => {
+    it('does not call onOutsideClick when inactive', () => {
         const onOutsideClick = vi.fn()
         const { wrapper } = createHost(false, onOutsideClick)
 
         const outside = document.createElement('button')
         document.body.appendChild(outside)
-        outside.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+        outside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
 
         expect(onOutsideClick).not.toHaveBeenCalled()
         wrapper.unmount()
@@ -72,7 +90,7 @@ describe('useOutsideClick', () => {
 
         const outside = document.createElement('button')
         document.body.appendChild(outside)
-        outside.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+        outside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
 
         expect(onOutsideClick).toHaveBeenCalledTimes(1)
         wrapper.unmount()
@@ -88,7 +106,7 @@ describe('useOutsideClick', () => {
 
         const outside = document.createElement('button')
         document.body.appendChild(outside)
-        outside.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+        outside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
 
         expect(onOutsideClick).not.toHaveBeenCalled()
         wrapper.unmount()
@@ -103,13 +121,13 @@ describe('useOutsideClick', () => {
 
         const outside = document.createElement('button')
         document.body.appendChild(outside)
-        outside.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+        outside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
 
         expect(onOutsideClick).not.toHaveBeenCalled()
         outside.remove()
     })
 
-    it('excludes multiple targets', async () => {
+    it('excludes multiple targets', () => {
         const onOutsideClick = vi.fn()
         const activeRef = ref(true)
         const target1 = ref<HTMLElement | null>(null)
@@ -126,10 +144,10 @@ describe('useOutsideClick', () => {
         target1.value = wrapper.find('#t1').element as HTMLElement
         target2.value = wrapper.find('#t2').element as HTMLElement
 
-        target1.value.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+        target1.value.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
         expect(onOutsideClick).not.toHaveBeenCalled()
 
-        target2.value.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+        target2.value.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
         expect(onOutsideClick).not.toHaveBeenCalled()
 
         wrapper.unmount()
@@ -166,7 +184,7 @@ describe('useOutsideClick', () => {
         lowerTarget.value = wrapper.find('#lower').element as HTMLElement
         upperTarget.value = wrapper.find('#upper').element as HTMLElement
 
-        upperTarget.value.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+        upperTarget.value.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
 
         expect(onOutsideClick).not.toHaveBeenCalled()
         wrapper.unmount()
