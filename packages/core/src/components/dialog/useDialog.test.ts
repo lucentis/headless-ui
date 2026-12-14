@@ -1,14 +1,17 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { defineComponent, nextTick, ref } from 'vue'
 import { mount } from '@vue/test-utils'
+import { provideConfig } from '../../config'
+import type { HeadlessUIConfig } from '../../config'
 import { useDialog } from './useDialog'
 import { provideDialogContext, useDialogContext } from './DialogContext'
 
-function createHost(props: Parameters<typeof useDialog>[0] = {}) {
+function createHost(props: Parameters<typeof useDialog>[0] = {}, config: Partial<HeadlessUIConfig> = {}) {
     let exposed: ReturnType<typeof useDialog>
 
     const Host = defineComponent({
         setup() {
+            provideConfig(config)
             exposed = useDialog(props)
         },
         template: '<div />',
@@ -36,6 +39,7 @@ describe('useDialog', () => {
     beforeEach(() => {
         document.body.style.overflow = ''
         document.body.style.paddingRight = ''
+        document.body.style.marginRight = ''
     })
 
     describe('state', () => {
@@ -294,6 +298,23 @@ describe('useDialog', () => {
             const { actions, wrapper } = createHost({ modal: false })
             actions.open()
             await nextTick()
+            expect(document.body.style.overflow).toBe('')
+            wrapper.unmount()
+        })
+
+        it('locks scroll without compensating the scrollbar in none mode', async () => {
+            const { actions, wrapper } = createHost({ modal: true }, { scrollLock: 'none' })
+
+            actions.open()
+            await nextTick()
+
+            expect(document.body.style.overflow).toBe('hidden')
+            expect(document.body.style.paddingRight).toBe('')
+            expect(document.body.style.marginRight).toBe('')
+
+            actions.close()
+            await nextTick()
+
             expect(document.body.style.overflow).toBe('')
             wrapper.unmount()
         })

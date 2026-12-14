@@ -36,7 +36,7 @@ export function useDialog(props: UseDialogProps = {}): DialogApi {
     const { lock, unlock } = useScrollLock(config.scrollLock)
 
     watch(
-        () => isOpen.value && isModal.value && config.scrollLock !== 'none',
+        () => isOpen.value && isModal.value,
         (shouldLock) => (shouldLock ? lock() : unlock()),
         { immediate: true },
     )
