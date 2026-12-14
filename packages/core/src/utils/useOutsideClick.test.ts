@@ -68,6 +68,34 @@ describe('useOutsideClick', () => {
         wrapper.unmount()
     })
 
+    it('does not call onOutsideClick when the event originates inside a Shadow DOM target', () => {
+        const onOutsideClick = vi.fn()
+        const { wrapper, target } = createHost(true, onOutsideClick)
+
+        const shadowHost = document.createElement('div')
+        const shadowRoot = shadowHost.attachShadow({ mode: 'open' })
+        const shadowTarget = document.createElement('div')
+        const inside = document.createElement('button')
+
+        shadowTarget.appendChild(inside)
+        shadowRoot.appendChild(shadowTarget)
+        document.body.appendChild(shadowHost)
+
+        target.value = shadowTarget
+
+        inside.dispatchEvent(
+            new PointerEvent('pointerdown', {
+                bubbles: true,
+                composed: true,
+            }),
+        )
+
+        expect(onOutsideClick).not.toHaveBeenCalled()
+
+        wrapper.unmount()
+        shadowHost.remove()
+    })
+
     it('does not call onOutsideClick when inactive', () => {
         const onOutsideClick = vi.fn()
         const { wrapper } = createHost(false, onOutsideClick)

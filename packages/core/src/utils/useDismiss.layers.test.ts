@@ -115,11 +115,7 @@ describe('useDismiss layers', () => {
         const outside = document.createElement('button')
 
         document.body.appendChild(outside)
-        outside.dispatchEvent(
-            new MouseEvent('mousedown', {
-                bubbles: true,
-            }),
-        )
+        outside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
 
         expect(first.onDismiss).not.toHaveBeenCalled()
         expect(second.onDismiss).toHaveBeenCalledOnce()

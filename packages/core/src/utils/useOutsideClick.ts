@@ -15,10 +15,12 @@ export function useOutsideClick(options: UseOutsideClickOptions): void {
 
     function onPointerDown(event: PointerEvent): void {
         const target = event.target as Node
-        const isInside = targets.some((ref) => ref.value?.contains(target))
+        const path = event.composedPath()
+
+        const isInside = targets.some((ref) => ref.value && path.includes(ref.value))
 
         if (isInside) return
-        if (layer && !layer.acceptsOutsideClick(target)) return
+        if (layer && !layer.acceptsOutsideClick(target, path)) return
 
         onOutsideClick()
     }

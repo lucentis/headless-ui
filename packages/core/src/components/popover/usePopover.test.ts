@@ -208,7 +208,7 @@ describe('usePopover', () => {
 
             const outside = document.createElement('div')
             document.body.appendChild(outside)
-            outside.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+            outside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
             await nextTick()
 
             expect(state.isOpen).toBe(false)
