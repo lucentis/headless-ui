@@ -46,11 +46,13 @@ export function useDialog(props: UseDialogProps = {}): DialogApi {
         useFocusTrap({
             container: contentRef,
             active: isOpen,
+            returnFocus: triggerRef,
         })
     } else {
         useFocusManagement({
             container: contentRef,
             active: isOpen,
+            returnFocus: triggerRef,
         })
     }
 

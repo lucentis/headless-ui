@@ -103,4 +103,20 @@ describe('useDialog focus management', () => {
         expect(document.activeElement).toBe(first)
         wrapper.unmount()
     })
+
+    it.each([true, false])(
+        'restores focus to the trigger when it was not focused on open (modal: %s)',
+        async (modal) => {
+            const { wrapper, open, close } = createFocusHost(modal)
+
+            open()
+            await nextTick()
+
+            close()
+            await nextTick()
+
+            expect(document.activeElement).toBe(wrapper.get('#trigger').element)
+            wrapper.unmount()
+        },
+    )
 })

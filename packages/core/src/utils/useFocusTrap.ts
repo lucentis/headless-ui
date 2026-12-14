@@ -8,6 +8,8 @@ export interface UseFocusTrapOptions {
     container: Ref<HTMLElement | null>
     active: Ref<boolean>
     initialFocus?: Ref<HTMLElement | null>
+    /** Fallback target when the element that was focused on activation is unusable. See useFocusManagement. */
+    returnFocus?: Ref<HTMLElement | null>
 }
 
 /**
@@ -18,9 +20,9 @@ export interface UseFocusTrapOptions {
  * @param options - Focus trap configuration.
  */
 export function useFocusTrap(options: UseFocusTrapOptions): void {
-    const { container, active, initialFocus } = options
+    const { container, active, initialFocus, returnFocus } = options
 
-    useFocusManagement({ container, active, initialFocus })
+    useFocusManagement({ container, active, initialFocus, returnFocus })
 
     let isTrapped = false
 

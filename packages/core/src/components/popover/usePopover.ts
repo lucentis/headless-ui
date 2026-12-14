@@ -31,7 +31,12 @@ export function usePopover(props: UsePopoverProps = {}): PopoverApi {
     useFocusManagement({
         container: contentRef,
         active: isOpen,
-        shouldRestoreFocus: () => contentRef.value?.contains(document.activeElement) ?? false,
+        returnFocus: triggerRef,
+        // The content may already be unmounted here, in which case the focus has fallen back to the body
+        shouldRestoreFocus: () => {
+            const current = document.activeElement
+            return !current || current === document.body || (contentRef.value?.contains(current) ?? false)
+        },
     })
 
     useDismiss({
