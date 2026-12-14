@@ -66,7 +66,7 @@ export function useListbox(props: UseListboxProps = {}): ListboxApi {
         value,
         highlightValue,
         isDisabled,
-        multiple,
+        isMultiple: multiple,
         orientation,
     })
 

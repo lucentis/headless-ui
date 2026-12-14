@@ -105,9 +105,9 @@ describe('useListbox', () => {
             expect(state.isDisabled).toBe(false)
         })
 
-        it('multiple defaults to false', () => {
+        it('isMultiple defaults to false', () => {
             const { state } = createListboxHost()
-            expect(state.multiple).toBe(false)
+            expect(state.isMultiple).toBe(false)
         })
 
         it('orientation defaults to vertical', () => {

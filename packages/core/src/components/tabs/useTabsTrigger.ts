@@ -2,7 +2,14 @@ import { computed, onMounted, onUnmounted, ref, reactive } from 'vue'
 import { useDisabled } from '../../utils/useDisabled'
 import { warnDev } from '../../utils/warnDev'
 import { useTabsContext } from './TabsContext'
-import type { UseTabsTriggerProps, TabsTriggerApi, TabsApi, TabsTriggerState } from './types'
+import type {
+    UseTabsTriggerProps,
+    TabsTriggerApi,
+    TabsApi,
+    TabsTriggerState,
+    TabsTriggerActions,
+    TabsTriggerBindings,
+} from './types'
 import { TabsInternalKey } from '../../keys/internal-keys'
 
 /**
@@ -32,7 +39,7 @@ export function useTabsTrigger(props: UseTabsTriggerProps, tabs?: TabsApi): Tabs
         isDisabled,
     })
 
-    const actions: TabsTriggerApi['actions'] = {
+    const actions: TabsTriggerActions = {
         select: () => {
             if (isDisabled.value) {
                 warnDev(
@@ -63,7 +70,7 @@ export function useTabsTrigger(props: UseTabsTriggerProps, tabs?: TabsApi): Tabs
         },
     }))
 
-    const bindings: TabsTriggerApi['bindings'] = {
+    const bindings: TabsTriggerBindings = {
         get trigger() {
             return triggerBindings.value
         },

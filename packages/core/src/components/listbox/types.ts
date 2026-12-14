@@ -33,7 +33,7 @@ export interface ListboxState {
     /** Value of the highlighted option. A disabled option can be highlighted but not activated. */
     highlightValue: string | null
     isDisabled: boolean
-    multiple: boolean
+    isMultiple: boolean
     orientation: AriaOrientation
 }
 

@@ -3,7 +3,7 @@ import { useId } from '../../utils/useId'
 import { useSelectContext } from './SelectContext'
 import { composeHandlers } from '../../utils/eventHandler'
 import { useDisabled } from '../../utils/useDisabled'
-import type { UseSelectOptionProps, SelectOptionApi, SelectApi } from './types'
+import type { UseSelectOptionProps, SelectOptionApi, SelectApi, SelectOptionState, SelectOptionBindings } from './types'
 import { SelectInternalKey } from '../../keys/internal-keys'
 
 /**
@@ -27,7 +27,7 @@ export function useSelectOption(props: UseSelectOptionProps, select?: SelectApi)
     onMounted(() => registerOption({ value: props.value, id: optionId, disabled: isDisabled, label: props.label }))
     onUnmounted(() => unregisterOption(props.value))
 
-    const state: SelectOptionApi['state'] = reactive({
+    const state: SelectOptionState = reactive({
         isSelected,
         isHighlighted,
         isDisabled,
@@ -52,7 +52,7 @@ export function useSelectOption(props: UseSelectOptionProps, select?: SelectApi)
         },
     }))
 
-    const bindings: SelectOptionApi['bindings'] = {
+    const bindings: SelectOptionBindings = {
         get root() {
             return optionBindings.value
         },

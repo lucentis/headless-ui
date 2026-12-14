@@ -9,7 +9,7 @@ const FOCUSABLE_SELECTOR = [
     'input:not([disabled])',
     'select:not([disabled])',
     'textarea:not([disabled])',
-    '[tabindex]:not([tabindex^="-"])',
+    '[tabindex]',
 ].join(', ')
 
 export interface UseFocusTrapOptions {
@@ -20,6 +20,7 @@ export interface UseFocusTrapOptions {
 
 function getFocusableElements(container: HTMLElement): HTMLElement[] {
     return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter((el) => {
+        if (el.tabIndex < 0) return false
         if (el.closest('[inert]')) return false
         if (el.closest('[hidden]')) return false
 
