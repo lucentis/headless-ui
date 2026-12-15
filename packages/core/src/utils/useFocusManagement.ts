@@ -15,7 +15,11 @@ export interface UseFocusManagementOptions {
     container: Ref<HTMLElement | null>
     active: Ref<boolean>
     initialFocus?: Ref<HTMLElement | null>
-    /** Determines whether focus should be restored when deactivated. Defaults to `true`. */
+    /**
+     * Determines whether focus should be restored when deactivated.
+     * Defaults to restoring unless the focus has moved to another element: it must be inside the container,
+     * or lost on the body (for example because the container was unmounted).
+     */
     shouldRestoreFocus?: () => boolean
     /** Fallback target when the element that was focused on activation is unusable, for example `body` when a click does not focus a button. */
     returnFocus?: Ref<HTMLElement | null>
@@ -67,10 +71,16 @@ function getInitialFocusTarget(container: HTMLElement, initialFocus?: HTMLElemen
  * @param options - Focus management configuration.
  */
 export function useFocusManagement(options: UseFocusManagementOptions): void {
-    const { container, active, initialFocus, shouldRestoreFocus = () => true, returnFocus } = options
+    const { container, active, initialFocus, shouldRestoreFocus = isFocusLostOrInside, returnFocus } = options
 
     let previousFocus: HTMLElement | null = null
     let isFocused = false
+
+    function isFocusLostOrInside(): boolean {
+        const current = document.activeElement
+
+        return !current || current === document.body || (container.value?.contains(current) ?? false)
+    }
 
     function activate(): void {
         if (!isClient || isFocused) return

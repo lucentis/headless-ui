@@ -9,11 +9,13 @@ function createHost(
         html?: string
         initialFocus?: HTMLElement | null
         shouldRestoreFocus?: () => boolean
+        returnFocus?: HTMLElement | null
     } = {},
 ) {
     const active = ref(options.active ?? false)
     const container = ref<HTMLElement | null>(null)
     const initialFocus = ref(options.initialFocus ?? null)
+    const returnFocus = ref(options.returnFocus ?? null)
 
     const Host = defineComponent({
         setup() {
@@ -22,6 +24,7 @@ function createHost(
                 active,
                 initialFocus,
                 shouldRestoreFocus: options.shouldRestoreFocus,
+                returnFocus,
             })
         },
         template:
@@ -164,6 +167,46 @@ describe('useFocusManagement', () => {
         wrapper.unmount()
         trigger.remove()
         outside.remove()
+    })
+
+    it('does not restore focus by default when it moved to another element', async () => {
+        const trigger = document.createElement('button')
+        const outside = document.createElement('button')
+        document.body.append(trigger, outside)
+        trigger.focus()
+
+        const { active, wrapper } = createHost({ active: false })
+
+        active.value = true
+        await nextTick()
+
+        outside.focus()
+        active.value = false
+        await nextTick()
+
+        expect(document.activeElement).toBe(outside)
+
+        wrapper.unmount()
+        trigger.remove()
+        outside.remove()
+    })
+
+    it('restores focus to returnFocus when the previous element is the body', async () => {
+        const returnFocus = document.createElement('button')
+        document.body.appendChild(returnFocus)
+
+        const { active, wrapper } = createHost({ active: false, returnFocus })
+
+        active.value = true
+        await nextTick()
+
+        active.value = false
+        await nextTick()
+
+        expect(document.activeElement).toBe(returnFocus)
+
+        wrapper.unmount()
+        returnFocus.remove()
     })
 
     it('restores focus on unmount', async () => {

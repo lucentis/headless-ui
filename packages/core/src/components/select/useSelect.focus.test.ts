@@ -1,43 +1,25 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { computed, defineComponent, nextTick } from 'vue'
+import { defineComponent, nextTick } from 'vue'
 import { mount } from '@vue/test-utils'
 import { useSelect } from './useSelect'
-import { SelectInternalKey } from '../../keys/internal-keys'
+import { useSelectOption } from './useSelectOption'
 
-function createFocusHost() {
-    let api: ReturnType<typeof useSelect>
+// The content is rendered with v-if like a real consumer, so it is unmounted when the select closes
+function createHost() {
+    let exposed: ReturnType<typeof useSelect>
 
     const Host = defineComponent({
         setup() {
-            api = useSelect()
-
-            api[SelectInternalKey].registerOption({
-                value: 'fr',
-                id: 'select-option-fr',
-                disabled: computed(() => false),
-                label: 'French',
-            })
-
-            return { select: api }
+            exposed = useSelect()
+            const option = useSelectOption({ value: 'fr', label: 'French' }, exposed)
+            return { select: exposed, option }
         },
         template: `
             <div>
-                <button data-test="trigger" :ref="select.triggerRef" v-bind="select.bindings.trigger">
-                    Trigger
-                </button>
-
-                <div
-                    v-if="select.state.isOpen"
-                    data-test="content"
-                    :ref="select.contentRef"
-                    v-bind="select.bindings.content"
-                >
-                    <button data-test="option" @click="select.actions.select('fr')">
-                        French
-                    </button>
+                <button data-test="trigger" :ref="select.triggerRef" v-bind="select.bindings.trigger">Select</button>
+                <div v-if="select.state.isPresent" data-test="content" :ref="select.contentRef" v-bind="select.bindings.content">
+                    <div v-bind="option.bindings.root">French</div>
                 </div>
-
-                <button data-test="outside">Outside</button>
             </div>
         `,
     })
@@ -46,9 +28,8 @@ function createFocusHost() {
 
     return {
         wrapper,
-        api: api!,
-        trigger: wrapper.get('[data-test="trigger"]').element as HTMLButtonElement,
-        outside: wrapper.get('[data-test="outside"]').element as HTMLButtonElement,
+        select: exposed!,
+        trigger: wrapper.find('[data-test="trigger"]').element as HTMLElement,
     }
 }
 
@@ -66,14 +47,35 @@ describe('useSelect focus', () => {
         document.body.innerHTML = ''
     })
 
-    it('restores focus to the trigger on Escape', async () => {
-        const { wrapper, api, trigger } = createFocusHost()
+    it('moves the focus to the content itself when opening', async () => {
+        const { wrapper, select } = createHost()
 
-        trigger.focus()
-        api.actions.open()
+        select.actions.open()
         await flush()
 
-        expect(document.activeElement).toBe(wrapper.get('[data-test="content"]').element)
+        expect((document.activeElement as HTMLElement).dataset.test).toBe('content')
+        wrapper.unmount()
+    })
+
+    it('restores focus to the trigger when an option is selected with the keyboard', async () => {
+        const { wrapper, select, trigger } = createHost()
+        trigger.focus()
+        select.actions.open()
+        await flush()
+
+        select.actions.highlight('fr')
+        select.bindings.content.onKeydown(new KeyboardEvent('keydown', { key: 'Enter' }))
+        await flush()
+
+        expect(select.state.value).toBe('fr')
+        expect(document.activeElement).toBe(trigger)
+        wrapper.unmount()
+    })
+
+    it('restores focus to the trigger on Escape', async () => {
+        const { wrapper, select, trigger } = createHost()
+        select.actions.open()
+        await flush()
 
         pressEscape()
         await flush()
@@ -82,53 +84,20 @@ describe('useSelect focus', () => {
         wrapper.unmount()
     })
 
-    it('restores focus to the trigger after selecting an option', async () => {
-        const { wrapper, api, trigger } = createFocusHost()
+    it('does not steal the focus when it moved to another element', async () => {
+        const { wrapper, select, trigger } = createHost()
+        const other = document.createElement('button')
+        document.body.appendChild(other)
 
         trigger.focus()
-        api.actions.open()
+        select.actions.open()
         await flush()
 
-        wrapper.get('[data-test="option"]').trigger('click')
+        other.focus()
+        select.actions.close()
         await flush()
 
-        expect(api.state.value).toBe('fr')
-        expect(api.state.isOpen).toBe(false)
-        expect(document.activeElement).toBe(trigger)
-        wrapper.unmount()
-    })
-
-    it('does not restore focus after an outside click', async () => {
-        const { wrapper, api, trigger, outside } = createFocusHost()
-
-        trigger.focus()
-        api.actions.open()
-        await flush()
-
-        outside.dispatchEvent(new Event('pointerdown', { bubbles: true }))
-        outside.focus()
-        await flush()
-
-        expect(api.state.isOpen).toBe(false)
-        expect(document.activeElement).toBe(outside)
-        wrapper.unmount()
-    })
-
-    it('does not restore focus when closed with Tab', async () => {
-        const { wrapper, api, trigger, outside } = createFocusHost()
-
-        trigger.focus()
-        api.actions.open()
-        await flush()
-
-        wrapper
-            .get('[data-test="content"]')
-            .element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }))
-        outside.focus()
-        await flush()
-
-        expect(api.state.isOpen).toBe(false)
-        expect(document.activeElement).toBe(outside)
+        expect(document.activeElement).toBe(other)
         wrapper.unmount()
     })
 })

@@ -41,6 +41,19 @@ export function useMenu(props: UseMenuProps = {}): MenuApi {
         animationDuration: config.animationDuration,
     })
 
+    // The content itself keeps the focus: items are reached through aria-activedescendant
+    useFocusManagement({
+        container: contentRef,
+        active: isOpen,
+        initialFocus: contentRef,
+        returnFocus: triggerRef,
+    })
+
+    // The menu can close without going through actions.close (Escape, outside click, controlled mode)
+    watch(isOpen, (open) => {
+        if (!open) clearHighlight()
+    })
+
     const { registry, register, unregister, getItem } = useRegistry<MenuRegistryItem>()
     const {
         highlightValue,
@@ -52,33 +65,6 @@ export function useMenu(props: UseMenuProps = {}): MenuApi {
         isHighlighted,
         clearHighlight,
     } = useHighlight(registry)
-
-    let shouldRestoreFocusOnClose = true
-
-    watch(
-        isOpen,
-        (isActive) => {
-            if (isActive) {
-                shouldRestoreFocusOnClose = true
-            } else {
-                clearHighlight()
-            }
-        },
-        { flush: 'post' },
-    )
-
-    useFocusManagement({
-        container: contentRef,
-        initialFocus: contentRef,
-        active: isOpen,
-        returnFocus: triggerRef,
-        shouldRestoreFocus: () => {
-            if (!shouldRestoreFocusOnClose) return false
-
-            const current = document.activeElement
-            return !current || current === document.body || (contentRef.value?.contains(current) ?? false)
-        },
-    })
 
     useDismiss({
         active: isOpen,
@@ -141,7 +127,6 @@ export function useMenu(props: UseMenuProps = {}): MenuApi {
         tabindex: -1 as const,
         onKeydown: (event: KeyboardEvent) => {
             if (event.key === Keys.Tab) {
-                shouldRestoreFocusOnClose = false
                 actions.close()
                 return
             }

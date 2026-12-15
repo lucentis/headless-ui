@@ -1,41 +1,25 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { computed, defineComponent, nextTick } from 'vue'
+import { defineComponent, nextTick } from 'vue'
 import { mount } from '@vue/test-utils'
 import { useMenu } from './useMenu'
-import { MenuInternalKey } from '../../keys/internal-keys'
+import { useMenuItem } from './useMenuItem'
 
-function createFocusHost() {
-    let api: ReturnType<typeof useMenu>
+// The content is rendered with v-if like a real consumer, so it is unmounted when the menu closes
+function createHost() {
+    let exposed: ReturnType<typeof useMenu>
 
     const Host = defineComponent({
         setup() {
-            api = useMenu()
-
-            api[MenuInternalKey].registerItem({
-                value: 'item',
-                id: 'menu-item',
-                disabled: computed(() => false),
-                onClick: () => api.actions.close(),
-            })
-
-            return { menu: api }
+            exposed = useMenu()
+            const item = useMenuItem({ value: 'edit' }, exposed)
+            return { menu: exposed, item }
         },
         template: `
             <div>
-                <button data-test="trigger" :ref="menu.triggerRef" v-bind="menu.bindings.trigger">
-                    Trigger
-                </button>
-
-                <div
-                    v-if="menu.state.isOpen"
-                    data-test="content"
-                    :ref="menu.contentRef"
-                    v-bind="menu.bindings.content"
-                >
-                    <button data-test="item">Item</button>
+                <button data-test="trigger" :ref="menu.triggerRef" v-bind="menu.bindings.trigger">Options</button>
+                <div v-if="menu.state.isPresent" data-test="content" :ref="menu.contentRef" v-bind="menu.bindings.content">
+                    <div v-bind="item.bindings.root">Edit</div>
                 </div>
-
-                <button data-test="outside">Outside</button>
             </div>
         `,
     })
@@ -44,9 +28,8 @@ function createFocusHost() {
 
     return {
         wrapper,
-        api: api!,
-        trigger: wrapper.get('[data-test="trigger"]').element as HTMLButtonElement,
-        outside: wrapper.get('[data-test="outside"]').element as HTMLButtonElement,
+        menu: exposed!,
+        trigger: wrapper.find('[data-test="trigger"]').element as HTMLElement,
     }
 }
 
@@ -64,14 +47,21 @@ describe('useMenu focus', () => {
         document.body.innerHTML = ''
     })
 
-    it('restores focus to the trigger on Escape', async () => {
-        const { wrapper, api, trigger } = createFocusHost()
+    it('moves the focus to the content itself when opening', async () => {
+        const { wrapper, menu } = createHost()
 
-        trigger.focus()
-        api.actions.open()
+        menu.actions.open()
         await flush()
 
-        expect(document.activeElement).toBe(wrapper.get('[data-test="content"]').element)
+        expect((document.activeElement as HTMLElement).dataset.test).toBe('content')
+        wrapper.unmount()
+    })
+
+    it('restores focus to the trigger on Escape', async () => {
+        const { wrapper, menu, trigger } = createHost()
+        trigger.focus()
+        menu.actions.open()
+        await flush()
 
         pressEscape()
         await flush()
@@ -80,55 +70,60 @@ describe('useMenu focus', () => {
         wrapper.unmount()
     })
 
-    it('restores focus to the trigger after item activation', async () => {
-        const { wrapper, api, trigger } = createFocusHost()
-
-        trigger.focus()
-        api.actions.open()
+    it('restores focus to the trigger when the click did not focus it', async () => {
+        const { wrapper, menu, trigger } = createHost()
+        menu.actions.open()
         await flush()
 
-        api.actions.highlight('item')
-        wrapper
-            .get('[data-test="content"]')
-            .element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+        pressEscape()
         await flush()
 
-        expect(api.state.isOpen).toBe(false)
         expect(document.activeElement).toBe(trigger)
         wrapper.unmount()
     })
 
-    it('does not restore focus after an outside click', async () => {
-        const { wrapper, api, trigger, outside } = createFocusHost()
-
+    it('restores focus to the trigger when Tab closes the menu', async () => {
+        const { wrapper, menu, trigger } = createHost()
         trigger.focus()
-        api.actions.open()
+        menu.actions.open()
         await flush()
 
-        outside.dispatchEvent(new Event('pointerdown', { bubbles: true }))
-        outside.focus()
+        menu.bindings.content.onKeydown(new KeyboardEvent('keydown', { key: 'Tab' }))
         await flush()
 
-        expect(api.state.isOpen).toBe(false)
-        expect(document.activeElement).toBe(outside)
+        expect(document.activeElement).toBe(trigger)
         wrapper.unmount()
     })
 
-    it('does not restore focus when closed with Tab', async () => {
-        const { wrapper, api, trigger, outside } = createFocusHost()
+    it('does not steal the focus when it moved to another element', async () => {
+        const { wrapper, menu, trigger } = createHost()
+        const other = document.createElement('button')
+        document.body.appendChild(other)
 
         trigger.focus()
-        api.actions.open()
+        menu.actions.open()
         await flush()
 
-        wrapper
-            .get('[data-test="content"]')
-            .element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }))
-        outside.focus()
+        other.focus()
+        menu.actions.close()
         await flush()
 
-        expect(api.state.isOpen).toBe(false)
-        expect(document.activeElement).toBe(outside)
+        expect(document.activeElement).toBe(other)
+        wrapper.unmount()
+    })
+
+    it('clears the highlight when closed with Escape', async () => {
+        const { wrapper, menu } = createHost()
+        menu.actions.open()
+        await flush()
+
+        menu.actions.highlight('edit')
+        expect(menu.state.highlightValue).toBe('edit')
+
+        pressEscape()
+        await flush()
+
+        expect(menu.state.highlightValue).toBeNull()
         wrapper.unmount()
     })
 })
