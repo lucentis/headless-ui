@@ -52,6 +52,7 @@ export interface MenuBindings {
         'aria-controls': string
         'data-state': 'open' | 'closed'
         onClick: () => void
+        onKeydown: (event: KeyboardEvent) => void
     }
     content: {
         id: string
@@ -82,7 +83,7 @@ export interface UseMenuItemProps {
      * The menu is only closed for an enabled item, and `event.preventDefault()` keeps it open.
      */
     onClick?: (event: MouseEvent) => void
-    /** Prevents the item from closing the menu when activated. Disabled items can still be highlighted. */
+    /** Prevents the menu from closing when activated. Disabled items can still be highlighted. */
     disabled?: MaybeRef<boolean>
 }
 

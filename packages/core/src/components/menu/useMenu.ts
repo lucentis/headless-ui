@@ -1,4 +1,4 @@
-import { computed, ref, reactive, watch } from 'vue'
+import { computed, nextTick, ref, reactive, watch } from 'vue'
 import { useId } from '../../utils/useId'
 import { useOpenState } from '../../utils/useOpenState'
 import { useDismiss } from '../../utils/useDismiss'
@@ -49,12 +49,8 @@ export function useMenu(props: UseMenuProps = {}): MenuApi {
         returnFocus: triggerRef,
     })
 
-    // The menu can close without going through actions.close (Escape, outside click, controlled mode)
-    watch(isOpen, (open) => {
-        if (!open) clearHighlight()
-    })
-
     const { registry, register, unregister, getItem } = useRegistry<MenuRegistryItem>()
+
     const {
         highlightValue,
         highlight,
@@ -65,6 +61,32 @@ export function useMenu(props: UseMenuProps = {}): MenuApi {
         isHighlighted,
         clearHighlight,
     } = useHighlight(registry)
+
+    let initialHighlight: 'first' | 'last' | null = null
+
+    // The menu can close without going through actions.close (Escape, outside click, controlled mode)
+    watch(isOpen, (open) => {
+        if (!open) {
+            initialHighlight = null
+            clearHighlight()
+            return
+        }
+
+        const direction = initialHighlight
+        initialHighlight = null
+
+        if (!direction) return
+
+        nextTick(() => {
+            if (!isOpen.value) return
+
+            if (direction === 'first') {
+                highlightFirst()
+            } else {
+                highlightLast()
+            }
+        })
+    })
 
     useDismiss({
         active: isOpen,
@@ -102,6 +124,19 @@ export function useMenu(props: UseMenuProps = {}): MenuApi {
         'aria-controls': contentId,
         'data-state': isOpen.value ? ('open' as const) : ('closed' as const),
         onClick: () => actions.toggle(),
+        onKeydown: (event: KeyboardEvent) => {
+            if (isOpen.value) return
+
+            if (event.key === Keys.ArrowDown) {
+                event.preventDefault()
+                initialHighlight = 'first'
+                open()
+            } else if (event.key === Keys.ArrowUp) {
+                event.preventDefault()
+                initialHighlight = 'last'
+                open()
+            }
+        },
     }))
 
     function activateHighlighted(): void {
