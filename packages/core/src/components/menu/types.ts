@@ -52,6 +52,7 @@ export interface MenuBindings {
         'aria-controls': string
         'data-state': 'open' | 'closed'
         onClick: () => void
+        /** Enter, Space and ArrowDown open the menu with its first item highlighted, ArrowUp with its last item highlighted. */
         onKeydown: (event: KeyboardEvent) => void
     }
     content: {
@@ -83,7 +84,7 @@ export interface UseMenuItemProps {
      * The menu is only closed for an enabled item, and `event.preventDefault()` keeps it open.
      */
     onClick?: (event: MouseEvent) => void
-    /** Prevents the menu from closing when activated. Disabled items can still be highlighted. */
+    /** Prevents the item from closing the menu when activated. Disabled items can still be highlighted. */
     disabled?: MaybeRef<boolean>
 }
 

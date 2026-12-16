@@ -127,7 +127,8 @@ export function useMenu(props: UseMenuProps = {}): MenuApi {
         onKeydown: (event: KeyboardEvent) => {
             if (isOpen.value) return
 
-            if (event.key === Keys.ArrowDown) {
+            // preventDefault stops the native click of the button, which would close the menu right after opening it
+            if (event.key === Keys.ArrowDown || event.key === Keys.Enter || event.key === Keys.Space) {
                 event.preventDefault()
                 initialHighlight = 'first'
                 open()
