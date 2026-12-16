@@ -51,7 +51,9 @@ export function useTooltip(props: UseTooltipProps = {}): TooltipApi {
         openState()
     }
 
-    function openWithDelay() {
+    function openWithDelay(event?: PointerEvent) {
+        if (event?.pointerType === 'touch') return
+
         clearTimers()
 
         const delay = toValue(props.delayDuration) ?? DEFAULT_DELAY

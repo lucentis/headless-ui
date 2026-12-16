@@ -165,6 +165,28 @@ describe('useTooltip', () => {
 
             wrapper.unmount()
         })
+
+        it('does not open on touch pointerenter', async () => {
+            const { state, bindings, wrapper } = createHost({ delayDuration: 0 })
+
+            bindings.trigger.onPointerenter({ pointerType: 'touch' } as PointerEvent)
+            await nextTick()
+
+            expect(state.isOpen).toBe(false)
+
+            wrapper.unmount()
+        })
+
+        it('opens on pen pointerenter', async () => {
+            const { state, bindings, wrapper } = createHost({ delayDuration: 0 })
+
+            bindings.trigger.onPointerenter({ pointerType: 'pen' } as PointerEvent)
+            await nextTick()
+
+            expect(state.isOpen).toBe(true)
+
+            wrapper.unmount()
+        })
     })
 
     describe('delayDuration as a ref', () => {
