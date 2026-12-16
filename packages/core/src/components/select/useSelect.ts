@@ -1,10 +1,9 @@
-import { computed, ref, watch, reactive, toValue } from 'vue'
+import { computed, ref, watch, reactive, toValue, nextTick } from 'vue'
 import { useId } from '../../utils/useId'
 import { useControllableState } from '../../utils/useControllableState'
 import { useDisabled } from '../../utils/useDisabled'
 import { useOpenState } from '../../utils/useOpenState'
 import { useDismiss } from '../../utils/useDismiss'
-import { useFocusManagement } from '../../utils/useFocusManagement'
 import { useRegistry } from '../../utils/useRegistry'
 import { useHighlight } from '../../utils/useHighlight'
 import { useArrowNavigation } from '../../utils/useArrowNavigation'
@@ -48,19 +47,8 @@ export function useSelect(props: UseSelectProps = {}): SelectApi {
     const triggerRef = ref<HTMLElement | null>(null)
     const contentRef = ref<HTMLElement | null>(null)
 
-    // The content itself keeps the focus: options are reached through aria-activedescendant
-    useFocusManagement({
-        container: contentRef,
-        active: isOpen,
-        initialFocus: contentRef,
-        returnFocus: triggerRef,
-    })
-
-    watch(isOpen, (open) => {
-        if (!open) clearHighlight()
-    })
-
     const { registry, register, unregister, getItem } = useRegistry<SelectRegistryItem>()
+
     const {
         highlightValue,
         highlight,
@@ -80,6 +68,33 @@ export function useSelect(props: UseSelectProps = {}): SelectApi {
     const selectedLabel = computed(() => {
         const v = value.value
         return v ? (getItem(v)?.label ?? null) : null
+    })
+
+    let initialHighlight: 'first' | 'last' | 'selected' | null = null
+
+    watch(isOpen, (open) => {
+        if (!open) {
+            initialHighlight = null
+            clearHighlight()
+            return
+        }
+
+        const direction = initialHighlight
+        initialHighlight = null
+
+        if (!direction) return
+
+        nextTick(() => {
+            if (!isOpen.value) return
+
+            if (direction === 'last') {
+                highlightLast()
+            } else if (direction === 'selected' && value.value && getItem(value.value)) {
+                highlight(value.value)
+            } else {
+                highlightFirst()
+            }
+        })
     })
 
     useDismiss({
@@ -150,21 +165,6 @@ export function useSelect(props: UseSelectProps = {}): SelectApi {
         isSelected: (optionValue: string) => value.value === optionValue,
     }
 
-    const triggerBindings = computed(() => ({
-        id: triggerId,
-        role: 'combobox' as const,
-        'aria-haspopup': 'listbox' as const,
-        'aria-expanded': isOpen.value,
-        'aria-controls': contentId,
-        'aria-disabled': isDisabled.value ? (true as const) : undefined,
-        disabled: isDisabled.value ? (true as const) : undefined,
-        'data-disabled': isDisabled.value ? ('' as const) : undefined,
-        'data-state': isOpen.value ? ('open' as const) : ('closed' as const),
-        onClick: () => {
-            if (!isDisabled.value) actions.toggle()
-        },
-    }))
-
     // Keyboard activation is an internal flow: a disabled target is a legitimate no-op, not a usage error.
     function selectHighlighted(): void {
         const current = highlightValue.value
@@ -185,20 +185,49 @@ export function useSelect(props: UseSelectProps = {}): SelectApi {
         onSpace: selectHighlighted,
     })
 
+    const triggerBindings = computed(() => ({
+        id: triggerId,
+        role: 'combobox' as const,
+        'aria-haspopup': 'listbox' as const,
+        'aria-expanded': isOpen.value,
+        'aria-controls': contentId,
+        'aria-activedescendant': isOpen.value && highlightValue.value ? getItem(highlightValue.value)?.id : undefined,
+        'aria-disabled': isDisabled.value ? (true as const) : undefined,
+        disabled: isDisabled.value ? (true as const) : undefined,
+        'data-disabled': isDisabled.value ? ('' as const) : undefined,
+        'data-state': isOpen.value ? ('open' as const) : ('closed' as const),
+        onClick: () => {
+            if (!isDisabled.value) actions.toggle()
+        },
+        onKeydown: (event: KeyboardEvent) => {
+            if (isOpen.value) {
+                if (event.key === Keys.Tab) {
+                    actions.close()
+                    return
+                }
+
+                onArrowKeydown(event)
+                return
+            }
+
+            if (event.key === Keys.ArrowDown || event.key === Keys.Enter || event.key === Keys.Space) {
+                // Prevent the native click of the button from toggling the Select again.
+                event.preventDefault()
+                initialHighlight = event.key === Keys.ArrowDown ? 'first' : 'selected'
+                actions.open()
+            } else if (event.key === Keys.ArrowUp) {
+                event.preventDefault()
+                initialHighlight = 'last'
+                actions.open()
+            }
+        },
+    }))
+
     const contentBindings = computed(() => ({
         id: contentId,
         role: 'listbox' as const,
         'aria-labelledby': triggerId,
-        'aria-activedescendant': highlightValue.value ? getItem(highlightValue.value)?.id : undefined,
         'data-state': isOpen.value ? ('open' as const) : ('closed' as const),
-        tabindex: -1 as const,
-        onKeydown: (event: KeyboardEvent) => {
-            if (event.key === Keys.Tab) {
-                actions.close()
-                return
-            }
-            onArrowKeydown(event)
-        },
     }))
 
     const bindings: SelectBindings = {

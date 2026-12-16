@@ -76,25 +76,24 @@ export interface SelectBindings {
         'aria-haspopup': 'listbox'
         'aria-expanded': boolean
         'aria-controls': string
+        'aria-activedescendant': string | undefined
         'aria-disabled': true | undefined
         disabled: true | undefined
         'data-disabled': '' | undefined
         'data-state': 'open' | 'closed'
         onClick: () => void
+        onKeydown: (event: KeyboardEvent) => void
     }
     content: {
         id: string
         role: 'listbox'
         'aria-labelledby': string
-        'aria-activedescendant': string | undefined
         'data-state': 'open' | 'closed'
-        tabindex: -1
-        onKeydown: (event: KeyboardEvent) => void
     }
 }
 
 export interface SelectApi extends ComponentApi<SelectState, SelectActions, SelectBindings> {
-    /** Attach to the trigger element. A click on it is not an outside click, and it regains the focus after a selection. */
+    /** Attach to the trigger element. A click on it is not an outside click. */
     triggerRef: Ref<HTMLElement | null>
     /** Attach to the content element so clicks inside it are not treated as outside clicks. */
     contentRef: Ref<HTMLElement | null>

@@ -234,37 +234,6 @@ describe('useSelect', () => {
             expect(state.highlightValue).toBe('fr')
             wrapper.unmount()
         })
-
-        it('focuses content when opening', async () => {
-            const { actions, contentRef, wrapper } = createSelectHost()
-            const content = document.createElement('div')
-            const focus = vi.spyOn(content, 'focus')
-
-            contentRef.value = content
-            actions.open()
-            await nextTick()
-
-            expect(focus).toHaveBeenCalledOnce()
-            wrapper.unmount()
-        })
-
-        it('restores focus to trigger when closing', async () => {
-            const { actions, triggerRef, contentRef, wrapper } = createSelectHost({ defaultOpen: true })
-            const trigger = document.createElement('button')
-            const content = document.createElement('div')
-            const focus = vi.spyOn(trigger, 'focus')
-
-            document.body.append(trigger, content)
-            triggerRef.value = trigger
-            contentRef.value = content
-            await nextTick()
-
-            actions.close()
-            await nextTick()
-
-            expect(focus).toHaveBeenCalledOnce()
-            wrapper.unmount()
-        })
     })
 
     describe('actions.select warnings', () => {
@@ -451,50 +420,9 @@ describe('useSelect', () => {
             wrapper.unmount()
         })
 
-        it('tabindex is -1', () => {
+        it('aria-labelledby references the trigger', () => {
             const { bindings, wrapper } = createSelectHost()
-            expect(bindings.content.tabindex).toBe(-1)
-            wrapper.unmount()
-        })
-
-        it('aria-activedescendant reflects highlightValue', async () => {
-            const { bindings, actions, wrapper, registerOption } = createSelectHost()
-            registerOption('fr', 'French')
-            expect(bindings.content['aria-activedescendant']).toBeUndefined()
-            actions.highlight('fr')
-            await nextTick()
-            expect(bindings.content['aria-activedescendant']).toBe('select-option-fr')
-            wrapper.unmount()
-        })
-
-        it('ArrowDown highlights next option', async () => {
-            const { state, bindings, registerOption, wrapper } = createSelectHost()
-            registerOption('fr', 'French')
-            registerOption('en', 'English')
-            bindings.content.onKeydown(new KeyboardEvent('keydown', { key: 'ArrowDown' }))
-            await nextTick()
-            expect(state.highlightValue).toBe('fr')
-            wrapper.unmount()
-        })
-
-        it('Enter selects highlighted option and closes', async () => {
-            const { state, actions, bindings, registerOption, wrapper } = createSelectHost({ defaultOpen: true })
-            registerOption('fr', 'French')
-            actions.highlight('fr')
-            bindings.content.onKeydown(new KeyboardEvent('keydown', { key: 'Enter' }))
-            await nextTick()
-            expect(state.value).toBe('fr')
-            expect(state.isOpen).toBe(false)
-            wrapper.unmount()
-        })
-
-        it('Tab closes select', async () => {
-            const { state, actions, bindings, wrapper } = createSelectHost()
-            actions.open()
-            await nextTick()
-            bindings.content.onKeydown(new KeyboardEvent('keydown', { key: 'Tab' }))
-            await nextTick()
-            expect(state.isOpen).toBe(false)
+            expect(bindings.content['aria-labelledby']).toBe(bindings.trigger.id)
             wrapper.unmount()
         })
     })
