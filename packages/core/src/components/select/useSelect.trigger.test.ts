@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { defineComponent, nextTick } from 'vue'
 import { mount } from '@vue/test-utils'
 import { useSelect } from './useSelect'
@@ -21,13 +21,13 @@ const SelectOption = defineComponent({
     template: '<div v-bind="option.bindings.root"><slot /></div>',
 })
 
-function createHost() {
+function createHost(props: Parameters<typeof useSelect>[0] = {}) {
     let exposed: ReturnType<typeof useSelect>
 
     const Host = defineComponent({
         components: { SelectOption },
         setup() {
-            exposed = useSelect()
+            exposed = useSelect(props)
             provideSelectContext(exposed)
             return { select: exposed }
         },
@@ -99,15 +99,92 @@ describe('useSelect trigger keyboard', () => {
         wrapper.unmount()
     })
 
-    it('opens with the last option highlighted on ArrowUp', async () => {
-        const { wrapper, select, trigger } = createHost()
+    it('opens with the first option highlighted on ArrowUp', async () => {
+        const { wrapper, select, trigger } = createHost({ defaultValue: 'en' })
 
         pressKey(trigger, 'ArrowUp')
         await flush()
 
         expect(select.state.isOpen).toBe(true)
+        expect(select.state.highlightValue).toBe('fr')
+
+        wrapper.unmount()
+    })
+
+    it.each([
+        ['ArrowDown', 'ArrowDown'],
+        ['Enter', 'Enter'],
+        ['Space', ' '],
+    ])('opens with the selected option highlighted on %s', async (_name, key) => {
+        const { wrapper, select, trigger } = createHost({ defaultValue: 'en' })
+
+        pressKey(trigger, key)
+        await flush()
+
+        expect(select.state.isOpen).toBe(true)
+        expect(select.state.highlightValue).toBe('en')
+
+        wrapper.unmount()
+    })
+
+    it('opens with the first option highlighted on Enter when nothing is selected', async () => {
+        const { wrapper, select, trigger } = createHost()
+
+        pressKey(trigger, 'Enter')
+        await flush()
+
+        expect(select.state.highlightValue).toBe('fr')
+
+        wrapper.unmount()
+    })
+
+    it('opens with the first option highlighted on Home', async () => {
+        const { wrapper, select, trigger } = createHost({ defaultValue: 'en' })
+
+        pressKey(trigger, 'Home')
+        await flush()
+
+        expect(select.state.highlightValue).toBe('fr')
+
+        wrapper.unmount()
+    })
+
+    it('opens with the last option highlighted on End', async () => {
+        const { wrapper, select, trigger } = createHost({ defaultValue: 'en' })
+
+        pressKey(trigger, 'End')
+        await flush()
+
         expect(select.state.highlightValue).toBe('de')
 
+        wrapper.unmount()
+    })
+
+    it('opens with the selected option highlighted on a click', async () => {
+        const { wrapper, select } = createHost({ defaultValue: 'en' })
+
+        select.bindings.trigger.onClick()
+        await flush()
+
+        expect(select.state.isOpen).toBe(true)
+        expect(select.state.highlightValue).toBe('en')
+
+        wrapper.unmount()
+    })
+
+    it('does not open from the keyboard when disabled, and does not warn', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+        const { wrapper, select } = createHost({ disabled: true })
+        const event = new KeyboardEvent('keydown', { key: 'ArrowDown', cancelable: true })
+
+        select.bindings.trigger.onKeydown(event)
+        await flush()
+
+        expect(select.state.isOpen).toBe(false)
+        expect(event.defaultPrevented).toBe(false)
+        expect(warn).not.toHaveBeenCalled()
+
+        warn.mockRestore()
         wrapper.unmount()
     })
 
@@ -195,8 +272,25 @@ describe('useSelect trigger keyboard', () => {
         wrapper.unmount()
     })
 
-    it('closes on Tab without preventing its default behavior', async () => {
+    it('selects the highlighted option on Tab without preventing its default behavior', async () => {
         const { wrapper, select, trigger } = createHost()
+
+        select.actions.open()
+        await flush()
+        select.actions.highlight('en')
+
+        const event = pressKey(trigger, 'Tab')
+        await flush()
+
+        expect(select.state.value).toBe('en')
+        expect(select.state.isOpen).toBe(false)
+        expect(event.defaultPrevented).toBe(false)
+
+        wrapper.unmount()
+    })
+
+    it('closes on Tab without changing the value when no option is highlighted', async () => {
+        const { wrapper, select, trigger } = createHost({ defaultValue: 'fr' })
 
         select.actions.open()
         await flush()
@@ -204,6 +298,7 @@ describe('useSelect trigger keyboard', () => {
         const event = pressKey(trigger, 'Tab')
         await flush()
 
+        expect(select.state.value).toBe('fr')
         expect(select.state.isOpen).toBe(false)
         expect(event.defaultPrevented).toBe(false)
 

@@ -166,14 +166,15 @@ export function useSelect(props: UseSelectProps = {}): SelectApi {
     }
 
     // Keyboard activation is an internal flow: a disabled target is a legitimate no-op, not a usage error.
-    function selectHighlighted(): void {
+    function selectHighlighted(): boolean {
         const current = highlightValue.value
-        if (current === null) return
+        if (current === null) return false
 
         const option = getItem(current)
-        if (!option || isDisabled.value || option.disabled.value) return
+        if (!option || isDisabled.value || option.disabled.value) return false
 
         actions.select(current)
+        return true
     }
 
     const { onKeydown: onArrowKeydown } = useArrowNavigation({
@@ -184,6 +185,16 @@ export function useSelect(props: UseSelectProps = {}): SelectApi {
         onEnter: selectHighlighted,
         onSpace: selectHighlighted,
     })
+
+    // Where the highlight lands when a key opens the select
+    const openingTargets: Record<string, 'first' | 'last' | 'selected'> = {
+        [Keys.ArrowDown]: 'selected',
+        [Keys.Enter]: 'selected',
+        [Keys.Space]: 'selected',
+        [Keys.ArrowUp]: 'first',
+        [Keys.Home]: 'first',
+        [Keys.End]: 'last',
+    }
 
     const triggerBindings = computed(() => ({
         id: triggerId,
@@ -197,12 +208,16 @@ export function useSelect(props: UseSelectProps = {}): SelectApi {
         'data-disabled': isDisabled.value ? ('' as const) : undefined,
         'data-state': isOpen.value ? ('open' as const) : ('closed' as const),
         onClick: () => {
-            if (!isDisabled.value) actions.toggle()
+            if (isDisabled.value) return
+
+            initialHighlight = isOpen.value ? null : 'selected'
+            actions.toggle()
         },
         onKeydown: (event: KeyboardEvent) => {
             if (isOpen.value) {
                 if (event.key === Keys.Tab) {
-                    actions.close()
+                    // The highlighted option is chosen, then the focus moves on as usual
+                    if (!selectHighlighted()) actions.close()
                     return
                 }
 
@@ -210,16 +225,15 @@ export function useSelect(props: UseSelectProps = {}): SelectApi {
                 return
             }
 
-            if (event.key === Keys.ArrowDown || event.key === Keys.Enter || event.key === Keys.Space) {
-                // Prevent the native click of the button from toggling the Select again.
-                event.preventDefault()
-                initialHighlight = event.key === Keys.ArrowDown ? 'first' : 'selected'
-                actions.open()
-            } else if (event.key === Keys.ArrowUp) {
-                event.preventDefault()
-                initialHighlight = 'last'
-                actions.open()
-            }
+            if (isDisabled.value) return
+
+            const target = openingTargets[event.key]
+            if (!target) return
+
+            // Also prevents the native click of the button from toggling the Select again
+            event.preventDefault()
+            initialHighlight = target
+            actions.open()
         },
     }))
 
