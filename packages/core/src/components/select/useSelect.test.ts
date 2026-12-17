@@ -205,6 +205,14 @@ describe('useSelect', () => {
             wrapper.unmount()
         })
 
+        it('isSelected returns false for an empty value', () => {
+            const { actions, wrapper } = createSelectHost()
+
+            expect(actions.isSelected('')).toBe(false)
+
+            wrapper.unmount()
+        })
+
         it('isHighlighted returns true for highlighted value', async () => {
             const { actions, wrapper, registerOption } = createSelectHost()
             registerOption('fr', 'French')
@@ -455,6 +463,23 @@ describe('useSelect', () => {
 describe('useSelectOption', () => {
     beforeEach(() => {
         document.body.innerHTML = ''
+    })
+
+    it('does not register an option with an empty value', async () => {
+        const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+        const { select, state } = createOptionHost({}, { value: '', label: 'Empty' })
+
+        await nextTick()
+
+        expect(warnSpy).toHaveBeenCalledOnce()
+        expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('The option value must not be empty.'))
+
+        select.actions.highlight('')
+        expect(select.state.highlightValue).toBeNull()
+
+        expect(state.isSelected).toBe(false)
+
+        warnSpy.mockRestore()
     })
 
     describe('state', () => {

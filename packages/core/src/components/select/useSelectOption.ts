@@ -5,6 +5,7 @@ import { composeHandlers } from '../../utils/eventHandler'
 import { useDisabled } from '../../utils/useDisabled'
 import type { UseSelectOptionProps, SelectOptionApi, SelectApi, SelectOptionState, SelectOptionBindings } from './types'
 import { SelectInternalKey } from '../../keys/internal-keys'
+import { warnDev } from '../../utils/warnDev'
 
 /**
  * Provides the state and accessibility bindings for a select option.
@@ -27,6 +28,11 @@ export function useSelectOption(props: UseSelectOptionProps, select?: SelectApi)
     let isRegistered = false
 
     onMounted(() => {
+        if (!props.value) {
+            warnDev('useSelectOption()', 'The option value must not be empty.')
+            return
+        }
+
         isRegistered = registerOption({ value: props.value, id: optionId, disabled: isDisabled, label: props.label })
     })
 

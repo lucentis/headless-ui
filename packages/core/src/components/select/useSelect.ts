@@ -162,7 +162,7 @@ export function useSelect(props: UseSelectProps = {}): SelectApi {
             close()
         },
 
-        isSelected: (optionValue: string) => value.value === optionValue,
+        isSelected: (optionValue: string) => optionValue !== '' && value.value === optionValue,
     }
 
     // Keyboard activation is an internal flow: a disabled target is a legitimate no-op, not a usage error.
