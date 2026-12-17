@@ -328,7 +328,7 @@ describe('useDialog', () => {
                 },
                 template: '<div />',
             })
-            expect(() => mount(Host)).toThrow('[headless-ui] useDialogContext must be used within a Dialog')
+            expect(() => mount(Host)).toThrow('[Headless UI] useDialogContext must be used within a Dialog')
         })
 
         it('useDialogContext returns api inside provider', () => {

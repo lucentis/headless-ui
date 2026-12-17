@@ -244,7 +244,7 @@ describe('useCollapsible', () => {
                 },
                 template: '<div />',
             })
-            expect(() => mount(Host)).toThrow('[headless-ui] useCollapsibleContext must be used within a Collapsible')
+            expect(() => mount(Host)).toThrow('[Headless UI] useCollapsibleContext must be used within a Collapsible')
         })
 
         it('useCollapsibleContext returns api inside provider', () => {

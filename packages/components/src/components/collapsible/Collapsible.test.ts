@@ -193,7 +193,7 @@ describe('CollapsibleTrigger', () => {
 
     it('throws outside a Collapsible', () => {
         expect(() => mount(CollapsibleTrigger)).toThrow(
-            '[headless-ui] useCollapsibleContext must be used within a Collapsible',
+            '[Headless UI] useCollapsibleContext must be used within a Collapsible',
         )
     })
 })
@@ -222,7 +222,7 @@ describe('CollapsibleContent', () => {
 
     it('throws outside a Collapsible', () => {
         expect(() => mount(CollapsibleContent)).toThrow(
-            '[headless-ui] useCollapsibleContext must be used within a Collapsible',
+            '[Headless UI] useCollapsibleContext must be used within a Collapsible',
         )
     })
 })

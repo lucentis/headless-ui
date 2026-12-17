@@ -374,7 +374,7 @@ describe('useTooltip', () => {
                 template: '<div />',
             })
 
-            expect(() => mount(Host)).toThrow('[headless-ui] useTooltipContext must be used within a Tooltip')
+            expect(() => mount(Host)).toThrow('[Headless UI] useTooltipContext must be used within a Tooltip')
         })
 
         it('useTooltipContext returns api inside provider', () => {

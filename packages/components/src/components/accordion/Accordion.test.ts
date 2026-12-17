@@ -399,7 +399,7 @@ describe('AccordionItemTrigger', () => {
 
     it('throws outside an AccordionItem', () => {
         expect(() => mount(AccordionItemTrigger)).toThrow(
-            '[headless-ui] useAccordionItemContext must be used within an AccordionItem',
+            '[Headless UI] useAccordionItemContext must be used within an AccordionItem',
         )
     })
 })
@@ -407,7 +407,7 @@ describe('AccordionItemTrigger', () => {
 describe('AccordionItemContent', () => {
     it('throws outside an AccordionItem', () => {
         expect(() => mount(AccordionItemContent)).toThrow(
-            '[headless-ui] useAccordionItemContext must be used within an AccordionItem',
+            '[Headless UI] useAccordionItemContext must be used within an AccordionItem',
         )
     })
 })
@@ -415,7 +415,7 @@ describe('AccordionItemContent', () => {
 describe('AccordionItem', () => {
     it('throws outside an Accordion', () => {
         expect(() => mount(AccordionItem, { props: { value: 'a' } })).toThrow(
-            '[headless-ui] useAccordionContext must be used within an Accordion',
+            '[Headless UI] useAccordionContext must be used within an Accordion',
         )
     })
 })

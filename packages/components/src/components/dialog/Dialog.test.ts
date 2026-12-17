@@ -334,7 +334,7 @@ describe('DialogTrigger', () => {
     })
 
     it('throws outside a Dialog', () => {
-        expect(() => mount(DialogTrigger)).toThrow('[headless-ui] useDialogContext must be used within a Dialog')
+        expect(() => mount(DialogTrigger)).toThrow('[Headless UI] useDialogContext must be used within a Dialog')
     })
 })
 
@@ -346,7 +346,7 @@ describe('DialogOverlay', () => {
     })
 
     it('throws outside a Dialog', () => {
-        expect(() => mount(DialogOverlay)).toThrow('[headless-ui] useDialogContext must be used within a Dialog')
+        expect(() => mount(DialogOverlay)).toThrow('[Headless UI] useDialogContext must be used within a Dialog')
     })
 })
 
@@ -358,7 +358,7 @@ describe('DialogContent', () => {
     })
 
     it('throws outside a Dialog', () => {
-        expect(() => mount(DialogContent)).toThrow('[headless-ui] useDialogContext must be used within a Dialog')
+        expect(() => mount(DialogContent)).toThrow('[Headless UI] useDialogContext must be used within a Dialog')
     })
 })
 

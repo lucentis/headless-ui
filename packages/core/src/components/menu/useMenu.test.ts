@@ -462,7 +462,7 @@ describe('useMenu', () => {
                 },
                 template: '<div />',
             })
-            expect(() => mount(Host)).toThrow('[headless-ui] useMenuContext must be used within a Menu')
+            expect(() => mount(Host)).toThrow('[Headless UI] useMenuContext must be used within a Menu')
         })
 
         it('useMenuContext returns api inside provider', () => {

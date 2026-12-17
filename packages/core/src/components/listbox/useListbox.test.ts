@@ -558,7 +558,7 @@ describe('useListbox', () => {
                 },
                 template: '<div />',
             })
-            expect(() => mount(Host)).toThrow('[headless-ui] useListboxContext must be used within a Listbox')
+            expect(() => mount(Host)).toThrow('[Headless UI] useListboxContext must be used within a Listbox')
         })
     })
 })

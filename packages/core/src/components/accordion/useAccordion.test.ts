@@ -500,7 +500,7 @@ describe('useAccordionItem', () => {
                 },
                 template: '<div />',
             })
-            expect(() => mount(Host)).toThrow('[headless-ui] useAccordionContext must be used within an Accordion')
+            expect(() => mount(Host)).toThrow('[Headless UI] useAccordionContext must be used within an Accordion')
         })
 
         it('useAccordionItemContext throws outside provider', () => {
@@ -511,7 +511,7 @@ describe('useAccordionItem', () => {
                 template: '<div />',
             })
             expect(() => mount(Host)).toThrow(
-                '[headless-ui] useAccordionItemContext must be used within an AccordionItem',
+                '[Headless UI] useAccordionItemContext must be used within an AccordionItem',
             )
         })
 

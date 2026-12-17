@@ -447,7 +447,7 @@ describe('useSelect', () => {
                 },
                 template: '<div />',
             })
-            expect(() => mount(Host)).toThrow('[headless-ui] useSelectContext must be used within a Select')
+            expect(() => mount(Host)).toThrow('[Headless UI] useSelectContext must be used within a Select')
         })
     })
 })

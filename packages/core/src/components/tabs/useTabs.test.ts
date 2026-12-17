@@ -561,7 +561,7 @@ describe('useTabsPanel', () => {
                 },
                 template: '<div />',
             })
-            expect(() => mount(Host)).toThrow('[headless-ui] useTabsContext must be used within a Tabs')
+            expect(() => mount(Host)).toThrow('[Headless UI] useTabsContext must be used within a Tabs')
         })
 
         it('useTabsContext returns api inside provider', () => {

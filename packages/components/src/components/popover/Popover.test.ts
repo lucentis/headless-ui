@@ -274,7 +274,7 @@ describe('PopoverTrigger', () => {
     })
 
     it('throws outside a Popover', () => {
-        expect(() => mount(PopoverTrigger)).toThrow('[headless-ui] usePopoverContext must be used within a Popover')
+        expect(() => mount(PopoverTrigger)).toThrow('[Headless UI] usePopoverContext must be used within a Popover')
     })
 })
 
@@ -297,7 +297,7 @@ describe('PopoverContent', () => {
     })
 
     it('throws outside a Popover', () => {
-        expect(() => mount(PopoverContent)).toThrow('[headless-ui] usePopoverContext must be used within a Popover')
+        expect(() => mount(PopoverContent)).toThrow('[Headless UI] usePopoverContext must be used within a Popover')
     })
 })
 

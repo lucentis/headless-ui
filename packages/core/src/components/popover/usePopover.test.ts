@@ -327,7 +327,7 @@ describe('usePopover', () => {
                 },
                 template: '<div />',
             })
-            expect(() => mount(Host)).toThrow('[headless-ui] usePopoverContext must be used within a Popover')
+            expect(() => mount(Host)).toThrow('[Headless UI] usePopoverContext must be used within a Popover')
         })
 
         it('usePopoverContext returns api inside provider', () => {
