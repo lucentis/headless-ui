@@ -294,15 +294,13 @@ describe('useCollapsible', () => {
             expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('useCollapsible().actions.open()'))
         })
 
-        it('close warns once and does nothing when disabled', async () => {
+        it('close works when disabled', async () => {
             const { state, actions } = createHost({ disabled: true, defaultOpen: true })
             actions.close()
             await nextTick()
-            expect(state.isOpen).toBe(true)
-            expect(warnSpy).toHaveBeenCalledTimes(1)
-            expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('useCollapsible().actions.close()'))
+            expect(state.isOpen).toBe(false)
+            expect(warnSpy).not.toHaveBeenCalled()
         })
-
         it('toggle warns once under its own name when disabled', async () => {
             const { state, actions } = createHost({ disabled: true })
             actions.toggle()

@@ -46,13 +46,7 @@ export function useCollapsible(props: UseCollapsibleProps = {}): CollapsibleApi 
             }
             open()
         },
-        close: () => {
-            if (isDisabled.value) {
-                warnDev('useCollapsible().actions.close()', 'Cannot close the Collapsible because it is disabled.')
-                return
-            }
-            close()
-        },
+        close,
         toggle: () => {
             if (isDisabled.value) {
                 warnDev('useCollapsible().actions.toggle()', 'Cannot toggle the Collapsible because it is disabled.')
