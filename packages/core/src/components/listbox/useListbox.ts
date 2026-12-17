@@ -130,7 +130,9 @@ export function useListbox(props: UseListboxProps = {}): ListboxApi {
             }
 
             if (actions.isSelected(optionValue)) {
-                actions.deselect(optionValue)
+                if (multiple.value) {
+                    actions.deselect(optionValue)
+                }
             } else {
                 actions.select(optionValue)
             }

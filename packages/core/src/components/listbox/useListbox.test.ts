@@ -149,12 +149,23 @@ describe('useListbox', () => {
             expect(state.value).toBe('option-1')
         })
 
-        it('toggle deselects selected option', async () => {
+        it('toggle keeps selected option selected', async () => {
             const { state, actions, registerOption } = createListboxHost({ defaultValue: 'option-1' })
             registerOption('option-1')
             actions.toggle('option-1')
             await nextTick()
-            expect(state.value).toBe('')
+            expect(state.value).toBe('option-1')
+        })
+
+        it('toggle deselects selected option in multiple mode', async () => {
+            const { state, actions, registerOption } = createListboxHost({
+                multiple: true,
+                defaultValue: ['option-1'],
+            })
+            registerOption('option-1')
+            actions.toggle('option-1')
+            await nextTick()
+            expect(state.value).toEqual([])
         })
 
         it('isSelected returns true for selected option', () => {
