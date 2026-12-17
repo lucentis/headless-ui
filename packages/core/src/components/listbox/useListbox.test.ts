@@ -110,6 +110,11 @@ describe('useListbox', () => {
             expect(state.isMultiple).toBe(false)
         })
 
+        it('isMultiple is true in multiple mode', () => {
+            const { state } = createListboxHost({ multiple: true })
+            expect(state.isMultiple).toBe(true)
+        })
+
         it('orientation defaults to vertical', () => {
             const { state } = createListboxHost()
             expect(state.orientation).toBe('vertical')

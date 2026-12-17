@@ -1,4 +1,4 @@
-import { computed, reactive, toValue } from 'vue'
+import { reactive, toValue } from 'vue'
 import { useControllableState } from '../../utils/useControllableState'
 import { useDisabled } from '../../utils/useDisabled'
 import { warnDev } from '../../utils/warnDev'
@@ -11,23 +11,23 @@ import type { UseAccordionProps, AccordionApi, AccordionState, AccordionActions 
  * @returns The accordion API.
  */
 export function useAccordion(props: UseAccordionProps = {}): AccordionApi {
-    const type = computed(() => toValue(props.type) ?? 'single')
+    const type = props.type ?? 'single'
     const isDisabled = useDisabled(props.disabled)
 
-    const defaultValue = props.defaultValue ?? (type.value === 'multiple' ? [] : '')
+    const defaultValue = props.defaultValue ?? (type === 'multiple' ? [] : '')
     const initialValue = toValue(props.value) ?? props.defaultValue
 
     if (initialValue !== undefined) {
         const isArray = Array.isArray(initialValue)
 
-        if (type.value === 'single' && isArray) {
+        if (type === 'single' && isArray) {
             warnDev(
                 'useAccordion()',
                 'The type is "single" but the value is an array. Use a string, or set the type to "multiple".',
             )
         }
 
-        if (type.value === 'multiple' && !isArray) {
+        if (type === 'multiple' && !isArray) {
             warnDev(
                 'useAccordion()',
                 'The type is "multiple" but the value is a string. Use an array, or set the type to "single".',
@@ -62,7 +62,7 @@ export function useAccordion(props: UseAccordionProps = {}): AccordionApi {
             }
             const current = value.value
 
-            if (type.value === 'multiple') {
+            if (type === 'multiple') {
                 const arr = Array.isArray(current) ? current : [current]
                 if (!arr.includes(itemValue)) setValue([...arr, itemValue])
             } else {
@@ -80,7 +80,7 @@ export function useAccordion(props: UseAccordionProps = {}): AccordionApi {
             }
             const current = value.value
 
-            if (type.value === 'multiple') {
+            if (type === 'multiple') {
                 const arr = Array.isArray(current) ? current : [current]
                 setValue(arr.filter((v) => v !== itemValue))
             } else {

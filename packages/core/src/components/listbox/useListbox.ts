@@ -24,24 +24,24 @@ import { ListboxInternalKey } from '../../keys/internal-keys'
  * @returns The listbox API.
  */
 export function useListbox(props: UseListboxProps = {}): ListboxApi {
-    const multiple = computed(() => toValue(props.multiple) ?? false)
+    const multiple = props.multiple ?? false
     const orientation = computed(() => toValue(props.orientation) ?? 'vertical')
     const isDisabled = useDisabled(props.disabled)
 
-    const defaultValue = props.defaultValue ?? (multiple.value ? [] : '')
+    const defaultValue = props.defaultValue ?? (multiple ? [] : '')
     const initialValue = toValue(props.value) ?? props.defaultValue
 
     if (initialValue !== undefined) {
         const isArray = Array.isArray(initialValue)
 
-        if (!multiple.value && isArray) {
+        if (!multiple && isArray) {
             warnDev(
                 'useListbox()',
                 'The Listbox is single-select but the value is an array. Use a string, or set multiple to true.',
             )
         }
 
-        if (multiple.value && !isArray) {
+        if (multiple && !isArray) {
             warnDev(
                 'useListbox()',
                 'The Listbox is multiple-select but the value is a string. Use an array, or set multiple to false.',
@@ -99,7 +99,7 @@ export function useListbox(props: UseListboxProps = {}): ListboxApi {
                 return
             }
 
-            if (multiple.value) {
+            if (multiple) {
                 const current = Array.isArray(value.value) ? value.value : []
 
                 if (!current.includes(optionValue)) {
@@ -130,7 +130,7 @@ export function useListbox(props: UseListboxProps = {}): ListboxApi {
             }
 
             if (actions.isSelected(optionValue)) {
-                if (multiple.value) {
+                if (multiple) {
                     actions.deselect(optionValue)
                 }
             } else {
@@ -150,7 +150,7 @@ export function useListbox(props: UseListboxProps = {}): ListboxApi {
                 return
             }
 
-            if (multiple.value) {
+            if (multiple) {
                 const current = Array.isArray(value.value) ? value.value : []
                 setValue(current.filter((v) => v !== optionValue))
             } else {
@@ -187,7 +187,7 @@ export function useListbox(props: UseListboxProps = {}): ListboxApi {
     const rootBindings = computed(() => ({
         id: listboxId,
         role: 'listbox' as const,
-        'aria-multiselectable': multiple.value ? (true as const) : undefined,
+        'aria-multiselectable': multiple ? (true as const) : undefined,
         'aria-disabled': isDisabled.value ? (true as const) : undefined,
         'aria-activedescendant': highlightValue.value ? getItem(highlightValue.value)?.id : undefined,
         'aria-orientation': orientation.value === 'horizontal' ? ('horizontal' as const) : undefined,

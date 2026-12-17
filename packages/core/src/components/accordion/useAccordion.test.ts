@@ -67,6 +67,11 @@ describe('useAccordion', () => {
             expect(state.type).toBe('single')
         })
 
+        it('type reflects multiple mode', () => {
+            const { state } = createAccordionHost({ type: 'multiple' })
+            expect(state.type).toBe('multiple')
+        })
+
         it('value defaults to empty string in single mode', () => {
             const { state } = createAccordionHost()
             expect(state.value).toBe('')

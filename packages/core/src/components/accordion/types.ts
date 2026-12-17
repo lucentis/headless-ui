@@ -3,7 +3,7 @@ import type { ComponentApi } from '../../types'
 
 export interface UseAccordionProps {
     /** `'single'` keeps one item open and uses a string value, `'multiple'` uses an array. Defaults to `'single'`. A value of the wrong shape logs a dev warning. */
-    type?: MaybeRef<'single' | 'multiple'>
+    type?: 'single' | 'multiple'
     /** Initial value when uncontrolled. Use a string in `single` mode and an array in `multiple` mode. */
     defaultValue?: string | string[]
     /** Controlled value. When provided, also provide `onValueChange`, otherwise changes are ignored (a dev warning is logged). */

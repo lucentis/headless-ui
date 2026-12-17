@@ -18,7 +18,7 @@ const emit = defineEmits<{
 }>()
 
 const api = useAccordion({
-    type: toRef(() => props.type ?? 'single'),
+    type: props.type ?? 'single',
     value: props.modelValue === undefined ? undefined : toRef(() => props.modelValue as string | string[]),
     defaultValue: props.defaultValue,
     disabled: toRef(props, 'disabled'),

@@ -21,7 +21,7 @@ export interface UseListboxProps {
     /** Called when the value should change. */
     onValueChange?: (value: string | string[]) => void
     /** Allows several selected options and makes the value an array. Defaults to `false`. */
-    multiple?: MaybeRef<boolean>
+    multiple?: boolean
     /** A disabled listbox blocks `select`, `deselect` and `toggle`, and disables every option. */
     disabled?: MaybeRef<boolean>
     /** Sets the arrow keys used to move the highlight. Defaults to `'vertical'`. */
