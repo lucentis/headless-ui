@@ -117,6 +117,8 @@ They own the rendered DOM.
 
 This level provides maximum control.
 
+**Note about `useButton`:** `useButton` only provides disabled-state bindings. It does not add button semantics or keyboard interaction. When attached to a non-native element, it does not provide a `role`, `tabindex` or keyboard handlers. Consumers using a non-native element are responsible for implementing these themselves. Prefer a native `<button>` whenever possible.
+
 ---
 
 ## Level 2 — Component layer
@@ -265,7 +267,7 @@ Every public component API follows the same conceptual shape:
 
 ```ts
 interface ComponentApi<TState, TActions, TBindings> {
-    state: Readonly<TState>
+    state: TState
     actions: TActions
     bindings: TBindings
 }
@@ -276,7 +278,7 @@ The contract is:
 ```text
 state
     ↓
-read-only reactive component state
+reactive component state
 
 actions
     ↓
@@ -563,10 +565,9 @@ The duration is an explicit parameter (default `0`). `usePresence` never reads g
 
 State is:
 
-- read-only
 - reactive
 - intended for rendering and inspection
-- never directly mutated by consumers
+- changed through `actions` by convention, not enforced as read-only
 
 Boolean state uses the `isX` convention.
 
@@ -707,7 +708,7 @@ Navigation utilities consume the registry and highlight state where appropriate.
 
 This prevents keyboard navigation logic from being tightly coupled to individual components.
 
-Disabled items are skipped automatically. Every registry item that can be disabled stores `disabled: ComputedRef<boolean>` (the same field name in every registry), and `useHighlight` reads it with `toValue(item.disabled)` at navigation time. No watcher is needed to keep the registry in sync.
+Disabled items are not skipped by default. `useHighlight` supports an explicit `skipDisabled` option for consumers that need this behavior. When enabled, it checks each item's reactive `disabled` value at navigation time. Components may define their own disabled-item navigation rules.
 
 ---
 
@@ -1138,32 +1139,13 @@ The Accordion pattern puts each trigger in a heading. The library does not rende
 
 Shared ARIA types live in the API layer.
 
-Examples:
-
 ```ts
-type AriaRole = ...
-
-type AriaHasPopup =
-  | boolean
-  | 'menu'
-  | 'listbox'
-  | 'tree'
-  | 'grid'
-  | 'dialog'
-
-type AriaOrientation =
-  | 'horizontal'
-  | 'vertical'
-
-type AriaLive =
-  | 'off'
-  | 'polite'
-  | 'assertive'
+type AriaOrientation = 'horizontal' | 'vertical'
 ```
 
-Only roles and ARIA values actually required by the library should be added.
+Only types actually required by the library should be added.
 
-**Status:** these types are declared and exported from `types/aria.ts`, but no composable uses them yet. Each composable currently types its roles and values inline.
+**Status:** `AriaOrientation` is declared and exported from `types/aria.ts`, and is used by component API types such as Tabs. Other ARIA types should only be introduced when required by an actual component.
 
 ---
 
@@ -1246,7 +1228,7 @@ The library does not own visual stacking order.
 
 Z-index and visual presentation remain consumer concerns.
 
-**Status:** not implemented yet. No `usePortal` exists and `portalTarget` is not consumed. Overlays currently rely on the consumer's `<Teleport>`.
+_Status:_* not implemented yet. No `usePortal` exists and `portalTarget` is not consumed. Overlays currently rely on the consumer's `<Teleport>`.
 
 ---
 
@@ -1653,7 +1635,7 @@ navigation
 
 The exact DOM behavior depends on the component's semantic element.
 
-`useDisabled(disabled)` unwraps a `MaybeRef<boolean>` into a `ComputedRef<boolean>`. Because a composable cannot know whether the consumer renders a native or a non-native element, both `aria-disabled` and `disabled` are exposed in the bindings, along with `data-disabled`.
+The native `disabled` attribute is exposed only for elements that support it, such as form controls. `aria-disabled` is exposed when required by the component's accessibility pattern. `data-disabled` is available to reflect the disabled state.
 
 ---
 
@@ -1995,12 +1977,11 @@ Open items, component layer:
 
 Open items, core:
 
-- Publish preparation: package metadata, exports, build output, README, LICENSE and CHANGELOG are done. Remaining: verify the build output (api-extractor warnings, internal types in `index.d.ts`), validate with `npm pack --dry-run`, `publint` and `@arethetypeswrong/cli`, and add a `prepublishOnly` check. `packages/components` still has to go through the same steps before its own publish.
+- Publish preparation: package metadata, exports, build output, README, LICENSE and CHANGELOG are done. Remaining: verify the build output (api-extractor warnings, internal types in `index.d.ts`) and validate with `npm pack --dry-run`, `publint` and `@arethetypeswrong/cli`. `prepublishOnly` is already configured in `packages/core/package.json`.
 - `useId` still reads `config.idPrefix` (that branch is not reached today).
 - `useDismiss` is now exported from the public index, with tests (`useDismiss.test.ts`). `useRegistry` and `useHighlight` remain internal by design (child-registration coordination, not a public contract).
 - Add `closeOnEscape` / `closeOnOutsideClick` (and scroll lock, animation) props to component APIs so the component layer can override configuration per instance. Only `useTooltip` takes `closeOnEscape` today.
-- Shared ARIA types (`AriaRole`, `AriaHasPopup`, `AriaOrientation`, `AriaLive`) are declared but unused.
-- `updateItem` / `updateOption` are still declared in Menu and Select internals. Nothing calls them.
+- `AriaOrientation` is declared and used by component API types such as Tabs.
 - `HighlightItem` is a fixed shape, not generic over each `XRegistryItem`.
 - Registry, highlight and arrow-navigation wiring is repeated across Listbox, Menu, Select and Tabs. Refactor only with a shape that keeps bindings in the composable.
 - Not implemented: `usePortal`, `useRovingFocus`, `useTypeahead`, `announce`, the `createHeadlessUI` plugin.

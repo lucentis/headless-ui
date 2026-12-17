@@ -106,7 +106,7 @@ export function useTooltip(props: UseTooltipProps = {}): TooltipApi {
 
     const triggerBindings = computed(() => ({
         'data-state': isOpen.value ? ('open' as const) : ('closed' as const),
-        'aria-describedby': contentId,
+        'aria-describedby': isOpen.value ? contentId : undefined,
         onPointerenter: openWithDelay,
         onPointerleave: closeWithDelay,
         onFocus: openWithDelay,

@@ -33,7 +33,7 @@ export interface TooltipActions {
 export interface TooltipBindings {
     trigger: {
         'data-state': 'open' | 'closed'
-        'aria-describedby': string
+        'aria-describedby': string | undefined
         onPointerenter: (event?: PointerEvent) => void
         onPointerleave: () => void
         onFocus: () => void

@@ -227,8 +227,19 @@ describe('useTooltip', () => {
             wrapper.unmount()
         })
 
-        it('aria-describedby matches contentId', () => {
+        it('does not expose aria-describedby when closed', () => {
             const { bindings, wrapper } = createHost()
+
+            expect(bindings.trigger['aria-describedby']).toBeUndefined()
+
+            wrapper.unmount()
+        })
+
+        it('aria-describedby references the content when open', async () => {
+            const { bindings, actions, wrapper } = createHost()
+
+            actions.open()
+            await nextTick()
 
             expect(bindings.trigger['aria-describedby']).toBe(bindings.content.id)
 
