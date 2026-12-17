@@ -11,7 +11,7 @@ export function provideSelectContext(api: SelectApi): void {
 export function useSelectContext(): SelectApi {
     const context = inject(SelectContextKey)
     if (!context) {
-        throw new Error('[headless-ui] useSelectContext must be used within a Select')
+        throw new Error('[Headless UI] useSelectContext must be used within a Select')
     }
     return context
 }

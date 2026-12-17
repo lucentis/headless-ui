@@ -11,7 +11,7 @@ export function provideListboxContext(api: ListboxApi): void {
 export function useListboxContext(): ListboxApi {
     const context = inject(ListboxContextKey)
     if (!context) {
-        throw new Error('[headless-ui] useListboxContext must be used within a Listbox')
+        throw new Error('[Headless UI] useListboxContext must be used within a Listbox')
     }
     return context
 }

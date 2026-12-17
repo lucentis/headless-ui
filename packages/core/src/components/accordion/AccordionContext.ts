@@ -11,7 +11,7 @@ export function provideAccordionContext(api: AccordionApi): void {
 export function useAccordionContext(): AccordionApi {
     const context = inject(AccordionContextKey)
     if (!context) {
-        throw new Error('[headless-ui] useAccordionContext must be used within an Accordion')
+        throw new Error('[Headless UI] useAccordionContext must be used within an Accordion')
     }
     return context
 }

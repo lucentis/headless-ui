@@ -11,7 +11,7 @@ export function provideDialogContext(api: DialogApi): void {
 export function useDialogContext(): DialogApi {
     const context = inject(DialogContextKey)
     if (!context) {
-        throw new Error('[headless-ui] useDialogContext must be used within a Dialog')
+        throw new Error('[Headless UI] useDialogContext must be used within a Dialog')
     }
     return context
 }

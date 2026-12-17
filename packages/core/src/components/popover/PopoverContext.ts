@@ -11,7 +11,7 @@ export function providePopoverContext(api: PopoverApi): void {
 export function usePopoverContext(): PopoverApi {
     const context = inject(PopoverContextKey)
     if (!context) {
-        throw new Error('[headless-ui] usePopoverContext must be used within a Popover')
+        throw new Error('[Headless UI] usePopoverContext must be used within a Popover')
     }
     return context
 }
