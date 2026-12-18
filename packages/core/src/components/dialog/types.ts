@@ -9,7 +9,9 @@ export interface UseDialogProps {
     /** Called when the open state should change. */
     onOpenChange?: (value: boolean) => void
     /** A modal dialog locks the page scroll, traps the focus and sets `aria-modal`. Defaults to `true`. */
-    modal?: MaybeRef<boolean>
+    modal?: boolean
+    /** Accessible name for the dialog. When provided, replaces `aria-labelledby`. */
+    ariaLabel?: MaybeRef<string>
     /**
      * Runs on click of the trigger, before the dialog opens.
      * `event.preventDefault()` prevents it from opening.
@@ -47,11 +49,11 @@ export interface DialogBindings {
         id: string
         role: 'dialog'
         'aria-modal': true | undefined
-        'aria-labelledby': string
-        'aria-describedby': string
+        'aria-labelledby': string | undefined
+        'aria-label': string | undefined
         'data-state': 'open' | 'closed'
     }
-    /** Spread on the element that names the dialog. Without it, the dialog has no accessible name and a dev warning is logged (an `aria-label` on the content also works). */
+    /** Spread on the element that names the dialog. Required unless an `aria-label` is provided on the content. */
     title: {
         id: string
     }

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { defineComponent, nextTick, ref } from 'vue'
+import { computed, defineComponent, ref } from 'vue'
 import { mount } from '@vue/test-utils'
 import { useControllableState } from './useControllableState'
 
@@ -31,31 +31,36 @@ describe('useControllableState', () => {
             expect(value.value).toBe(false)
         })
 
-        it('updates internal state on setValue', async () => {
+        it('updates internal state on setValue', () => {
             const { value, setValue } = createHost({ defaultValue: false })
+
             setValue(true)
-            await nextTick()
+
             expect(value.value).toBe(true)
         })
 
         it('calls onChange on setValue', () => {
             const onChange = vi.fn()
             const { setValue } = createHost({ defaultValue: false, onChange })
+
             setValue(true)
+
             expect(onChange).toHaveBeenCalledWith(true)
         })
 
-        it('works with string type', async () => {
+        it('works with string type', () => {
             const { value, setValue } = createHost({ defaultValue: '' })
+
             setValue('tab-1')
-            await nextTick()
+
             expect(value.value).toBe('tab-1')
         })
 
-        it('works with array type', async () => {
+        it('works with array type', () => {
             const { value, setValue } = createHost<string[]>({ defaultValue: [] })
+
             setValue(['item-1', 'item-2'])
-            await nextTick()
+
             expect(value.value).toEqual(['item-1', 'item-2'])
         })
     })
@@ -64,22 +69,37 @@ describe('useControllableState', () => {
         it('reflects controlled value', () => {
             const controlled = ref('tab-1')
             const { value } = createHost({ value: controlled, defaultValue: '' })
+
             expect(value.value).toBe('tab-1')
         })
 
-        it('reacts when controlled ref changes', async () => {
+        it('reacts when controlled ref changes', () => {
             const controlled = ref('tab-1')
             const { value } = createHost({ value: controlled, defaultValue: '' })
+
             controlled.value = 'tab-2'
-            await nextTick()
+
             expect(value.value).toBe('tab-2')
         })
 
-        it('does not mutate internal state on setValue', async () => {
+        it('reflects a computed controlled value', () => {
+            const source = ref('tab-1')
+            const controlled = computed(() => source.value)
+            const { value } = createHost({ value: controlled, defaultValue: '' })
+
+            expect(value.value).toBe('tab-1')
+
+            source.value = 'tab-2'
+
+            expect(value.value).toBe('tab-2')
+        })
+
+        it('does not mutate internal state on setValue', () => {
             const controlled = ref('tab-1')
             const { value, setValue } = createHost({ value: controlled, defaultValue: '' })
+
             setValue('tab-2')
-            await nextTick()
+
             expect(value.value).toBe('tab-1')
         })
 
@@ -87,12 +107,32 @@ describe('useControllableState', () => {
             const onChange = vi.fn()
             const controlled = ref(false)
             const { setValue } = createHost({ value: controlled, defaultValue: false, onChange })
+
             setValue(true)
+
             expect(onChange).toHaveBeenCalledWith(true)
+        })
+
+        it('reflects external updates triggered by onChange', () => {
+            const controlled = ref('tab-1')
+            const onChange = vi.fn((next: string) => {
+                controlled.value = next
+            })
+            const { value, setValue } = createHost({
+                value: controlled,
+                defaultValue: '',
+                onChange,
+            })
+
+            setValue('tab-2')
+
+            expect(onChange).toHaveBeenCalledWith('tab-2')
+            expect(value.value).toBe('tab-2')
         })
 
         it('accepts a static value (non-ref)', () => {
             const { value } = createHost({ value: true, defaultValue: false })
+
             expect(value.value).toBe(true)
         })
     })
@@ -111,28 +151,40 @@ describe('useControllableState', () => {
         it('warns when controlled without onChange and the value would change', () => {
             const controlled = ref('tab-1')
             const { setValue } = createHost({ value: controlled, defaultValue: '' })
+
             setValue('tab-2')
+
             expect(warnSpy).toHaveBeenCalledTimes(1)
             expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('no change callback was provided'))
         })
 
         it('does not warn when controlled with onChange', () => {
             const controlled = ref('tab-1')
-            const { setValue } = createHost({ value: controlled, defaultValue: '', onChange: vi.fn() })
+            const { setValue } = createHost({
+                value: controlled,
+                defaultValue: '',
+                onChange: vi.fn(),
+            })
+
             setValue('tab-2')
+
             expect(warnSpy).not.toHaveBeenCalled()
         })
 
         it('does not warn when uncontrolled without onChange', () => {
             const { setValue } = createHost({ defaultValue: '' })
+
             setValue('tab-1')
+
             expect(warnSpy).not.toHaveBeenCalled()
         })
 
         it('does not warn when the value does not change', () => {
             const controlled = ref('tab-1')
             const { setValue } = createHost({ value: controlled, defaultValue: '' })
+
             setValue('tab-1')
+
             expect(warnSpy).not.toHaveBeenCalled()
         })
     })

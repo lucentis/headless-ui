@@ -11,7 +11,7 @@ export function provideAccordionItemContext(api: AccordionItemApi): void {
 export function useAccordionItemContext(): AccordionItemApi {
     const context = inject(AccordionItemContextKey)
     if (!context) {
-        throw new Error('[headless-ui] useAccordionItemContext must be used within an AccordionItem')
+        throw new Error('[Headless UI] useAccordionItemContext must be used within an AccordionItem')
     }
     return context
 }

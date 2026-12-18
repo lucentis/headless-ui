@@ -16,35 +16,33 @@ describe('composeHandlers', () => {
     it('calls internalHandler when userHandler is undefined', () => {
         const internalHandler = vi.fn()
         const composed = composeHandlers(undefined, internalHandler)
+
         composed(new MouseEvent('click'))
+
         expect(internalHandler).toHaveBeenCalledTimes(1)
     })
 
-    it('does not call internalHandler when event.preventDefault() was called by userHandler', () => {
+    it('passes the same event to both handlers', () => {
+        const event = new MouseEvent('click')
+        const userHandler = vi.fn()
+        const internalHandler = vi.fn()
+
+        const composed = composeHandlers(userHandler, internalHandler)
+        composed(event)
+
+        expect(userHandler).toHaveBeenCalledWith(event)
+        expect(internalHandler).toHaveBeenCalledWith(event)
+    })
+
+    it('does not call internalHandler when userHandler prevents default', () => {
         const internalHandler = vi.fn()
         const userHandler = (event: MouseEvent) => event.preventDefault()
 
         const composed = composeHandlers(userHandler, internalHandler)
         const event = new MouseEvent('click', { cancelable: true })
+
         composed(event)
 
         expect(internalHandler).not.toHaveBeenCalled()
-    })
-
-    // it('calls internalHandler when event is undefined', () => {
-    //     const internalHandler = vi.fn()
-    //     const composed = composeHandlers(undefined, internalHandler)
-    //     composed(undefined)
-    //     expect(internalHandler).toHaveBeenCalledTimes(1)
-    // })
-
-    it('still calls internalHandler when userHandler does not prevent default', () => {
-        const internalHandler = vi.fn()
-        const userHandler = vi.fn()
-
-        const composed = composeHandlers(userHandler, internalHandler)
-        composed(new MouseEvent('click'))
-
-        expect(internalHandler).toHaveBeenCalledTimes(1)
     })
 })

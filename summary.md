@@ -36,16 +36,16 @@ packages/
 └── components/
 ```
 
-**Status:** the repository contains `packages/core`, `packages/components` and `packages/playground`. The two layers are published as two separate packages, `@lucentis/headless-ui-core` and `@lucentis/headless-ui`. The `@lucentis/headless-ui/core` entry point described below is not implemented. See sections 33.1 and 44.
+**Status:** the repository contains `packages/core`, `packages/components` and `packages/playground`. See sections 33.1 and 44.
 
-Published package:
+Published packages:
 
 ```text
-@lucentis/headless-ui
-@lucentis/headless-ui/core
+@lucentis/headless-ui-core    API layer (packages/core)
+@lucentis/headless-ui         component layer (packages/components)
 ```
 
-The package exposes both layers through separate entry points.
+Each layer is published as its own package. The component package depends on the core package but does not re-export it: consumers who use the API layer directly install `@lucentis/headless-ui-core`.
 
 ### API layer
 
@@ -116,6 +116,8 @@ They own the rendered DOM.
 ```
 
 This level provides maximum control.
+
+**Note about `useButton`:** `useButton` only provides disabled-state bindings. It does not add button semantics or keyboard interaction. When attached to a non-native element, it does not provide a `role`, `tabindex` or keyboard handlers. Consumers using a non-native element are responsible for implementing these themselves. Prefer a native `<button>` whenever possible.
 
 ---
 
@@ -265,7 +267,7 @@ Every public component API follows the same conceptual shape:
 
 ```ts
 interface ComponentApi<TState, TActions, TBindings> {
-    state: Readonly<TState>
+    state: TState
     actions: TActions
     bindings: TBindings
 }
@@ -276,7 +278,7 @@ The contract is:
 ```text
 state
     ↓
-read-only reactive component state
+reactive component state
 
 actions
     ↓
@@ -563,10 +565,9 @@ The duration is an explicit parameter (default `0`). `usePresence` never reads g
 
 State is:
 
-- read-only
 - reactive
 - intended for rendering and inspection
-- never directly mutated by consumers
+- changed through `actions` by convention, not enforced as read-only
 
 Boolean state uses the `isX` convention.
 
@@ -707,7 +708,7 @@ Navigation utilities consume the registry and highlight state where appropriate.
 
 This prevents keyboard navigation logic from being tightly coupled to individual components.
 
-Disabled items are skipped automatically. Every registry item that can be disabled stores `disabled: ComputedRef<boolean>` (the same field name in every registry), and `useHighlight` reads it with `toValue(item.disabled)` at navigation time. No watcher is needed to keep the registry in sync.
+Disabled items are not skipped by default. `useHighlight` supports an explicit `skipDisabled` option for consumers that need this behavior. When enabled, it checks each item's reactive `disabled` value at navigation time. Components may define their own disabled-item navigation rules.
 
 ---
 
@@ -793,6 +794,8 @@ Component code must not use raw keyboard strings when the key exists in `Keys`.
 Handled keyboard events call `preventDefault()` when required by the interaction pattern.
 
 `stopPropagation()` is not used by default.
+
+The one exception is `useEscape`: an Escape handled by an overlay does not propagate further, so a global handler on `window` does not also react to it.
 
 If it is required, the reason must be documented.
 
@@ -1138,32 +1141,13 @@ The Accordion pattern puts each trigger in a heading. The library does not rende
 
 Shared ARIA types live in the API layer.
 
-Examples:
-
 ```ts
-type AriaRole = ...
-
-type AriaHasPopup =
-  | boolean
-  | 'menu'
-  | 'listbox'
-  | 'tree'
-  | 'grid'
-  | 'dialog'
-
-type AriaOrientation =
-  | 'horizontal'
-  | 'vertical'
-
-type AriaLive =
-  | 'off'
-  | 'polite'
-  | 'assertive'
+type AriaOrientation = 'horizontal' | 'vertical'
 ```
 
-Only roles and ARIA values actually required by the library should be added.
+Only types actually required by the library should be added.
 
-**Status:** these types are declared and exported from `types/aria.ts`, but no composable uses them yet. Each composable currently types its roles and values inline.
+**Status:** `AriaOrientation` is declared and exported from `types/aria.ts`, and is used by component API types such as Tabs. Other ARIA types should only be introduced when required by an actual component.
 
 ---
 
@@ -1246,7 +1230,7 @@ The library does not own visual stacking order.
 
 Z-index and visual presentation remain consumer concerns.
 
-**Status:** not implemented yet. No `usePortal` exists and `portalTarget` is not consumed. Overlays currently rely on the consumer's `<Teleport>`.
+**Status:** not implemented yet. No `usePortal` exists and the configuration has no `portalTarget` key. Overlays currently rely on the consumer's `<Teleport>`.
 
 ---
 
@@ -1653,7 +1637,7 @@ navigation
 
 The exact DOM behavior depends on the component's semantic element.
 
-`useDisabled(disabled)` unwraps a `MaybeRef<boolean>` into a `ComputedRef<boolean>`. Because a composable cannot know whether the consumer renders a native or a non-native element, both `aria-disabled` and `disabled` are exposed in the bindings, along with `data-disabled`.
+The native `disabled` attribute is exposed only for elements that support it, such as form controls. `aria-disabled` is exposed when required by the component's accessibility pattern. `data-disabled` is available to reflect the disabled state.
 
 ---
 
@@ -1668,7 +1652,7 @@ components → core
 Allowed:
 
 ```ts
-import { useRegistry } from '@lucentis/headless-ui/core'
+import { useControllableState } from '@lucentis/headless-ui-core'
 ```
 
 Forbidden:
@@ -1683,22 +1667,21 @@ The dependency boundary exists to keep the API layer independently reusable.
 
 # 38. Build output
 
-The package publishes:
+The core package publishes:
 
-- ESM
-- declaration files
-- source maps
-- declaration maps
+- ESM only (`dist/index.js`), no CommonJS
+- a source map (`dist/index.js.map`) with the sources embedded, so `src` is not published
+- a single rolled-up declaration file (`dist/index.d.ts`), produced by `vite-plugin-dts` with `rollupTypes`
+- no declaration maps: types are rolled up into one file and `src` is not published
+- no minification (`minify: false`): consumer bundlers handle final optimization
 
-No CommonJS build.
+Vue is external and declared as a peer dependency (`^3.5.0`, required by `useId`).
 
-No minification.
+The package declares `sideEffects: false`. Only `dist`, `README.md`, `LICENSE`, `CHANGELOG.md` and `package.json` are published.
 
-Consumer bundlers are responsible for final optimization.
+Types of the core are generated from `packages/core/tsconfig.build.json`, which extends `tsconfig.json` and excludes the test files. The core `build` script typechecks this config without emitting, then runs `vite build`.
 
-Vue is external.
-
-Only the intended distribution files are published.
+The core package is MIT licensed and published with `publishConfig.access: "public"` (scoped packages are restricted by default).
 
 **Status:** both packages build with Vite in library mode. Declarations are generated by `vite-plugin-dts` (`rollupTypes`), so `vue-tsc --noEmit` only checks types. `vue` is external in both packages, and `@lucentis/headless-ui-core` is also external in `packages/components`.
 
@@ -1727,6 +1710,8 @@ generic contracts
 ```
 
 Internal implementation details may evolve without being considered public API changes.
+
+Before `1.0`, the packages follow `0.x` semver: breaking changes bump the minor version, fixes and additions bump the patch version. Every release of the core is recorded in `packages/core/CHANGELOG.md`.
 
 ---
 
@@ -1991,15 +1976,14 @@ Open items, component layer:
 - An item `value` is read once: at registration in Menu, Listbox, Select and Tabs, and at setup in `AccordionItem.vue`. It must stay the same for the lifetime of the item, so items rendered in a list need a stable `key`.
 - The component layer still redeclares some defaults owned by the API layer (for example `orientation` and `decorative` on Separator).
 - There is no polymorphism (`as`): Button is always a `button` and Separator a `div`.
-- The `@lucentis/headless-ui/core` entry point of section 1 does not exist: the core is a separate package.
 
 Open items, core:
 
+- Publish preparation: package metadata, exports, build output, README, LICENSE and CHANGELOG are done. The build output, `npm pack --dry-run`, `publint` and `@arethetypeswrong/cli` were checked for `@lucentis/headless-ui-core`, and `prepublishOnly` is configured in `packages/core/package.json`. Only the core package is prepared for the first publish.
 - `useId` still reads `config.idPrefix` (that branch is not reached today).
 - `useDismiss` is now exported from the public index, with tests (`useDismiss.test.ts`). `useRegistry` and `useHighlight` remain internal by design (child-registration coordination, not a public contract).
 - Add `closeOnEscape` / `closeOnOutsideClick` (and scroll lock, animation) props to component APIs so the component layer can override configuration per instance. Only `useTooltip` takes `closeOnEscape` today.
-- Shared ARIA types (`AriaRole`, `AriaHasPopup`, `AriaOrientation`, `AriaLive`) are declared but unused.
-- `updateItem` / `updateOption` are still declared in Menu and Select internals. Nothing calls them.
+- `AriaOrientation` is declared and used by component API types such as Tabs.
 - `HighlightItem` is a fixed shape, not generic over each `XRegistryItem`.
 - Registry, highlight and arrow-navigation wiring is repeated across Listbox, Menu, Select and Tabs. Refactor only with a shape that keeps bindings in the composable.
 - Not implemented: `usePortal`, `useRovingFocus`, `useTypeahead`, `announce`, the `createHeadlessUI` plugin.

@@ -7,19 +7,19 @@ export function usePresence(isOpen: ComputedRef<boolean> | Ref<boolean>, animati
     let timer: ReturnType<typeof setTimeout> | null = null
 
     watch(isOpen, (open) => {
-        if (timer) {
+        if (timer !== null) {
             clearTimeout(timer)
             timer = null
         }
 
         if (open) {
-            // enter — immediately present
+            // Enter: make the element present immediately.
             isPresent.value = true
             return
         }
 
-        // exit — stay present for the animation window, then unmount
-        if (animationDuration === 0) {
+        // Exit: keep the element present until the animation finishes.
+        if (animationDuration <= 0) {
             isPresent.value = false
             return
         }
@@ -31,7 +31,10 @@ export function usePresence(isOpen: ComputedRef<boolean> | Ref<boolean>, animati
     })
 
     onUnmounted(() => {
-        if (timer) clearTimeout(timer)
+        if (timer !== null) {
+            clearTimeout(timer)
+            timer = null
+        }
     })
 
     return isPresent

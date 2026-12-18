@@ -3,9 +3,17 @@ import { useId } from '../../utils/useId'
 import { useSelectContext } from './SelectContext'
 import { composeHandlers } from '../../utils/eventHandler'
 import { useDisabled } from '../../utils/useDisabled'
-import type { UseSelectOptionProps, SelectOptionApi, SelectApi } from './types'
+import type { UseSelectOptionProps, SelectOptionApi, SelectApi, SelectOptionState, SelectOptionBindings } from './types'
 import { SelectInternalKey } from '../../keys/internal-keys'
+import { warnDev } from '../../utils/warnDev'
 
+/**
+ * Provides the state and accessibility bindings for a select option.
+ *
+ * @param props - Select option configuration.
+ * @param select - Optional parent Select API. Uses the provided context when omitted.
+ * @returns The select option API.
+ */
 export function useSelectOption(props: UseSelectOptionProps, select?: SelectApi): SelectOptionApi {
     const selectApi = select ?? useSelectContext()
     const { registerOption, unregisterOption } = selectApi[SelectInternalKey]
@@ -17,10 +25,24 @@ export function useSelectOption(props: UseSelectOptionProps, select?: SelectApi)
 
     const optionId = useId('select-option')
 
-    onMounted(() => registerOption({ value: props.value, id: optionId, disabled: isDisabled, label: props.label }))
-    onUnmounted(() => unregisterOption(props.value))
+    let isRegistered = false
 
-    const state: SelectOptionApi['state'] = reactive({
+    onMounted(() => {
+        if (!props.value) {
+            warnDev('useSelectOption()', 'The option value must not be empty.')
+            return
+        }
+
+        isRegistered = registerOption({ value: props.value, id: optionId, disabled: isDisabled, label: props.label })
+    })
+
+    onUnmounted(() => {
+        if (isRegistered) {
+            unregisterOption(props.value)
+        }
+    })
+
+    const state: SelectOptionState = reactive({
         isSelected,
         isHighlighted,
         isDisabled,
@@ -37,7 +59,6 @@ export function useSelectOption(props: UseSelectOptionProps, select?: SelectApi)
         onMousedown: (event: MouseEvent) => event.preventDefault(),
         onClick: composeHandlers(props.onClick, () => {
             if (!isDisabled.value) {
-                selectApi.triggerRef.value?.focus()
                 selectApi.actions.select(props.value)
             }
         }),
@@ -46,7 +67,7 @@ export function useSelectOption(props: UseSelectOptionProps, select?: SelectApi)
         },
     }))
 
-    const bindings: SelectOptionApi['bindings'] = {
+    const bindings: SelectOptionBindings = {
         get root() {
             return optionBindings.value
         },

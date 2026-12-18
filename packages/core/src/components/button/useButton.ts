@@ -2,6 +2,12 @@ import { reactive } from 'vue'
 import { useDisabled } from '../../utils/useDisabled'
 import type { UseButtonProps, ButtonApi, ButtonState, ButtonBindings } from './types'
 
+/**
+ * Provides the state and bindings for a button.
+ *
+ * @param props - Button configuration.
+ * @returns The button API.
+ */
 export function useButton(props: UseButtonProps = {}): ButtonApi {
     const isDisabled = useDisabled(props.disabled)
 

@@ -55,6 +55,13 @@ describe('useFocusTrap', () => {
         wrapper.unmount()
     })
 
+    it('moves focus when initially active and container becomes available', async () => {
+        const { wrapper } = createHost({ active: true })
+        await nextTick()
+        expect(document.activeElement?.id).toBe('btn1')
+        wrapper.unmount()
+    })
+
     it('moves focus to data-autofocus element', async () => {
         const { active, wrapper } = createHost({
             active: false,
@@ -152,5 +159,57 @@ describe('useFocusTrap', () => {
 
         expect(document.activeElement).toBe(trigger)
         trigger.remove()
+    })
+
+    it('ignores elements with a negative tabindex', async () => {
+        const { active, wrapper } = createHost({
+            html: `
+                <div>
+                    <button id="negative" tabindex="-2">Negative</button>
+                    <button id="valid">Valid</button>
+                </div>
+            `,
+        })
+
+        active.value = true
+        await nextTick()
+
+        expect(document.activeElement?.id).toBe('valid')
+        wrapper.unmount()
+    })
+
+    it('ignores hidden elements', async () => {
+        const { active, wrapper } = createHost({
+            html: `
+                <div>
+                    <button id="hidden" hidden>Hidden</button>
+                    <button id="valid">Valid</button>
+                </div>
+            `,
+        })
+
+        active.value = true
+        await nextTick()
+
+        expect(document.activeElement?.id).toBe('valid')
+        wrapper.unmount()
+    })
+
+    it('skips disabled and hidden data-autofocus elements', async () => {
+        const { active, wrapper } = createHost({
+            html: `
+                <div>
+                    <button id="disabled" disabled data-autofocus>Disabled</button>
+                    <button id="hidden" hidden data-autofocus>Hidden</button>
+                    <button id="valid" data-autofocus>Valid</button>
+                </div>
+            `,
+        })
+
+        active.value = true
+        await nextTick()
+
+        expect(document.activeElement?.id).toBe('valid')
+        wrapper.unmount()
     })
 })

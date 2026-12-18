@@ -1,9 +1,7 @@
 import { useId as useVueId } from 'vue'
-import { useConfig } from '../config'
 
-export function useId(prefix?: string): string {
-    const config = useConfig()
+export function useId(prefix = 'headless'): string {
     const id = useVueId()
 
-    return `${prefix ?? config.idPrefix}-${id}`
+    return `${prefix}-${id}`
 }

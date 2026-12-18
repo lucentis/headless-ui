@@ -11,6 +11,12 @@ import type { UseTooltipProps, TooltipApi, TooltipState, TooltipActions, Tooltip
 const DEFAULT_DELAY = 700
 const CLOSE_DELAY = 100
 
+/**
+ * Provides the state, actions and accessibility bindings for a tooltip.
+ *
+ * @param props - Tooltip configuration.
+ * @returns The tooltip API.
+ */
 export function useTooltip(props: UseTooltipProps = {}): TooltipApi {
     const config = useConfig()
     const isDisabled = useDisabled(props.disabled)
@@ -33,8 +39,8 @@ export function useTooltip(props: UseTooltipProps = {}): TooltipApi {
     let closeTimer: ReturnType<typeof setTimeout> | null = null
 
     function clearTimers() {
-        if (openTimer) clearTimeout(openTimer)
-        if (closeTimer) clearTimeout(closeTimer)
+        if (openTimer !== null) clearTimeout(openTimer)
+        if (closeTimer !== null) clearTimeout(closeTimer)
         openTimer = null
         closeTimer = null
     }
@@ -45,7 +51,9 @@ export function useTooltip(props: UseTooltipProps = {}): TooltipApi {
         openState()
     }
 
-    function openWithDelay() {
+    function openWithDelay(event?: PointerEvent) {
+        if (event?.pointerType === 'touch') return
+
         clearTimers()
 
         const delay = toValue(props.delayDuration) ?? DEFAULT_DELAY
@@ -98,7 +106,7 @@ export function useTooltip(props: UseTooltipProps = {}): TooltipApi {
 
     const triggerBindings = computed(() => ({
         'data-state': isOpen.value ? ('open' as const) : ('closed' as const),
-        'aria-describedby': contentId,
+        'aria-describedby': isOpen.value ? contentId : undefined,
         onPointerenter: openWithDelay,
         onPointerleave: closeWithDelay,
         onFocus: openWithDelay,

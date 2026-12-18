@@ -1,6 +1,12 @@
 import { computed, toValue, reactive } from 'vue'
 import type { UseSeparatorProps, SeparatorApi, SeparatorState, SeparatorBindings } from './types'
 
+/**
+ * Provides the state and accessibility bindings for a separator.
+ *
+ * @param props - Separator configuration.
+ * @returns The separator API.
+ */
 export function useSeparator(props: UseSeparatorProps = {}): SeparatorApi {
     const orientation = computed(() => toValue(props.orientation) ?? 'horizontal')
     const isDecorative = computed(() => toValue(props.decorative) ?? false)

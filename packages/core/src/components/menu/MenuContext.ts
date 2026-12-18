@@ -11,7 +11,7 @@ export function provideMenuContext(api: MenuApi): void {
 export function useMenuContext(): MenuApi {
     const context = inject(MenuContextKey)
     if (!context) {
-        throw new Error('[headless-ui] useMenuContext must be used within a Menu')
+        throw new Error('[Headless UI] useMenuContext must be used within a Menu')
     }
     return context
 }

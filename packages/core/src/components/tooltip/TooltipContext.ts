@@ -11,7 +11,7 @@ export function provideTooltipContext(api: TooltipApi): void {
 export function useTooltipContext(): TooltipApi {
     const context = inject(TooltipContextKey)
     if (!context) {
-        throw new Error('[headless-ui] useTooltipContext must be used within a Tooltip')
+        throw new Error('[Headless UI] useTooltipContext must be used within a Tooltip')
     }
     return context
 }

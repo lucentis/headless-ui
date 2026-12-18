@@ -71,7 +71,7 @@ const itemDisabled = useAccordionItem(
 )
 const tabValue = ref('tab-4')
 const tabs = useTabs({ defaultValue: 'tab-1', value: tabValue, onValueChange: (value) => (tabValue.value = value) })
-const trigger1 = useTabsTrigger({ value: 'tab-1' }, tabs)
+const trigger1 = useTabsTrigger({ value: '' }, tabs)
 const trigger2 = useTabsTrigger({ value: 'tab-2' }, tabs)
 const trigger3 = useTabsTrigger({ value: 'tab-3', disabled: true }, tabs)
 const trigger4 = useTabsTrigger({ value: 'tab-4' }, tabs)
@@ -80,7 +80,7 @@ const panel2 = useTabsPanel({ value: 'tab-2' }, tabs)
 const panel3 = useTabsPanel({ value: 'tab-3' }, tabs)
 const panel4 = useTabsPanel({ value: 'tab-4' }, tabs)
 
-const dialog = useDialog()
+const dialog = useDialog({ defaultOpen: true })
 
 const dialog2 = useDialog()
 
@@ -132,6 +132,8 @@ const select = useSelect({
     placeholder: 'Select a language',
     value: language,
     open,
+    onValueChange: (value: string) => (language.value = value),
+    onOpenChange: (value: boolean) => (open.value = value),
 })
 
 const optFr = useSelectOption({ value: 'fr', label: 'French' }, select)

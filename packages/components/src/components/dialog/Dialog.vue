@@ -25,7 +25,7 @@ const emit = defineEmits<{
 const api = useDialog({
     open: props.open === undefined ? undefined : toRef(() => props.open as boolean),
     defaultOpen: props.defaultOpen,
-    modal: toRef(() => props.modal as boolean),
+    modal: props.modal,
     onOpenChange: (value) => emit('update:open', value),
 })
 

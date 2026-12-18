@@ -42,6 +42,6 @@ export interface PopoverBindings {
 export interface PopoverApi extends ComponentApi<PopoverState, PopoverActions, PopoverBindings> {
     /** Attach to the trigger element. A click on it is not an outside click. */
     triggerRef: Ref<HTMLElement | null>
-    /** Attach to the content element. Without it, every click is treated as an outside click and closes the popover. */
+    /** Attach to the content element so clicks inside it are not treated as outside clicks. */
     contentRef: Ref<HTMLElement | null>
 }

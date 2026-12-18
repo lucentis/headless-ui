@@ -67,6 +67,11 @@ describe('useAccordion', () => {
             expect(state.type).toBe('single')
         })
 
+        it('type reflects multiple mode', () => {
+            const { state } = createAccordionHost({ type: 'multiple' })
+            expect(state.type).toBe('multiple')
+        })
+
         it('value defaults to empty string in single mode', () => {
             const { state } = createAccordionHost()
             expect(state.value).toBe('')
@@ -285,7 +290,7 @@ describe('useAccordionItem', () => {
             expect(state.isDisabled).toBe(true)
         })
 
-        it('triggerId and contentId are stable strings', () => {
+        it('triggerId and contentId are distinct strings', () => {
             const { bindings } = createItemHost({}, { value: 'item-1' })
             expect(typeof bindings.trigger.id).toBe('string')
             expect(typeof bindings.content.id).toBe('string')
@@ -500,7 +505,7 @@ describe('useAccordionItem', () => {
                 },
                 template: '<div />',
             })
-            expect(() => mount(Host)).toThrow('[headless-ui] useAccordionContext must be used within an Accordion')
+            expect(() => mount(Host)).toThrow('[Headless UI] useAccordionContext must be used within an Accordion')
         })
 
         it('useAccordionItemContext throws outside provider', () => {
@@ -511,7 +516,7 @@ describe('useAccordionItem', () => {
                 template: '<div />',
             })
             expect(() => mount(Host)).toThrow(
-                '[headless-ui] useAccordionItemContext must be used within an AccordionItem',
+                '[Headless UI] useAccordionItemContext must be used within an AccordionItem',
             )
         })
 

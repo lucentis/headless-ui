@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
+import { computed, ref } from 'vue'
 import { useArrowNavigation } from './useArrowNavigation'
 
 function createOptions(overrides: Partial<Parameters<typeof useArrowNavigation>[0]> = {}) {
@@ -72,6 +73,27 @@ describe('useArrowNavigation', () => {
         })
     })
 
+    describe('reactive orientation', () => {
+        it('updates navigation when orientation changes', () => {
+            const orientation = ref<'vertical' | 'horizontal'>('vertical')
+            const options = createOptions({
+                orientation: computed(() => orientation.value),
+            })
+            const { onKeydown } = useArrowNavigation(options)
+
+            onKeydown(new KeyboardEvent('keydown', { key: 'ArrowDown' }))
+            expect(options.onNext).toHaveBeenCalledTimes(1)
+
+            orientation.value = 'horizontal'
+
+            onKeydown(new KeyboardEvent('keydown', { key: 'ArrowDown' }))
+            expect(options.onNext).toHaveBeenCalledTimes(1)
+
+            onKeydown(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
+            expect(options.onNext).toHaveBeenCalledTimes(2)
+        })
+    })
+
     describe('Home and End', () => {
         it('Home calls onFirst', () => {
             const options = createOptions()
@@ -125,9 +147,27 @@ describe('useArrowNavigation', () => {
             expect(preventDefault).toHaveBeenCalled()
         })
 
+        it('calls preventDefault on ArrowUp', () => {
+            const options = createOptions()
+            const { preventDefault } = dispatch('ArrowUp', options)
+            expect(preventDefault).toHaveBeenCalled()
+        })
+
+        it('calls preventDefault on ArrowLeft in horizontal mode', () => {
+            const options = createOptions({ orientation: 'horizontal' })
+            const { preventDefault } = dispatch('ArrowLeft', options)
+            expect(preventDefault).toHaveBeenCalled()
+        })
+
         it('calls preventDefault on Home', () => {
             const options = createOptions()
             const { preventDefault } = dispatch('Home', options)
+            expect(preventDefault).toHaveBeenCalled()
+        })
+
+        it('calls preventDefault on End', () => {
+            const options = createOptions()
+            const { preventDefault } = dispatch('End', options)
             expect(preventDefault).toHaveBeenCalled()
         })
 
@@ -137,9 +177,21 @@ describe('useArrowNavigation', () => {
             expect(preventDefault).toHaveBeenCalled()
         })
 
+        it('calls preventDefault on Space when onSpace provided', () => {
+            const options = createOptions({ onSpace: vi.fn() })
+            const { preventDefault } = dispatch(' ', options)
+            expect(preventDefault).toHaveBeenCalled()
+        })
+
         it('does not call preventDefault on Enter when onEnter not provided', () => {
             const options = createOptions()
             const { preventDefault } = dispatch('Enter', options)
+            expect(preventDefault).not.toHaveBeenCalled()
+        })
+
+        it('does not call preventDefault on Space when onSpace not provided', () => {
+            const options = createOptions()
+            const { preventDefault } = dispatch(' ', options)
             expect(preventDefault).not.toHaveBeenCalled()
         })
 

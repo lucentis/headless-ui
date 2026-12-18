@@ -2,9 +2,16 @@ import { computed, ref, reactive } from 'vue'
 import { useId } from '../../utils/useId'
 import { useOpenState } from '../../utils/useOpenState'
 import { useDismiss } from '../../utils/useDismiss'
+import { useFocusManagement } from '../../utils/useFocusManagement'
 import { useConfig } from '../../config'
 import type { UsePopoverProps, PopoverApi, PopoverState, PopoverActions, PopoverBindings } from './types'
 
+/**
+ * Provides the state, actions and accessibility bindings for a popover.
+ *
+ * @param props - Popover configuration.
+ * @returns The popover API.
+ */
 export function usePopover(props: UsePopoverProps = {}): PopoverApi {
     const config = useConfig()
 
@@ -20,6 +27,12 @@ export function usePopover(props: UsePopoverProps = {}): PopoverApi {
 
     const triggerRef = ref<HTMLElement | null>(null)
     const contentRef = ref<HTMLElement | null>(null)
+
+    useFocusManagement({
+        container: contentRef,
+        active: isOpen,
+        returnFocus: triggerRef,
+    })
 
     useDismiss({
         active: isOpen,

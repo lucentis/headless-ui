@@ -105,9 +105,14 @@ describe('useListbox', () => {
             expect(state.isDisabled).toBe(false)
         })
 
-        it('multiple defaults to false', () => {
+        it('isMultiple defaults to false', () => {
             const { state } = createListboxHost()
-            expect(state.multiple).toBe(false)
+            expect(state.isMultiple).toBe(false)
+        })
+
+        it('isMultiple is true in multiple mode', () => {
+            const { state } = createListboxHost({ multiple: true })
+            expect(state.isMultiple).toBe(true)
         })
 
         it('orientation defaults to vertical', () => {
@@ -149,12 +154,23 @@ describe('useListbox', () => {
             expect(state.value).toBe('option-1')
         })
 
-        it('toggle deselects selected option', async () => {
+        it('toggle keeps selected option selected', async () => {
             const { state, actions, registerOption } = createListboxHost({ defaultValue: 'option-1' })
             registerOption('option-1')
             actions.toggle('option-1')
             await nextTick()
-            expect(state.value).toBe('')
+            expect(state.value).toBe('option-1')
+        })
+
+        it('toggle deselects selected option in multiple mode', async () => {
+            const { state, actions, registerOption } = createListboxHost({
+                multiple: true,
+                defaultValue: ['option-1'],
+            })
+            registerOption('option-1')
+            actions.toggle('option-1')
+            await nextTick()
+            expect(state.value).toEqual([])
         })
 
         it('isSelected returns true for selected option', () => {
@@ -547,7 +563,7 @@ describe('useListbox', () => {
                 },
                 template: '<div />',
             })
-            expect(() => mount(Host)).toThrow('[headless-ui] useListboxContext must be used within a Listbox')
+            expect(() => mount(Host)).toThrow('[Headless UI] useListboxContext must be used within a Listbox')
         })
     })
 })
@@ -606,10 +622,35 @@ describe('useListboxOption', () => {
         })
 
         it('onClick does nothing when disabled', async () => {
-            const { state, bindings } = createOptionHost({}, { value: 'option-1', disabled: true })
-            bindings.root.onClick(new MouseEvent('click'))
+            const onClick = vi.fn()
+            const { state, bindings } = createOptionHost({}, { value: 'option-1', disabled: true, onClick })
+            const event = new MouseEvent('click')
+
+            bindings.root.onClick(event)
             await nextTick()
+
             expect(state.isSelected).toBe(false)
+            expect(onClick).toHaveBeenCalledWith(event)
+        })
+
+        it('preventDefault prevents option selection', async () => {
+            const { state, bindings } = createOptionHost({}, { value: 'option-1' })
+            const event = new MouseEvent('click', { cancelable: true })
+
+            event.preventDefault()
+            bindings.root.onClick(event)
+            await nextTick()
+
+            expect(state.isSelected).toBe(false)
+        })
+
+        it('onPointerenter highlights the option', async () => {
+            const { state, bindings } = createOptionHost({}, { value: 'option-1' })
+
+            bindings.root.onPointerenter()
+            await nextTick()
+
+            expect(state.isHighlighted).toBe(true)
         })
     })
 })

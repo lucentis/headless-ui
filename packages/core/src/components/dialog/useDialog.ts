@@ -1,6 +1,7 @@
-import { computed, ref, toValue, watch, reactive } from 'vue'
+import { computed, ref, watch, reactive, toValue } from 'vue'
 import { useOpenState } from '../../utils/useOpenState'
 import { useScrollLock } from '../../utils/useScrollLock'
+import { useFocusManagement } from '../../utils/useFocusManagement'
 import { useFocusTrap } from '../../utils/useFocusTrap'
 import { useDismiss } from '../../utils/useDismiss'
 import { useId } from '../../utils/useId'
@@ -8,6 +9,12 @@ import { composeHandlers } from '../../utils/eventHandler'
 import { useConfig } from '../../config'
 import type { UseDialogProps, DialogApi, DialogState, DialogActions, DialogBindings } from './types'
 
+/**
+ * Provides the state, actions and accessibility bindings for a dialog.
+ *
+ * @param props - Dialog configuration.
+ * @returns The dialog API.
+ */
 export function useDialog(props: UseDialogProps = {}): DialogApi {
     const config = useConfig()
     const contentId = useId('dialog-content')
@@ -19,26 +26,37 @@ export function useDialog(props: UseDialogProps = {}): DialogApi {
         animationDuration: config.animationDuration,
     })
 
-    const isModal = computed(() => toValue(props.modal) ?? true)
+    const isModal = props.modal ?? true
 
     const titleId = useId('dialog-title')
     const descriptionId = useId('dialog-description')
+
+    const ariaLabel = computed(() => toValue(props.ariaLabel)?.trim() || undefined)
 
     const triggerRef = ref<HTMLElement | null>(null)
     const contentRef = ref<HTMLElement | null>(null)
 
     const { lock, unlock } = useScrollLock(config.scrollLock)
 
-    watch(
-        () => isOpen.value && isModal.value && config.scrollLock !== 'none',
-        (shouldLock) => (shouldLock ? lock() : unlock()),
-        { immediate: true },
-    )
+    if (isModal) {
+        watch(
+            () => isOpen.value,
+            (shouldLock) => (shouldLock ? lock() : unlock()),
+            { immediate: true },
+        )
 
-    useFocusTrap({
-        container: contentRef,
-        active: computed(() => isOpen.value && isModal.value),
-    })
+        useFocusTrap({
+            container: contentRef,
+            active: isOpen,
+            returnFocus: triggerRef,
+        })
+    } else {
+        useFocusManagement({
+            container: contentRef,
+            active: isOpen,
+            returnFocus: triggerRef,
+        })
+    }
 
     useDismiss({
         active: isOpen,
@@ -73,9 +91,9 @@ export function useDialog(props: UseDialogProps = {}): DialogApi {
     const contentBindings = computed(() => ({
         id: contentId,
         role: 'dialog' as const,
-        'aria-modal': isModal.value ? (true as const) : undefined,
-        'aria-labelledby': titleId,
-        'aria-describedby': descriptionId,
+        'aria-modal': isModal ? (true as const) : undefined,
+        'aria-labelledby': ariaLabel.value ? undefined : titleId,
+        'aria-label': ariaLabel.value,
         'data-state': isOpen.value ? ('open' as const) : ('closed' as const),
     }))
 

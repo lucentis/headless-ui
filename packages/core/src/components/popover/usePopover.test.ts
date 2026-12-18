@@ -53,7 +53,7 @@ describe('usePopover', () => {
             wrapper.unmount()
         })
 
-        it('triggerId and contentId are stable strings', () => {
+        it('trigger and content ids are distinct strings', () => {
             const { bindings, wrapper } = createHost()
             expect(typeof bindings.trigger.id).toBe('string')
             expect(typeof bindings.content.id).toBe('string')
@@ -180,6 +180,70 @@ describe('usePopover', () => {
         })
     })
 
+    describe('focus management', () => {
+        it('moves focus into the content on open and restores it on Escape', async () => {
+            const { actions, triggerRef, contentRef, wrapper } = createHost()
+
+            const trigger = document.createElement('button')
+            const content = document.createElement('div')
+            const firstFocusable = document.createElement('button')
+
+            content.appendChild(firstFocusable)
+            document.body.append(trigger, content)
+
+            triggerRef.value = trigger
+            contentRef.value = content
+            trigger.focus()
+
+            actions.open()
+            await nextTick()
+
+            expect(document.activeElement).toBe(firstFocusable)
+
+            document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+            await nextTick()
+
+            expect(document.activeElement).toBe(trigger)
+
+            wrapper.unmount()
+            trigger.remove()
+            content.remove()
+        })
+
+        it('does not restore focus over an outside pointer target', async () => {
+            const { state, actions, triggerRef, contentRef, wrapper } = createHost()
+
+            const trigger = document.createElement('button')
+            const content = document.createElement('div')
+            const firstFocusable = document.createElement('button')
+            const outside = document.createElement('button')
+
+            content.appendChild(firstFocusable)
+            document.body.append(trigger, content, outside)
+
+            triggerRef.value = trigger
+            contentRef.value = content
+            trigger.focus()
+
+            actions.open()
+            await nextTick()
+
+            expect(document.activeElement).toBe(firstFocusable)
+
+            outside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+            outside.focus()
+            await nextTick()
+
+            expect(state.isOpen).toBe(false)
+            expect(document.activeElement).toBe(outside)
+
+            wrapper.unmount()
+            trigger.remove()
+            content.remove()
+            outside.remove()
+        })
+    })
+
     describe('escape', () => {
         it('closes on Escape key', async () => {
             const { state, actions, wrapper } = createHost()
@@ -208,7 +272,7 @@ describe('usePopover', () => {
 
             const outside = document.createElement('div')
             document.body.appendChild(outside)
-            outside.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+            outside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
             await nextTick()
 
             expect(state.isOpen).toBe(false)
@@ -235,6 +299,24 @@ describe('usePopover', () => {
             wrapper.unmount()
             triggerEl.remove()
         })
+
+        it('does not close when clicking content', async () => {
+            const { state, actions, contentRef, wrapper } = createHost()
+
+            const contentEl = document.createElement('div')
+            document.body.appendChild(contentEl)
+            contentRef.value = contentEl
+
+            actions.open()
+            await nextTick()
+
+            contentEl.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+            await nextTick()
+
+            expect(state.isOpen).toBe(true)
+            wrapper.unmount()
+            contentEl.remove()
+        })
     })
 
     describe('context', () => {
@@ -245,7 +327,7 @@ describe('usePopover', () => {
                 },
                 template: '<div />',
             })
-            expect(() => mount(Host)).toThrow('[headless-ui] usePopoverContext must be used within a Popover')
+            expect(() => mount(Host)).toThrow('[Headless UI] usePopoverContext must be used within a Popover')
         })
 
         it('usePopoverContext returns api inside provider', () => {
@@ -267,9 +349,12 @@ describe('usePopover', () => {
                 template: '<Child />',
             })
 
-            mount(Parent, { attachTo: document.body })
+            const wrapper = mount(Parent, { attachTo: document.body })
+
             expect(innerApi).toBeDefined()
             expect(typeof innerApi!.state.isOpen).toBe('boolean')
+
+            wrapper.unmount()
         })
     })
 })

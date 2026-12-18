@@ -9,14 +9,16 @@ export interface TabsRegistryItem {
 }
 
 export interface TabsInternals {
-    linkTrigger: (item: TabsRegistryItem) => void
+    linkTrigger: (item: TabsRegistryItem) => boolean
     unlinkTrigger: (value: string) => void
     getTriggerId: (value: string) => string
     getPanelId: (value: string) => string
+    /** The roving tab stop: the highlighted trigger, or the first enabled one while nothing is highlighted. */
+    isTabStop: (value: string) => boolean
 }
 
 export interface UseTabsProps {
-    /** Initial selected tab when uncontrolled. */
+    /** Initial selected tab when uncontrolled. Defaults to `''`, which represents no selection. */
     defaultValue?: string
     /** Controlled selected tab. When provided, also provide `onValueChange`, otherwise changes are ignored (a dev warning is logged). */
     value?: MaybeRef<string>
@@ -32,6 +34,7 @@ export interface UseTabsProps {
 
 export interface TabsState {
     value: string
+    /** Value of the highlighted tab. It follows the selected value when that changes from outside. */
     highlightValue: string | null
     orientation: AriaOrientation
     activation: 'automatic' | 'manual'

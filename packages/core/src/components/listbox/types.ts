@@ -9,7 +9,7 @@ export interface ListboxRegistryItem {
 }
 
 export interface ListboxInternals {
-    registerOption: (item: ListboxRegistryItem) => void
+    registerOption: (item: ListboxRegistryItem) => boolean
     unregisterOption: (value: string) => void
 }
 
@@ -21,7 +21,7 @@ export interface UseListboxProps {
     /** Called when the value should change. */
     onValueChange?: (value: string | string[]) => void
     /** Allows several selected options and makes the value an array. Defaults to `false`. */
-    multiple?: MaybeRef<boolean>
+    multiple?: boolean
     /** A disabled listbox blocks `select`, `deselect` and `toggle`, and disables every option. */
     disabled?: MaybeRef<boolean>
     /** Sets the arrow keys used to move the highlight. Defaults to `'vertical'`. */
@@ -33,7 +33,7 @@ export interface ListboxState {
     /** Value of the highlighted option. A disabled option can be highlighted but not activated. */
     highlightValue: string | null
     isDisabled: boolean
-    multiple: boolean
+    isMultiple: boolean
     orientation: AriaOrientation
 }
 
@@ -83,8 +83,8 @@ export interface UseListboxOptionProps {
     /** A disabled option can be highlighted but not selected. The listbox's `disabled` also applies. */
     disabled?: MaybeRef<boolean>
     /**
-     * Runs on click, even when the option is disabled, which allows logging.
-     * The selection only changes for an enabled option, and `event.preventDefault()` keeps it unchanged.
+     * Called on click before toggling the selection, including when the option is disabled.
+     * Calling preventDefault() cancels the toggle.
      */
     onClick?: (event: MouseEvent) => void
 }

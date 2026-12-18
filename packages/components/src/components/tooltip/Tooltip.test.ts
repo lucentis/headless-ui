@@ -203,7 +203,7 @@ describe('TooltipTrigger', () => {
     })
 
     it('throws outside a Tooltip', () => {
-        expect(() => mount(TooltipTrigger)).toThrow('[headless-ui] useTooltipContext must be used within a Tooltip')
+        expect(() => mount(TooltipTrigger)).toThrow('[Headless UI] useTooltipContext must be used within a Tooltip')
     })
 })
 
@@ -224,7 +224,7 @@ describe('TooltipContent', () => {
     })
 
     it('throws outside a Tooltip', () => {
-        expect(() => mount(TooltipContent)).toThrow('[headless-ui] useTooltipContext must be used within a Tooltip')
+        expect(() => mount(TooltipContent)).toThrow('[Headless UI] useTooltipContext must be used within a Tooltip')
     })
 })
 

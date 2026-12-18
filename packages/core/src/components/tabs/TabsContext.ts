@@ -11,7 +11,7 @@ export function provideTabsContext(api: TabsApi): void {
 export function useTabsContext(): TabsApi {
     const context = inject(TabsContextKey)
     if (!context) {
-        throw new Error('[headless-ui] useTabsContext must be used within a Tabs')
+        throw new Error('[Headless UI] useTabsContext must be used within a Tabs')
     }
     return context
 }

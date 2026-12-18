@@ -57,14 +57,13 @@ export function useHighlight(registry: Ref<HighlightItem[]>, options: UseHighlig
         const items = getNavigable()
         if (items.length === 0) return
 
-        if (highlightValue.value === null) {
+        const index = items.findIndex((item) => item.value === highlightValue.value)
+
+        // No highlight, or the highlighted item is gone: start from the first item
+        if (index === -1) {
             highlightValue.value = items[0].value
             return
         }
-
-        const index = items.findIndex((item) => item.value === highlightValue.value)
-
-        if (index === -1) return
 
         if (index === items.length - 1) {
             if (loop) highlightValue.value = items[0].value
@@ -77,14 +76,13 @@ export function useHighlight(registry: Ref<HighlightItem[]>, options: UseHighlig
         const items = getNavigable()
         if (items.length === 0) return
 
-        if (highlightValue.value === null) {
+        const index = items.findIndex((item) => item.value === highlightValue.value)
+
+        // No highlight, or the highlighted item is gone: start from the last item
+        if (index === -1) {
             highlightValue.value = items[items.length - 1].value
             return
         }
-
-        const index = items.findIndex((item) => item.value === highlightValue.value)
-
-        if (index === -1) return
 
         if (index === 0) {
             if (loop) highlightValue.value = items[items.length - 1].value

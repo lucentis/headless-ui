@@ -1,52 +1,33 @@
 import { watch, onUnmounted } from 'vue'
 import type { Ref } from 'vue'
 import { isClient } from './isClient'
-
-const FOCUSABLE_SELECTOR = [
-    'a[href]',
-    'button:not([disabled])',
-    'input:not([disabled])',
-    'select:not([disabled])',
-    'textarea:not([disabled])',
-    '[tabindex]:not([tabindex="-1"])',
-].join(', ')
+import { Keys } from './keys'
+import { getFocusableElements, useFocusManagement } from './useFocusManagement'
 
 export interface UseFocusTrapOptions {
     container: Ref<HTMLElement | null>
     active: Ref<boolean>
     initialFocus?: Ref<HTMLElement | null>
+    /** Fallback target when the element that was focused on activation is unusable. See useFocusManagement. */
+    returnFocus?: Ref<HTMLElement | null>
 }
 
-function getFocusableElements(container: HTMLElement): HTMLElement[] {
-    return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
-        (el) => !el.closest('[inert]'),
-    )
-}
-
-function getInitialFocusTarget(container: HTMLElement, initialFocus?: HTMLElement | null): HTMLElement {
-    // 1. initialFocus prop
-    if (initialFocus) return initialFocus
-
-    // 2. data-autofocus attribute
-    const autofocus = container.querySelector<HTMLElement>('[data-autofocus]')
-    if (autofocus) return autofocus
-
-    // 3. first focusable element
-    const focusable = getFocusableElements(container)
-    if (focusable.length > 0) return focusable[0]
-
-    // 4. container itself
-    container.setAttribute('tabindex', '-1')
-    return container
-}
-
+/**
+ * Keeps keyboard focus within a container while active.
+ *
+ * Focus placement and restoration are handled by useFocusManagement.
+ *
+ * @param options - Focus trap configuration.
+ */
 export function useFocusTrap(options: UseFocusTrapOptions): void {
-    const { container, active, initialFocus } = options
+    const { container, active, initialFocus, returnFocus } = options
 
-    let previousFocus: HTMLElement | null = null
+    useFocusManagement({ container, active, initialFocus, returnFocus })
+
+    let isTrapped = false
 
     function onKeydown(event: KeyboardEvent): void {
-        if (event.key !== 'Tab') return
+        if (event.key !== Keys.Tab) return
 
         const el = container.value
         if (!el) return
@@ -59,6 +40,16 @@ export function useFocusTrap(options: UseFocusTrapOptions): void {
 
         const first = focusable[0]
         const last = focusable[focusable.length - 1]
+        const current = document.activeElement
+
+        // The focus is lost or on the container itself: bring it back inside.
+        // An element outside the container is left alone, it may belong to a nested layer.
+        if (!current || current === document.body || current === el) {
+            event.preventDefault()
+            const target = event.shiftKey ? last : first
+            target.focus()
+            return
+        }
 
         if (event.shiftKey) {
             if (document.activeElement === first) {
@@ -73,40 +64,28 @@ export function useFocusTrap(options: UseFocusTrapOptions): void {
         }
     }
 
-    function activate(): void {
-        if (!isClient) return
-
-        const el = container.value
-        if (!el) return
-
-        previousFocus = document.activeElement as HTMLElement
-
-        const target = getInitialFocusTarget(el, initialFocus?.value)
-        target.focus({ preventScroll: true })
+    function activateTrap(): void {
+        if (!isClient || isTrapped || !container.value) return
 
         document.addEventListener('keydown', onKeydown)
+        isTrapped = true
     }
 
-    function deactivate(): void {
-        if (!isClient) return
+    function deactivateTrap(): void {
+        if (!isClient || !isTrapped) return
 
         document.removeEventListener('keydown', onKeydown)
-
-        if (previousFocus && document.contains(previousFocus)) {
-            previousFocus.focus({ preventScroll: true })
-        }
-
-        previousFocus = null
+        isTrapped = false
     }
 
     watch(
-        active,
-        (isActive) => {
-            if (isActive) activate()
-            else deactivate()
+        [active, container],
+        ([isActive, el]) => {
+            if (isActive && el) activateTrap()
+            else deactivateTrap()
         },
         { immediate: true, flush: 'post' },
     )
 
-    onUnmounted(deactivate)
+    onUnmounted(deactivateTrap)
 }

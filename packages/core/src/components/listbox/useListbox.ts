@@ -17,25 +17,31 @@ import type {
 } from './types'
 import { ListboxInternalKey } from '../../keys/internal-keys'
 
+/**
+ * Provides the state, actions and accessibility bindings for a listbox.
+ *
+ * @param props - Listbox configuration.
+ * @returns The listbox API.
+ */
 export function useListbox(props: UseListboxProps = {}): ListboxApi {
-    const multiple = computed(() => toValue(props.multiple) ?? false)
+    const multiple = props.multiple ?? false
     const orientation = computed(() => toValue(props.orientation) ?? 'vertical')
     const isDisabled = useDisabled(props.disabled)
 
-    const defaultValue = props.defaultValue ?? (multiple.value ? [] : '')
+    const defaultValue = props.defaultValue ?? (multiple ? [] : '')
     const initialValue = toValue(props.value) ?? props.defaultValue
 
     if (initialValue !== undefined) {
         const isArray = Array.isArray(initialValue)
 
-        if (!multiple.value && isArray) {
+        if (!multiple && isArray) {
             warnDev(
                 'useListbox()',
                 'The Listbox is single-select but the value is an array. Use a string, or set multiple to true.',
             )
         }
 
-        if (multiple.value && !isArray) {
+        if (multiple && !isArray) {
             warnDev(
                 'useListbox()',
                 'The Listbox is multiple-select but the value is a string. Use an array, or set multiple to false.',
@@ -60,7 +66,7 @@ export function useListbox(props: UseListboxProps = {}): ListboxApi {
         value,
         highlightValue,
         isDisabled,
-        multiple,
+        isMultiple: multiple,
         orientation,
     })
 
@@ -73,6 +79,11 @@ export function useListbox(props: UseListboxProps = {}): ListboxApi {
         isHighlighted,
 
         select: (optionValue: string) => {
+            if (optionValue === '') {
+                warnDev('useListbox().actions.select()', 'Cannot select an option with an empty value.')
+                return
+            }
+
             if (isDisabled.value) {
                 warnDev('useListbox().actions.select()', 'Cannot select an option because the Listbox is disabled.')
                 return
@@ -93,7 +104,7 @@ export function useListbox(props: UseListboxProps = {}): ListboxApi {
                 return
             }
 
-            if (multiple.value) {
+            if (multiple) {
                 const current = Array.isArray(value.value) ? value.value : []
 
                 if (!current.includes(optionValue)) {
@@ -105,6 +116,11 @@ export function useListbox(props: UseListboxProps = {}): ListboxApi {
         },
 
         toggle: (optionValue: string) => {
+            if (optionValue === '') {
+                warnDev('useListbox().actions.toggle()', 'Cannot toggle an option with an empty value.')
+                return
+            }
+
             const option = getItem(optionValue)
 
             if (!option) {
@@ -124,13 +140,20 @@ export function useListbox(props: UseListboxProps = {}): ListboxApi {
             }
 
             if (actions.isSelected(optionValue)) {
-                actions.deselect(optionValue)
+                if (multiple) {
+                    actions.deselect(optionValue)
+                }
             } else {
                 actions.select(optionValue)
             }
         },
 
         deselect: (optionValue: string) => {
+            if (optionValue === '') {
+                warnDev('useListbox().actions.deselect()', 'Cannot deselect an option with an empty value.')
+                return
+            }
+
             if (isDisabled.value) {
                 warnDev('useListbox().actions.deselect()', 'Cannot deselect an option because the Listbox is disabled.')
                 return
@@ -142,7 +165,7 @@ export function useListbox(props: UseListboxProps = {}): ListboxApi {
                 return
             }
 
-            if (multiple.value) {
+            if (multiple) {
                 const current = Array.isArray(value.value) ? value.value : []
                 setValue(current.filter((v) => v !== optionValue))
             } else {
@@ -151,6 +174,8 @@ export function useListbox(props: UseListboxProps = {}): ListboxApi {
         },
 
         isSelected: (optionValue: string) => {
+            if (optionValue === '') return false
+
             return Array.isArray(value.value) ? value.value.includes(optionValue) : value.value === optionValue
         },
     }
@@ -179,7 +204,7 @@ export function useListbox(props: UseListboxProps = {}): ListboxApi {
     const rootBindings = computed(() => ({
         id: listboxId,
         role: 'listbox' as const,
-        'aria-multiselectable': multiple.value ? (true as const) : undefined,
+        'aria-multiselectable': multiple ? (true as const) : undefined,
         'aria-disabled': isDisabled.value ? (true as const) : undefined,
         'aria-activedescendant': highlightValue.value ? getItem(highlightValue.value)?.id : undefined,
         'aria-orientation': orientation.value === 'horizontal' ? ('horizontal' as const) : undefined,

@@ -1,14 +1,17 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { defineComponent, nextTick, ref } from 'vue'
 import { mount } from '@vue/test-utils'
+import { provideConfig } from '../../config'
+import type { HeadlessUIConfig } from '../../config'
 import { useDialog } from './useDialog'
 import { provideDialogContext, useDialogContext } from './DialogContext'
 
-function createHost(props: Parameters<typeof useDialog>[0] = {}) {
+function createHost(props: Parameters<typeof useDialog>[0] = {}, config: Partial<HeadlessUIConfig> = {}) {
     let exposed: ReturnType<typeof useDialog>
 
     const Host = defineComponent({
         setup() {
+            provideConfig(config)
             exposed = useDialog(props)
         },
         template: '<div />',
@@ -36,6 +39,7 @@ describe('useDialog', () => {
     beforeEach(() => {
         document.body.style.overflow = ''
         document.body.style.paddingRight = ''
+        document.body.style.marginRight = ''
     })
 
     describe('state', () => {
@@ -259,6 +263,40 @@ describe('useDialog', () => {
             expect(typeof bindings.content.id).toBe('string')
             wrapper.unmount()
         })
+
+        it('uses aria-labelledby by default', () => {
+            const { bindings, wrapper } = createHost()
+
+            expect(bindings.content['aria-labelledby']).toBe(bindings.title.id)
+            expect(bindings.content['aria-label']).toBeUndefined()
+
+            wrapper.unmount()
+        })
+
+        it('uses aria-label instead of aria-labelledby when provided', () => {
+            const { bindings, wrapper } = createHost({ ariaLabel: 'Confirmation' })
+
+            expect(bindings.content['aria-label']).toBe('Confirmation')
+            expect(bindings.content['aria-labelledby']).toBeUndefined()
+
+            wrapper.unmount()
+        })
+
+        it('reacts when ariaLabel changes', async () => {
+            const ariaLabel = ref('Confirmation')
+            const { bindings, wrapper } = createHost({ ariaLabel })
+
+            expect(bindings.content['aria-label']).toBe('Confirmation')
+            expect(bindings.content['aria-labelledby']).toBeUndefined()
+
+            ariaLabel.value = ''
+            await nextTick()
+
+            expect(bindings.content['aria-label']).toBeUndefined()
+            expect(bindings.content['aria-labelledby']).toBe(bindings.title.id)
+
+            wrapper.unmount()
+        })
     })
 
     describe('escape key', () => {
@@ -297,6 +335,23 @@ describe('useDialog', () => {
             expect(document.body.style.overflow).toBe('')
             wrapper.unmount()
         })
+
+        it('locks scroll without compensating the scrollbar in none mode', async () => {
+            const { actions, wrapper } = createHost({ modal: true }, { scrollLock: 'none' })
+
+            actions.open()
+            await nextTick()
+
+            expect(document.body.style.overflow).toBe('hidden')
+            expect(document.body.style.paddingRight).toBe('')
+            expect(document.body.style.marginRight).toBe('')
+
+            actions.close()
+            await nextTick()
+
+            expect(document.body.style.overflow).toBe('')
+            wrapper.unmount()
+        })
     })
 
     describe('context', () => {
@@ -307,7 +362,7 @@ describe('useDialog', () => {
                 },
                 template: '<div />',
             })
-            expect(() => mount(Host)).toThrow('[headless-ui] useDialogContext must be used within a Dialog')
+            expect(() => mount(Host)).toThrow('[Headless UI] useDialogContext must be used within a Dialog')
         })
 
         it('useDialogContext returns api inside provider', () => {

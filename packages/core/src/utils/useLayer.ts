@@ -15,7 +15,7 @@ export interface Layer {
     /** True when this layer is the topmost active layer. */
     isTopLayer: Readonly<Ref<boolean>>
     /** Whether an outside click is allowed for this layer. */
-    acceptsOutsideClick: (target: Node) => boolean
+    acceptsOutsideClick: (target: Node, composedPath?: readonly EventTarget[]) => boolean
 }
 
 interface LayerEntry {
@@ -62,12 +62,16 @@ export function useLayer(options: UseLayerOptions): Layer {
     return {
         isTopLayer,
 
-        acceptsOutsideClick(target) {
+        acceptsOutsideClick(target, composedPath) {
             const above = getLayersAbove()
 
             if (above.some((layer) => layer.isModal())) return false
 
-            return !above.some((layer) => layer.targets.some((ref) => ref.value?.contains(target)))
+            return !above.some((layer) =>
+                layer.targets.some(
+                    (ref) => ref.value && (composedPath?.includes(ref.value) || ref.value.contains(target)),
+                ),
+            )
         },
     }
 }

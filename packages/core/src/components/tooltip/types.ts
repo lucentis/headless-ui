@@ -12,7 +12,7 @@ export interface UseTooltipProps {
     delayDuration?: MaybeRef<number>
     /** A disabled tooltip never opens from hover or focus, and `open` is blocked. */
     disabled?: MaybeRef<boolean>
-    /** Surcharge the global closeOnEscape option */
+    /** Overrides the global `closeOnEscape` configuration. */
     closeOnEscape?: MaybeRef<boolean>
 }
 
@@ -33,8 +33,8 @@ export interface TooltipActions {
 export interface TooltipBindings {
     trigger: {
         'data-state': 'open' | 'closed'
-        'aria-describedby': string
-        onPointerenter: () => void
+        'aria-describedby': string | undefined
+        onPointerenter: (event?: PointerEvent) => void
         onPointerleave: () => void
         onFocus: () => void
         onBlur: () => void

@@ -172,21 +172,21 @@ describe('useTabs', () => {
             expect(actions.isSelected('tab-2')).toBe(false)
         })
 
-        it('focus updates focusedValue', async () => {
+        it('highlight updates highlightValue', async () => {
             const { tabs } = createTriggerHost({ activation: 'automatic' }, { value: 'tab-1' })
             tabs.actions.highlight('tab-1')
             await nextTick()
             expect(tabs.state.highlightValue).toBe('tab-1')
         })
 
-        it('focus also selects in automatic mode', async () => {
+        it('highlight also selects in automatic mode', async () => {
             const { tabs } = createTriggerHost({ activation: 'automatic' }, { value: 'tab-1' })
             tabs.actions.highlight('tab-1')
             await nextTick()
             expect(tabs.state.value).toBe('tab-1')
         })
 
-        it('focus does not select in manual mode', async () => {
+        it('highlight does not select in manual mode', async () => {
             const { state, actions } = createTabsHost({ activation: 'manual' })
             actions.highlight('tab-1')
             await nextTick()
@@ -200,6 +200,176 @@ describe('useTabs', () => {
             actions.select('tab-2')
             await nextTick()
             expect(actions.isSelected('tab-1')).toBe(true)
+        })
+    })
+
+    describe('tab stop', () => {
+        function isTabStop(api: ReturnType<typeof useTabs>, value: string) {
+            return api[TabsInternalKey].isTabStop(value)
+        }
+
+        it('is the first enabled tab when nothing is selected', () => {
+            const { api } = createTabsHost()
+            registerTab(api, 'tab-1')
+            registerTab(api, 'tab-2')
+
+            expect(isTabStop(api, 'tab-1')).toBe(true)
+            expect(isTabStop(api, 'tab-2')).toBe(false)
+        })
+
+        it('skips disabled tabs when nothing is selected', () => {
+            const { api } = createTabsHost()
+            registerTab(api, 'tab-1', true)
+            registerTab(api, 'tab-2')
+
+            expect(isTabStop(api, 'tab-1')).toBe(false)
+            expect(isTabStop(api, 'tab-2')).toBe(true)
+        })
+
+        it('is the selected tab', () => {
+            const { api } = createTabsHost({ defaultValue: 'tab-2' })
+            registerTab(api, 'tab-1')
+            registerTab(api, 'tab-2')
+
+            expect(isTabStop(api, 'tab-1')).toBe(false)
+            expect(isTabStop(api, 'tab-2')).toBe(true)
+        })
+
+        it('falls back to the first enabled tab when the selected value has no trigger', () => {
+            const { api } = createTabsHost({ defaultValue: 'unknown' })
+            registerTab(api, 'tab-1')
+            registerTab(api, 'tab-2')
+
+            expect(isTabStop(api, 'tab-1')).toBe(true)
+        })
+
+        it('trusts the selected value before any trigger is registered', () => {
+            const { api } = createTabsHost({ defaultValue: 'tab-2' })
+
+            expect(isTabStop(api, 'tab-2')).toBe(true)
+            expect(isTabStop(api, 'tab-1')).toBe(false)
+        })
+
+        describe('when the value changes from outside', () => {
+            function registerWithElement(api: ReturnType<typeof useTabs>, value: string) {
+                const element = document.createElement('button')
+                const focus = vi.spyOn(element, 'focus')
+                api[TabsInternalKey].linkTrigger({
+                    value,
+                    disabled: computed(() => false),
+                    triggerRef: ref<HTMLElement | null>(element),
+                })
+                return focus
+            }
+
+            async function settle() {
+                await nextTick()
+                await nextTick()
+            }
+
+            it('moves the tab stop with a controlled value', async () => {
+                const value = ref('tab-1')
+                const { api } = createTabsHost({ value, onValueChange: vi.fn() })
+                registerTab(api, 'tab-1')
+                registerTab(api, 'tab-2')
+                registerTab(api, 'tab-3')
+
+                value.value = 'tab-3'
+                await settle()
+
+                expect(isTabStop(api, 'tab-3')).toBe(true)
+                expect(isTabStop(api, 'tab-1')).toBe(false)
+                expect(api.state.highlightValue).toBe('tab-3')
+            })
+
+            it('moves the tab stop with select', async () => {
+                const { api, actions } = createTabsHost({ defaultValue: 'tab-1' })
+                registerTab(api, 'tab-1')
+                registerTab(api, 'tab-2')
+
+                actions.select('tab-2')
+                await settle()
+
+                expect(isTabStop(api, 'tab-2')).toBe(true)
+            })
+
+            it('moves the focus when the user navigates back to the selected tab in manual mode', async () => {
+                const { api, actions } = createTabsHost({ defaultValue: 'tab-1', activation: 'manual' })
+                const focus = registerWithElement(api, 'tab-1')
+                registerTab(api, 'tab-2')
+
+                actions.highlight('tab-2')
+                await settle()
+                actions.highlight('tab-1')
+                await settle()
+
+                expect(focus).toHaveBeenCalledTimes(1)
+            })
+
+            it('does not warn when the value changes from outside while the tabs are disabled', async () => {
+                const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+                const value = ref('tab-1')
+                const { api } = createTabsHost({ value, onValueChange: vi.fn(), disabled: true })
+                registerTab(api, 'tab-1')
+                registerTab(api, 'tab-2')
+
+                value.value = 'tab-2'
+                await settle()
+
+                expect(warnSpy).not.toHaveBeenCalled()
+                warnSpy.mockRestore()
+            })
+
+            it('does not select again', async () => {
+                const value = ref('tab-1')
+                const onValueChange = vi.fn()
+                const { api } = createTabsHost({ value, onValueChange })
+                registerTab(api, 'tab-1')
+                registerTab(api, 'tab-2')
+
+                value.value = 'tab-2'
+                await settle()
+
+                expect(onValueChange).not.toHaveBeenCalled()
+            })
+
+            it('starts the keyboard navigation from the new tab', async () => {
+                const value = ref('tab-1')
+                const { api, actions } = createTabsHost({ value, onValueChange: vi.fn(), activation: 'manual' })
+                registerTab(api, 'tab-1')
+                registerTab(api, 'tab-2')
+                registerTab(api, 'tab-3')
+
+                value.value = 'tab-3'
+                await settle()
+                actions.highlightPrev()
+
+                expect(api.state.highlightValue).toBe('tab-2')
+            })
+
+            it('falls back to the first enabled tab when the value becomes empty', async () => {
+                const value = ref('tab-2')
+                const { api } = createTabsHost({ value, onValueChange: vi.fn() })
+                registerTab(api, 'tab-1')
+                registerTab(api, 'tab-2')
+
+                value.value = ''
+                await settle()
+
+                expect(api.state.highlightValue).toBeNull()
+                expect(isTabStop(api, 'tab-1')).toBe(true)
+            })
+
+            it('still focuses a tab highlighted by the user', async () => {
+                const { api, actions } = createTabsHost({ defaultValue: 'tab-1' })
+                registerTab(api, 'tab-1')
+                const focus = registerWithElement(api, 'tab-2')
+
+                actions.highlight('tab-2')
+                await settle()
+
+                expect(focus).toHaveBeenCalledTimes(1)
+            })
         })
     })
 
@@ -293,14 +463,14 @@ describe('useTabsTrigger', () => {
             expect(bindings.trigger['aria-selected']).toBe(true)
         })
 
-        it('tabindex is 0 when selected', () => {
+        it('tabindex is 0 when highlighted', () => {
             const { bindings } = createTriggerHost({ defaultValue: 'tab-1' }, { value: 'tab-1' })
             expect(bindings.trigger.tabindex).toBe(0)
         })
 
-        it('tabindex is -1 when not selected', () => {
+        it('tabindex is 0 on the first enabled trigger when nothing is selected', () => {
             const { bindings } = createTriggerHost({}, { value: 'tab-1' })
-            expect(bindings.trigger.tabindex).toBe(-1)
+            expect(bindings.trigger.tabindex).toBe(0)
         })
 
         it('data-state is active when selected', () => {
@@ -330,6 +500,16 @@ describe('useTabsTrigger', () => {
         it('data-orientation reflects tabs orientation', () => {
             const { bindings } = createTriggerHost({ orientation: 'vertical' }, { value: 'tab-1' })
             expect(bindings.trigger['data-orientation']).toBe('vertical')
+        })
+
+        it('tabindex is 0 when highlighted but not selected in manual mode', async () => {
+            const { tabs, bindings } = createTriggerHost({ activation: 'manual' }, { value: 'tab-1' })
+
+            tabs.actions.highlight('tab-1')
+            await nextTick()
+
+            expect(bindings.trigger.tabindex).toBe(0)
+            expect(bindings.trigger['aria-selected']).toBe(false)
         })
     })
 })
@@ -381,7 +561,7 @@ describe('useTabsPanel', () => {
                 },
                 template: '<div />',
             })
-            expect(() => mount(Host)).toThrow('[headless-ui] useTabsContext must be used within a Tabs')
+            expect(() => mount(Host)).toThrow('[Headless UI] useTabsContext must be used within a Tabs')
         })
 
         it('useTabsContext returns api inside provider', () => {

@@ -126,6 +126,28 @@ describe('useLayer', () => {
             expect(first.layer.acceptsOutsideClick(inside)).toBe(false)
         })
 
+        it('rejects clicks inside a Shadow DOM target above', () => {
+            const first = createLayer()
+            const second = createLayer()
+
+            const shadowHost = document.createElement('div')
+            const shadowRoot = shadowHost.attachShadow({ mode: 'open' })
+            const shadowTarget = document.createElement('div')
+            const inside = document.createElement('button')
+
+            shadowTarget.appendChild(inside)
+            shadowRoot.appendChild(shadowTarget)
+            document.body.appendChild(shadowHost)
+
+            second.target.value = shadowTarget
+
+            const composedPath = [inside, shadowTarget, shadowRoot, shadowHost, document, window]
+
+            expect(first.layer.acceptsOutsideClick(shadowHost, composedPath)).toBe(false)
+
+            shadowHost.remove()
+        })
+
         it('accepts clicks outside non-modal layers above', () => {
             const first = createLayer()
             createLayer()

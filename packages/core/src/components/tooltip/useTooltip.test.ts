@@ -60,7 +60,7 @@ describe('useTooltip', () => {
             wrapper.unmount()
         })
 
-        it('contentId is a stable string', () => {
+        it('content id is a string', () => {
             const { bindings, wrapper } = createHost()
             expect(typeof bindings.content.id).toBe('string')
             wrapper.unmount()
@@ -165,6 +165,28 @@ describe('useTooltip', () => {
 
             wrapper.unmount()
         })
+
+        it('does not open on touch pointerenter', async () => {
+            const { state, bindings, wrapper } = createHost({ delayDuration: 0 })
+
+            bindings.trigger.onPointerenter({ pointerType: 'touch' } as PointerEvent)
+            await nextTick()
+
+            expect(state.isOpen).toBe(false)
+
+            wrapper.unmount()
+        })
+
+        it('opens on pen pointerenter', async () => {
+            const { state, bindings, wrapper } = createHost({ delayDuration: 0 })
+
+            bindings.trigger.onPointerenter({ pointerType: 'pen' } as PointerEvent)
+            await nextTick()
+
+            expect(state.isOpen).toBe(true)
+
+            wrapper.unmount()
+        })
     })
 
     describe('delayDuration as a ref', () => {
@@ -205,15 +227,26 @@ describe('useTooltip', () => {
             wrapper.unmount()
         })
 
-        it('aria-describedby matches contentId', () => {
+        it('does not expose aria-describedby when closed', () => {
             const { bindings, wrapper } = createHost()
+
+            expect(bindings.trigger['aria-describedby']).toBeUndefined()
+
+            wrapper.unmount()
+        })
+
+        it('aria-describedby references the content when open', async () => {
+            const { bindings, actions, wrapper } = createHost()
+
+            actions.open()
+            await nextTick()
 
             expect(bindings.trigger['aria-describedby']).toBe(bindings.content.id)
 
             wrapper.unmount()
         })
 
-        it('onFocus opens immediately', async () => {
+        it('onFocus opens after the default delay', async () => {
             const { state, bindings, wrapper } = createHost()
 
             bindings.trigger.onFocus()
@@ -229,13 +262,17 @@ describe('useTooltip', () => {
             wrapper.unmount()
         })
 
-        it('onBlur closes immediately', async () => {
-            const { state, bindings, wrapper } = createHost()
+        it('onBlur closes after the close delay', async () => {
+            const { state, actions, bindings, wrapper } = createHost()
 
-            bindings.trigger.onFocus()
+            actions.open()
             await nextTick()
 
             bindings.trigger.onBlur()
+
+            expect(state.isOpen).toBe(true)
+
+            vi.advanceTimersByTime(100)
             await nextTick()
 
             expect(state.isOpen).toBe(false)
@@ -283,12 +320,6 @@ describe('useTooltip', () => {
 
             expect(bindings.content['data-state']).toBe('open')
 
-            wrapper.unmount()
-        })
-
-        it('id matches contentId', () => {
-            const { bindings, wrapper } = createHost()
-            expect(bindings.content.id).toBe(bindings.content.id)
             wrapper.unmount()
         })
     })
@@ -343,7 +374,7 @@ describe('useTooltip', () => {
                 template: '<div />',
             })
 
-            expect(() => mount(Host)).toThrow('[headless-ui] useTooltipContext must be used within a Tooltip')
+            expect(() => mount(Host)).toThrow('[Headless UI] useTooltipContext must be used within a Tooltip')
         })
 
         it('useTooltipContext returns api inside provider', () => {

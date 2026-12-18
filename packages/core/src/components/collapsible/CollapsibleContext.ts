@@ -11,7 +11,7 @@ export function provideCollapsibleContext(api: CollapsibleApi): void {
 export function useCollapsibleContext(): CollapsibleApi {
     const context = inject(CollapsibleContextKey)
     if (!context) {
-        throw new Error('[headless-ui] useCollapsibleContext must be used within a Collapsible')
+        throw new Error('[Headless UI] useCollapsibleContext must be used within a Collapsible')
     }
     return context
 }

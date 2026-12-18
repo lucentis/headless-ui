@@ -6,6 +6,13 @@ import { useDisabled } from '../../utils/useDisabled'
 import type { MenuApi, MenuItemApi, MenuItemState, MenuItemBindings, UseMenuItemProps } from './types'
 import { MenuInternalKey } from '../../keys/internal-keys'
 
+/**
+ * Provides the state and accessibility bindings for a menu item.
+ *
+ * @param props - Menu item configuration.
+ * @param menu - Optional parent Menu API. Uses the provided context when omitted.
+ * @returns The menu item API.
+ */
 export function useMenuItem(props: UseMenuItemProps, menu?: MenuApi): MenuItemApi {
     const menuApi = menu ?? useMenuContext()
     const { registerItem, unregisterItem } = menuApi[MenuInternalKey]
@@ -20,8 +27,17 @@ export function useMenuItem(props: UseMenuItemProps, menu?: MenuApi): MenuItemAp
         }
     })
 
-    onMounted(() => registerItem({ value: props.value, id: itemId, disabled: isDisabled, onClick }))
-    onUnmounted(() => unregisterItem(props.value))
+    let isRegistered = false
+
+    onMounted(() => {
+        isRegistered = registerItem({ value: props.value, id: itemId, disabled: isDisabled, onClick })
+    })
+
+    onUnmounted(() => {
+        if (isRegistered) {
+            unregisterItem(props.value)
+        }
+    })
 
     const state: MenuItemState = reactive({
         isHighlighted,
