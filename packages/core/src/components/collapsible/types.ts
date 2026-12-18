@@ -8,7 +8,7 @@ export interface UseCollapsibleProps {
     open?: MaybeRef<boolean>
     /** Called when the open state should change. */
     onOpenChange?: (value: boolean) => void
-    /** A disabled collapsible blocks `open`, `close` and `toggle`. Calling them directly logs a dev warning. */
+    /** A disabled collapsible blocks `open` and `toggle`. Calling them directly logs a dev warning. `close` is always allowed. */
     disabled?: MaybeRef<boolean>
     /** Called whenever the trigger is clicked, before any toggle. Calling preventDefault() cancels the toggle. */
     onTriggerClick?: (event: MouseEvent) => void
@@ -21,7 +21,7 @@ export interface CollapsibleState {
     isDisabled: boolean
 }
 
-/** Blocked when the collapsible is disabled: the call does nothing and logs a dev warning. */
+/** `open` and `toggle` do nothing and log a dev warning when the collapsible is disabled. `close` is always allowed. */
 export interface CollapsibleActions {
     open: () => void
     close: () => void
