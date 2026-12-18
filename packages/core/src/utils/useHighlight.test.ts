@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { computed, defineComponent, nextTick, shallowRef } from 'vue'
+import { computed, defineComponent, shallowRef } from 'vue'
 import type { ComputedRef } from 'vue'
 import { mount } from '@vue/test-utils'
 import { useHighlight } from './useHighlight'
