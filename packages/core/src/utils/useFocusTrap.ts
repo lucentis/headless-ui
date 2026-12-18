@@ -40,6 +40,16 @@ export function useFocusTrap(options: UseFocusTrapOptions): void {
 
         const first = focusable[0]
         const last = focusable[focusable.length - 1]
+        const current = document.activeElement
+
+        // The focus is lost or on the container itself: bring it back inside.
+        // An element outside the container is left alone, it may belong to a nested layer.
+        if (!current || current === document.body || current === el) {
+            event.preventDefault()
+            const target = event.shiftKey ? last : first
+            target.focus()
+            return
+        }
 
         if (event.shiftKey) {
             if (document.activeElement === first) {
