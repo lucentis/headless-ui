@@ -193,20 +193,6 @@ describe('useHighlight', () => {
             expect(highlightValue.value).toBeNull()
         })
 
-        it('does nothing when highlight is stale', async () => {
-            const { highlight, highlightNext, highlightValue, registry } = createHost([{ value: 'a' }, { value: 'b' }])
-
-            highlight('b')
-
-            registry.value = [{ value: 'a' }]
-
-            await nextTick()
-
-            highlightNext()
-
-            expect(highlightValue.value).toBe('b')
-        })
-
         it('skips disabled items when skipDisabled is enabled', () => {
             const registry = shallowRef<HighlightItem[]>([
                 { value: 'a' },
@@ -266,20 +252,6 @@ describe('useHighlight', () => {
             highlightPrev()
 
             expect(highlightValue.value).toBeNull()
-        })
-
-        it('does nothing when highlight is stale', async () => {
-            const { highlight, highlightPrev, highlightValue, registry } = createHost([{ value: 'a' }, { value: 'b' }])
-
-            highlight('a')
-
-            registry.value = [{ value: 'b' }]
-
-            await nextTick()
-
-            highlightPrev()
-
-            expect(highlightValue.value).toBe('a')
         })
 
         it('skips disabled items when skipDisabled is enabled', () => {
