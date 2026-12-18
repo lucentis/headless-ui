@@ -2,6 +2,7 @@ import { computed, reactive } from 'vue'
 import { useTabsContext } from './TabsContext'
 import type { UseTabsPanelProps, TabsPanelApi, TabsApi, TabsPanelState, TabsPanelBindings } from './types'
 import { TabsInternalKey } from '../../keys/internal-keys'
+import { warnDev } from '../../utils/warnDev'
 
 /**
  * Provides the state and accessibility bindings for a tabs panel.
@@ -14,7 +15,13 @@ export function useTabsPanel(props: UseTabsPanelProps, tabs?: TabsApi): TabsPane
     const tabsApi = tabs ?? useTabsContext()
     const { getPanelId, getTriggerId } = tabsApi[TabsInternalKey]
 
-    const isSelected = computed(() => tabsApi.actions.isSelected(props.value))
+    const isValidValue = props.value !== ''
+
+    if (!isValidValue) {
+        warnDev('useTabsPanel()', 'The panel value must not be empty.')
+    }
+
+    const isSelected = computed(() => isValidValue && tabsApi.actions.isSelected(props.value))
 
     const state: TabsPanelState = reactive({
         isSelected,
