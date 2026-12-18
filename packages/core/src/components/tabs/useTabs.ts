@@ -88,6 +88,11 @@ export function useTabs(props: UseTabsProps = {}): TabsApi {
         isHighlighted,
 
         select(tabValue: string): void {
+            if (tabValue === '') {
+                warnDev('useTabs().actions.select()', 'Cannot select a tab with an empty value.')
+                return
+            }
+
             if (isDisabled.value) {
                 warnDev('useTabs().actions.select()', 'Cannot select a tab because the Tabs is disabled.')
                 return
@@ -112,7 +117,7 @@ export function useTabs(props: UseTabsProps = {}): TabsApi {
         },
 
         isSelected(tabValue: string): boolean {
-            return value.value === tabValue
+            return tabValue !== '' && value.value === tabValue
         },
     }
 

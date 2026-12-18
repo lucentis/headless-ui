@@ -79,6 +79,11 @@ export function useListbox(props: UseListboxProps = {}): ListboxApi {
         isHighlighted,
 
         select: (optionValue: string) => {
+            if (optionValue === '') {
+                warnDev('useListbox().actions.select()', 'Cannot select an option with an empty value.')
+                return
+            }
+
             if (isDisabled.value) {
                 warnDev('useListbox().actions.select()', 'Cannot select an option because the Listbox is disabled.')
                 return
@@ -111,6 +116,11 @@ export function useListbox(props: UseListboxProps = {}): ListboxApi {
         },
 
         toggle: (optionValue: string) => {
+            if (optionValue === '') {
+                warnDev('useListbox().actions.toggle()', 'Cannot toggle an option with an empty value.')
+                return
+            }
+
             const option = getItem(optionValue)
 
             if (!option) {
@@ -139,6 +149,11 @@ export function useListbox(props: UseListboxProps = {}): ListboxApi {
         },
 
         deselect: (optionValue: string) => {
+            if (optionValue === '') {
+                warnDev('useListbox().actions.deselect()', 'Cannot deselect an option with an empty value.')
+                return
+            }
+
             if (isDisabled.value) {
                 warnDev('useListbox().actions.deselect()', 'Cannot deselect an option because the Listbox is disabled.')
                 return
@@ -159,6 +174,8 @@ export function useListbox(props: UseListboxProps = {}): ListboxApi {
         },
 
         isSelected: (optionValue: string) => {
+            if (optionValue === '') return false
+
             return Array.isArray(value.value) ? value.value.includes(optionValue) : value.value === optionValue
         },
     }

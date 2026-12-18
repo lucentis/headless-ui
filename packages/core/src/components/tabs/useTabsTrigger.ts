@@ -13,7 +13,7 @@ import type {
 import { TabsInternalKey } from '../../keys/internal-keys'
 
 /**
- * Provides the state, actions and accessibility bindings for a tabs trigger.
+ * Provides the state and accessibility bindings for a tabs trigger.
  *
  * @param props - Tabs trigger configuration.
  * @param tabs - Optional parent Tabs API. Uses the provided context when omitted.
@@ -23,17 +23,25 @@ export function useTabsTrigger(props: UseTabsTriggerProps, tabs?: TabsApi): Tabs
     const tabsApi = tabs ?? useTabsContext()
     const { getTriggerId, getPanelId, linkTrigger, unlinkTrigger, isTabStop } = tabsApi[TabsInternalKey]
 
+    const isValidValue = props.value !== ''
+
+    if (!isValidValue) {
+        warnDev('useTabsTrigger()', 'The trigger value must not be empty.')
+    }
+
     const ownDisabled = useDisabled(props.disabled)
     const isDisabled = computed(() => tabsApi.state.isDisabled || ownDisabled.value)
-    const isSelected = computed(() => tabsApi.actions.isSelected(props.value))
-    const isHighlighted = computed(() => tabsApi.actions.isHighlighted(props.value))
+    const isSelected = computed(() => isValidValue && tabsApi.actions.isSelected(props.value))
+    const isHighlighted = computed(() => isValidValue && tabsApi.actions.isHighlighted(props.value))
 
     const triggerRef = ref<HTMLElement | null>(null)
 
     let isRegistered = false
 
     onMounted(() => {
-        isRegistered = linkTrigger({ value: props.value, triggerRef, disabled: isDisabled })
+        if (isValidValue) {
+            isRegistered = linkTrigger({ value: props.value, triggerRef, disabled: isDisabled })
+        }
     })
 
     onUnmounted(() => {
@@ -50,6 +58,8 @@ export function useTabsTrigger(props: UseTabsTriggerProps, tabs?: TabsApi): Tabs
 
     const actions: TabsTriggerActions = {
         select: () => {
+            if (!isValidValue) return
+
             if (isDisabled.value) {
                 warnDev(
                     'useTabsTrigger().actions.select()',
@@ -57,6 +67,7 @@ export function useTabsTrigger(props: UseTabsTriggerProps, tabs?: TabsApi): Tabs
                 )
                 return
             }
+
             tabsApi.actions.select(props.value)
         },
     }
@@ -73,7 +84,7 @@ export function useTabsTrigger(props: UseTabsTriggerProps, tabs?: TabsApi): Tabs
         'data-orientation': tabsApi.state.orientation,
         tabindex: isTabStop(props.value) ? (0 as const) : (-1 as const),
         onClick: () => {
-            if (!isDisabled.value) {
+            if (isValidValue && !isDisabled.value) {
                 actions.select()
             }
         },

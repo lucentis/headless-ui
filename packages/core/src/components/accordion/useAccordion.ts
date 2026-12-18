@@ -34,6 +34,7 @@ export function useAccordion(props: UseAccordionProps = {}): AccordionApi {
             )
         }
     }
+
     const { value, setValue } = useControllableState<string | string[]>({
         value: props.value,
         defaultValue,
@@ -48,11 +49,18 @@ export function useAccordion(props: UseAccordionProps = {}): AccordionApi {
 
     const actions: AccordionActions = {
         isExpanded(itemValue: string): boolean {
+            if (itemValue === '') return false
+
             const current = value.value
             return Array.isArray(current) ? current.includes(itemValue) : current === itemValue
         },
 
         expand(itemValue: string): void {
+            if (itemValue === '') {
+                warnDev('useAccordion().actions.expand()', 'Cannot expand an item with an empty value.')
+                return
+            }
+
             if (isDisabled.value) {
                 warnDev(
                     'useAccordion().actions.expand()',
@@ -60,6 +68,7 @@ export function useAccordion(props: UseAccordionProps = {}): AccordionApi {
                 )
                 return
             }
+
             const current = value.value
 
             if (type === 'multiple') {
@@ -71,6 +80,11 @@ export function useAccordion(props: UseAccordionProps = {}): AccordionApi {
         },
 
         collapse(itemValue: string): void {
+            if (itemValue === '') {
+                warnDev('useAccordion().actions.collapse()', 'Cannot collapse an item with an empty value.')
+                return
+            }
+
             if (isDisabled.value) {
                 warnDev(
                     'useAccordion().actions.collapse()',
@@ -78,6 +92,7 @@ export function useAccordion(props: UseAccordionProps = {}): AccordionApi {
                 )
                 return
             }
+
             const current = value.value
 
             if (type === 'multiple') {
@@ -89,6 +104,11 @@ export function useAccordion(props: UseAccordionProps = {}): AccordionApi {
         },
 
         toggle(itemValue: string): void {
+            if (itemValue === '') {
+                warnDev('useAccordion().actions.toggle()', 'Cannot toggle an item with an empty value.')
+                return
+            }
+
             if (isDisabled.value) {
                 warnDev(
                     'useAccordion().actions.toggle()',

@@ -3,6 +3,7 @@ import { useListboxContext } from './ListboxContext'
 import { composeHandlers } from '../../utils/eventHandler'
 import { useDisabled } from '../../utils/useDisabled'
 import { useId } from '../../utils/useId'
+import { warnDev } from '../../utils/warnDev'
 import type {
     UseListboxOptionProps,
     ListboxOptionApi,
@@ -23,17 +24,25 @@ export function useListboxOption(props: UseListboxOptionProps, listbox?: Listbox
     const listboxApi = listbox ?? useListboxContext()
     const { registerOption, unregisterOption } = listboxApi[ListboxInternalKey]
 
+    const isValidValue = props.value !== ''
+
+    if (!isValidValue) {
+        warnDev('useListboxOption()', 'The option value must not be empty.')
+    }
+
     const ownDisabled = useDisabled(props.disabled)
     const isDisabled = computed(() => listboxApi.state.isDisabled || ownDisabled.value)
-    const isSelected = computed(() => listboxApi.actions.isSelected(props.value))
-    const isHighlighted = computed(() => listboxApi.actions.isHighlighted(props.value))
+    const isSelected = computed(() => isValidValue && listboxApi.actions.isSelected(props.value))
+    const isHighlighted = computed(() => isValidValue && listboxApi.actions.isHighlighted(props.value))
 
     const optionId = useId('listbox-option')
 
     let isRegistered = false
 
     onMounted(() => {
-        isRegistered = registerOption({ value: props.value, id: optionId, disabled: isDisabled })
+        if (isValidValue) {
+            isRegistered = registerOption({ value: props.value, id: optionId, disabled: isDisabled })
+        }
     })
 
     onUnmounted(() => {
@@ -58,13 +67,15 @@ export function useListboxOption(props: UseListboxOptionProps, listbox?: Listbox
         'data-selected': isSelected.value ? ('' as const) : undefined,
         onMousedown: (event: MouseEvent) => event.preventDefault(),
         onClick: composeHandlers(props.onClick, () => {
-            if (!isDisabled.value) {
+            if (isValidValue && !isDisabled.value) {
                 listboxApi.rootRef.value?.focus()
                 listboxApi.actions.toggle(props.value)
             }
         }),
         onPointerenter: () => {
-            listboxApi.actions.highlight(props.value)
+            if (isValidValue) {
+                listboxApi.actions.highlight(props.value)
+            }
         },
     }))
 

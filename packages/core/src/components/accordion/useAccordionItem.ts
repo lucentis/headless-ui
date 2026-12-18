@@ -25,9 +25,15 @@ import type {
 export function useAccordionItem(props: UseAccordionItemProps, accordion?: AccordionApi): AccordionItemApi {
     const accordionApi = accordion ?? useAccordionContext()
 
+    const isValidValue = props.value !== ''
+
+    if (!isValidValue) {
+        warnDev('useAccordionItem()', 'The item value must not be empty.')
+    }
+
     const ownDisabled = useDisabled(props.disabled)
     const isDisabled = computed(() => accordionApi.state.isDisabled || ownDisabled.value)
-    const isExpanded = computed(() => accordionApi.actions.isExpanded(props.value))
+    const isExpanded = computed(() => isValidValue && accordionApi.actions.isExpanded(props.value))
     const isPresent = usePresence(isExpanded, useConfig().animationDuration)
 
     const triggerId = useId('accordion-trigger')
@@ -41,6 +47,8 @@ export function useAccordionItem(props: UseAccordionItemProps, accordion?: Accor
 
     const actions: AccordionItemActions = {
         expand: () => {
+            if (!isValidValue) return
+
             if (isDisabled.value) {
                 warnDev(
                     'useAccordionItem().actions.expand()',
@@ -48,9 +56,12 @@ export function useAccordionItem(props: UseAccordionItemProps, accordion?: Accor
                 )
                 return
             }
+
             accordionApi.actions.expand(props.value)
         },
         collapse: () => {
+            if (!isValidValue) return
+
             if (isDisabled.value) {
                 warnDev(
                     'useAccordionItem().actions.collapse()',
@@ -58,9 +69,12 @@ export function useAccordionItem(props: UseAccordionItemProps, accordion?: Accor
                 )
                 return
             }
+
             accordionApi.actions.collapse(props.value)
         },
         toggle: () => {
+            if (!isValidValue) return
+
             if (isDisabled.value) {
                 warnDev(
                     'useAccordionItem().actions.toggle()',
@@ -68,6 +82,7 @@ export function useAccordionItem(props: UseAccordionItemProps, accordion?: Accor
                 )
                 return
             }
+
             accordionApi.actions.toggle(props.value)
         },
     }
@@ -81,7 +96,7 @@ export function useAccordionItem(props: UseAccordionItemProps, accordion?: Accor
         'data-disabled': isDisabled.value ? ('' as const) : undefined,
         'data-state': isExpanded.value ? ('open' as const) : ('closed' as const),
         onClick: composeHandlers(props.onTriggerClick, () => {
-            if (!isDisabled.value) actions.toggle()
+            if (isValidValue && !isDisabled.value) actions.toggle()
         }),
     }))
 
