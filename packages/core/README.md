@@ -149,6 +149,11 @@ provideConfig({
 
 Utilities such as `useControllableState`, `useOpenState`, `useDismiss` and `useFocusTrap` are also exported for building your own components.
 
+## Known limitations
+
+- `useSelect().state.selectedLabel` comes from the registered options. When your options are rendered with `v-if` inside the content, they do not exist while the select is closed and the label is `null`. Keep them mounted and hide them with `v-show`, or register them in the `setup()` of the parent component.
+- Items of menus, listboxes, selects and tabs are navigated in the order they mount, which can differ from the DOM order when items are inserted dynamically.
+
 ## Accessibility
 
 The library owns roles, ARIA states and relationships, generated ids, keyboard interactions and focus management. You provide what only you can know: accessible names (`aria-label`, a dialog title through `bindings.title`), descriptions and page landmarks.

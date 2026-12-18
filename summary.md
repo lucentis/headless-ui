@@ -795,6 +795,8 @@ Handled keyboard events call `preventDefault()` when required by the interaction
 
 `stopPropagation()` is not used by default.
 
+The one exception is `useEscape`: an Escape handled by an overlay does not propagate further, so a global handler on `window` does not also react to it.
+
 If it is required, the reason must be documented.
 
 ---
@@ -1228,7 +1230,7 @@ The library does not own visual stacking order.
 
 Z-index and visual presentation remain consumer concerns.
 
-_Status:_* not implemented yet. No `usePortal` exists and `portalTarget` is not consumed. Overlays currently rely on the consumer's `<Teleport>`.
+**Status:** not implemented yet. No `usePortal` exists and the configuration has no `portalTarget` key. Overlays currently rely on the consumer's `<Teleport>`.
 
 ---
 
@@ -1977,7 +1979,7 @@ Open items, component layer:
 
 Open items, core:
 
-- Publish preparation: package metadata, exports, build output, README, LICENSE and CHANGELOG are done. Remaining: verify the build output (api-extractor warnings, internal types in `index.d.ts`) and validate with `npm pack --dry-run`, `publint` and `@arethetypeswrong/cli`. `prepublishOnly` is already configured in `packages/core/package.json`.
+- Publish preparation: package metadata, exports, build output, README, LICENSE and CHANGELOG are done. The build output, `npm pack --dry-run`, `publint` and `@arethetypeswrong/cli` were checked for `@lucentis/headless-ui-core`, and `prepublishOnly` is configured in `packages/core/package.json`. Only the core package is prepared for the first publish.
 - `useId` still reads `config.idPrefix` (that branch is not reached today).
 - `useDismiss` is now exported from the public index, with tests (`useDismiss.test.ts`). `useRegistry` and `useHighlight` remain internal by design (child-registration coordination, not a public contract).
 - Add `closeOnEscape` / `closeOnOutsideClick` (and scroll lock, animation) props to component APIs so the component layer can override configuration per instance. Only `useTooltip` takes `closeOnEscape` today.
