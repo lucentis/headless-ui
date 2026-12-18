@@ -263,6 +263,40 @@ describe('useDialog', () => {
             expect(typeof bindings.content.id).toBe('string')
             wrapper.unmount()
         })
+
+        it('uses aria-labelledby by default', () => {
+            const { bindings, wrapper } = createHost()
+
+            expect(bindings.content['aria-labelledby']).toBe(bindings.title.id)
+            expect(bindings.content['aria-label']).toBeUndefined()
+
+            wrapper.unmount()
+        })
+
+        it('uses aria-label instead of aria-labelledby when provided', () => {
+            const { bindings, wrapper } = createHost({ ariaLabel: 'Confirmation' })
+
+            expect(bindings.content['aria-label']).toBe('Confirmation')
+            expect(bindings.content['aria-labelledby']).toBeUndefined()
+
+            wrapper.unmount()
+        })
+
+        it('reacts when ariaLabel changes', async () => {
+            const ariaLabel = ref('Confirmation')
+            const { bindings, wrapper } = createHost({ ariaLabel })
+
+            expect(bindings.content['aria-label']).toBe('Confirmation')
+            expect(bindings.content['aria-labelledby']).toBeUndefined()
+
+            ariaLabel.value = ''
+            await nextTick()
+
+            expect(bindings.content['aria-label']).toBeUndefined()
+            expect(bindings.content['aria-labelledby']).toBe(bindings.title.id)
+
+            wrapper.unmount()
+        })
     })
 
     describe('escape key', () => {

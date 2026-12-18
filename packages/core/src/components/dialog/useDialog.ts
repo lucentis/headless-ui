@@ -1,4 +1,4 @@
-import { computed, ref, watch, reactive } from 'vue'
+import { computed, ref, watch, reactive, toValue } from 'vue'
 import { useOpenState } from '../../utils/useOpenState'
 import { useScrollLock } from '../../utils/useScrollLock'
 import { useFocusManagement } from '../../utils/useFocusManagement'
@@ -30,6 +30,8 @@ export function useDialog(props: UseDialogProps = {}): DialogApi {
 
     const titleId = useId('dialog-title')
     const descriptionId = useId('dialog-description')
+
+    const ariaLabel = computed(() => toValue(props.ariaLabel)?.trim() || undefined)
 
     const triggerRef = ref<HTMLElement | null>(null)
     const contentRef = ref<HTMLElement | null>(null)
@@ -90,7 +92,8 @@ export function useDialog(props: UseDialogProps = {}): DialogApi {
         id: contentId,
         role: 'dialog' as const,
         'aria-modal': isModal ? (true as const) : undefined,
-        'aria-labelledby': titleId,
+        'aria-labelledby': ariaLabel.value ? undefined : titleId,
+        'aria-label': ariaLabel.value,
         'data-state': isOpen.value ? ('open' as const) : ('closed' as const),
     }))
 
