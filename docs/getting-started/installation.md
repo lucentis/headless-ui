@@ -7,9 +7,16 @@ Lucentis Headless UI is distributed as two packages:
 
 ## Prerequisites
 
-Before installing Lucentis Headless UI, make sure your project uses **Vue 3.5.32 or later**.
+Both packages require Vue 3.
 
-If Vue is not already installed:
+The minimum Vue version depends on the package you install:
+
+| Package                      | Minimum Vue version |
+| ---------------------------- | ------------------- |
+| `@lucentis/headless-ui-core` | Vue 3.5.0           |
+| `@lucentis/headless-ui`      | Vue 3.5.32          |
+
+If Vue is not already installed, install a compatible version for your chosen package.
 
 ::: code-group
 
