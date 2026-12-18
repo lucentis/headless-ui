@@ -1,3 +1,4 @@
+```vue
 <script setup>
 import { ref } from 'vue'
 import { useCollapsible } from '@lucentis/headless-ui-core'
@@ -63,23 +64,24 @@ const collapsible = useCollapsible({
             <button type="button" @click="collapsible.actions.toggle()">Toggle with action</button>
         </div>
 
-        <div class="alert-demo__state">
+        <div class="collapsible-demo__state">
             <!-- [!code highlight:3] -->
             <span>
-                isOpen: <strong>{{ collpasible.state.isOpen }}</strong>
+                isOpen: <strong>{{ collapsible.state.isOpen }}</strong>
             </span>
 
             <!-- [!code highlight:3] -->
             <span>
-                isPresent: <strong>{{ collpasible.state.isPresent }}</strong>
+                isPresent: <strong>{{ collapsible.state.isPresent }}</strong>
             </span>
 
             <!-- [!code highlight:3] -->
             <span>
-                disabled: <strong>{{ collpasible.state.disabled }}</strong>
+                isDisabled: <strong>{{ collapsible.state.isDisabled }}</strong>
             </span>
         </div>
     </div>
 </template>
 
 <style src="./style.css" scoped />
+```
