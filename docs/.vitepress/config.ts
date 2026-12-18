@@ -29,9 +29,11 @@ export default defineConfig({
         nav: [
             { text: 'Getting Started', link: '/getting-started/introduction' },
             { text: 'Core', link: '/core/' },
-            { text: 'Components', link: '/components/' },
-            { text: 'Guides', link: '/guides/' },
-            { text: 'Changelog', link: '/changelog' },
+
+            // Uncomment when the documentation pages are available.
+            // { text: 'Components', link: '/components/' },
+            // { text: 'Guides', link: '/guides/' },
+            // { text: 'Changelog', link: '/changelog' },
         ],
 
         sidebar: {
@@ -84,6 +86,8 @@ export default defineConfig({
                 },
             ],
 
+            // Uncomment when the Components documentation is available.
+            /*
             '/components/': [
                 {
                     text: 'Components',
@@ -100,7 +104,10 @@ export default defineConfig({
                     ],
                 },
             ],
+            */
 
+            // Uncomment when the Guides documentation is available.
+            /*
             '/guides/': [
                 {
                     text: 'Guides',
@@ -116,6 +123,7 @@ export default defineConfig({
                     ],
                 },
             ],
+            */
         },
 
         outline: {

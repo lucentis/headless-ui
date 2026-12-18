@@ -11,7 +11,7 @@ hero:
           link: /getting-started/introduction
         - theme: alt
           text: Explore Components
-          link: /components/
+          link: /getting-started/quick-start
 
 features:
     - title: Core
