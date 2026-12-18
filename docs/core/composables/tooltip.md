@@ -16,7 +16,7 @@ import { useTooltip } from '@lucentis/headless-ui-core'
 
 The trigger and content bindings establish the accessible relationship between the trigger and the tooltip.
 
-The tooltip opens when the pointer enters the trigger or when the trigger receives focus. It closes when the pointer leaves or the trigger loses focus.
+The tooltip opens when the pointer enters the trigger or when the trigger receives focus. It closes after a short delay when the pointer leaves the trigger or the trigger loses focus.
 
 ## Opening behavior
 
@@ -36,15 +36,17 @@ The option accepts a number or a reactive ref.
 
 Set it to `0` to open immediately.
 
+Pointer events with `pointerType: 'touch'` do not open the tooltip. Focus interactions are still handled independently.
+
 The delay only applies to pointer and focus interactions. Calling `actions.open()` opens the tooltip immediately.
 
 ### Closing delay
 
 When the pointer leaves the trigger or the trigger loses focus, the tooltip closes after a short delay of 100 milliseconds.
 
-This gives the user a brief opportunity to move between the trigger and tooltip content without immediately closing it.
-
 The closing delay is currently fixed and cannot be configured.
+
+The delay does not implement pointer tracking between the trigger and the content. The content bindings do not include pointer event handlers, so moving the pointer from the trigger to the content does not cancel the scheduled closing.
 
 ## Visibility
 
@@ -172,24 +174,24 @@ Use `isPresent` to control rendering when exit animations are needed.
 
 Returns the attributes and event handlers for the trigger element.
 
-| Attribute / Event  | Description                     |
-| ------------------ | ------------------------------- |
-| `data-state`       | `'open'` or `'closed'`.         |
-| `aria-describedby` | References the tooltip content. |
-| `onPointerenter`   | Schedules tooltip opening.      |
-| `onPointerleave`   | Schedules tooltip closing.      |
-| `onFocus`          | Schedules tooltip opening.      |
-| `onBlur`           | Schedules tooltip closing.      |
+| Attribute / Event  | Description                                                    |
+| ------------------ | -------------------------------------------------------------- |
+| `data-state`       | `'open'` or `'closed'`.                                        |
+| `aria-describedby` | References the tooltip content only while the tooltip is open. |
+| `onPointerenter`   | Schedules tooltip opening, except for touch pointer events.    |
+| `onPointerleave`   | Schedules tooltip closing.                                     |
+| `onFocus`          | Schedules tooltip opening.                                     |
+| `onBlur`           | Schedules tooltip closing.                                     |
 
 #### `bindings.content`
 
 Returns the attributes for the tooltip content element.
 
-| Attribute    | Description                                  |
-| ------------ | -------------------------------------------- |
-| `id`         | Unique identifier referenced by the trigger. |
-| `role`       | Always `'tooltip'`.                          |
-| `data-state` | `'open'` or `'closed'`.                      |
+| Attribute    | Description                                             |
+| ------------ | ------------------------------------------------------- |
+| `id`         | Unique identifier referenced by the trigger while open. |
+| `role`       | Always `'tooltip'`.                                     |
+| `data-state` | `'open'` or `'closed'`.                                 |
 
 ## Related
 

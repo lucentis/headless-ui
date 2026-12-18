@@ -150,11 +150,9 @@ Each item exposes actions to change its expansion state.
 item.actions.expand()
 item.actions.collapse()
 item.actions.toggle()
-
-const expanded = item.actions.isExpanded('first')
 ```
 
-The accordion itself also exposes actions that accept an item value:
+The accordion itself also exposes actions that accept an item value, including `isExpanded()` to check its expansion state:
 
 ```ts
 accordion.actions.expand('first')
@@ -207,7 +205,7 @@ Use `isPresent` to control content rendering when exit animations are needed.
 
 | Option          | Type                                  | Default      | Description                                   |
 | --------------- | ------------------------------------- | ------------ | --------------------------------------------- |
-| `type`          | `MaybeRef<'single' \| 'multiple'>`    | `'single'`   | Defines the expansion mode.                   |
+| `type`          | `'single' \| 'multiple'`              | `'single'`   | Defines the expansion mode.                   |
 | `defaultValue`  | `string \| string[]`                  | `''` or `[]` | Initial expanded value in uncontrolled mode.  |
 | `value`         | `MaybeRef<string \| string[]>`        | —            | Controls the expanded value externally.       |
 | `onValueChange` | `(value: string \| string[]) => void` | —            | Called when the expanded value should change. |

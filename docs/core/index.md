@@ -78,7 +78,7 @@ See the [Utilities](/core/utilities/) documentation for details.
 
 Core supports application-wide configuration through `provideConfig`.
 
-This lets you define shared defaults for behaviors such as dismissal, scroll locking, animation duration, and generated ID prefixes.
+This lets you define shared defaults for behaviors such as dismissal, scroll locking, and animation duration.
 
 Individual composables can still receive their own options where applicable.
 

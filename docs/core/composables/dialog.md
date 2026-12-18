@@ -87,7 +87,7 @@ const dialog = useDialog({
 
 A non-modal dialog does not lock page scrolling or trap focus, and does not expose `aria-modal`.
 
-The `modal` option accepts a boolean or a reactive ref.
+The `modal` option accepts a boolean.
 
 The current value is available through `state.isModal`.
 
@@ -125,7 +125,29 @@ Use `isPresent` to control rendering when exit animations are needed.
 
 ## Accessibility bindings
 
-The dialog API provides separate bindings for the overlay, content, title and description.
+The dialog API provides separate bindings for the trigger, overlay, content, title and description.
+
+### Trigger
+
+```vue
+<button v-bind="dialog.bindings.trigger" :ref="dialog.triggerRef">
+    Open dialog
+</button>
+```
+
+The trigger binding provides:
+
+| Attribute       | Description                                   |
+| --------------- | --------------------------------------------- |
+| `aria-haspopup` | Always `'dialog'`.                            |
+| `aria-expanded` | Whether the dialog is open.                   |
+| `aria-controls` | References the dialog content identifier.     |
+| `data-state`    | `'open'` or `'closed'`.                       |
+| `onClick`       | Opens the dialog when the trigger is clicked. |
+
+The trigger only opens the dialog; it does not toggle its visibility.
+
+You can use the `onTriggerClick` option to run custom logic before the dialog opens. Calling `event.preventDefault()` prevents it from opening.
 
 ### Overlay
 
@@ -150,14 +172,14 @@ The overlay receives:
 
 The content receives:
 
-| Attribute          | Description                                  |
-| ------------------ | -------------------------------------------- |
-| `id`               | Unique dialog identifier.                    |
-| `role`             | Always `'dialog'`.                           |
-| `aria-modal`       | `true` for modal dialogs; omitted otherwise. |
-| `aria-labelledby`  | References the title identifier.             |
-| `aria-describedby` | References the description identifier.       |
-| `data-state`       | `'open'` or `'closed'`.                      |
+| Attribute         | Description                                                      |
+| ----------------- | ---------------------------------------------------------------- |
+| `id`              | Unique dialog identifier.                                        |
+| `role`            | Always `'dialog'`.                                               |
+| `aria-modal`      | `true` for modal dialogs; omitted otherwise.                     |
+| `aria-labelledby` | References the title identifier, unless `ariaLabel` is provided. |
+| `aria-label`      | The accessible name provided through `ariaLabel`, when set.      |
+| `data-state`      | `'open'` or `'closed'`.                                          |
 
 ### Title
 
@@ -167,9 +189,9 @@ The content receives:
 </h2>
 ```
 
-The title binding provides an `id` referenced by `aria-labelledby`.
+The title binding provides an `id` referenced by `aria-labelledby` when no `ariaLabel` is provided.
 
-The dialog should have an accessible name. Without an element using the title binding, a development warning is logged. An `aria-label` on the dialog content can also provide an accessible name.
+The dialog should have an accessible name. You can provide one through the title binding or the `ariaLabel` option.
 
 ### Description
 
@@ -179,20 +201,22 @@ The dialog should have an accessible name. Without an element using the title bi
 </p>
 ```
 
-The description binding provides an `id` referenced by `aria-describedby`.
+The description binding provides an `id` that you can use to associate a description with the dialog content through `aria-describedby`.
 
-The description is optional.
+The core does not automatically add `aria-describedby` to the content binding. The description is optional.
 
 ## API
 
 ### `useDialog(options?)`
 
-| Option         | Type                       | Default | Description                              |
-| -------------- | -------------------------- | ------- | ---------------------------------------- |
-| `defaultOpen`  | `boolean`                  | `false` | Initial visibility in uncontrolled mode. |
-| `open`         | `MaybeRef<boolean>`        | —       | Controls visibility externally.          |
-| `onOpenChange` | `(value: boolean) => void` | —       | Called when visibility should change.    |
-| `modal`        | `MaybeRef<boolean>`        | `true`  | Enables or disables modal behavior.      |
+| Option           | Type                          | Default | Description                                                                                   |
+| ---------------- | ----------------------------- | ------- | --------------------------------------------------------------------------------------------- |
+| `defaultOpen`    | `boolean`                     | `false` | Initial visibility in uncontrolled mode.                                                      |
+| `open`           | `MaybeRef<boolean>`           | —       | Controls visibility externally.                                                               |
+| `onOpenChange`   | `(value: boolean) => void`    | —       | Called when visibility should change.                                                         |
+| `modal`          | `boolean`                     | `true`  | Enables or disables modal behavior.                                                           |
+| `ariaLabel`      | `MaybeRef<string>`            | —       | Accessible name for the dialog.                                                               |
+| `onTriggerClick` | `(event: MouseEvent) => void` | —       | Called before the dialog opens from its trigger. Calling `preventDefault()` prevents opening. |
 
 ### State
 
@@ -213,6 +237,7 @@ The description is optional.
 
 | Binding                | Description                                      |
 | ---------------------- | ------------------------------------------------ |
+| `bindings.trigger`     | Attributes and click handler for the trigger.    |
 | `bindings.overlay`     | Attributes for the overlay element.              |
 | `bindings.content`     | Accessibility attributes for the dialog content. |
 | `bindings.title`       | Identifier for the dialog title.                 |

@@ -91,7 +91,7 @@ When a `layer` is provided, the callback only runs if that layer is currently th
 
 ## `useOutsideClick`
 
-`useOutsideClick` detects mouse interactions outside a collection of target elements.
+`useOutsideClick` detects pointer interactions outside a collection of target elements.
 
 It is useful for dismissing content when the user interacts elsewhere on the page.
 
@@ -99,7 +99,7 @@ It is useful for dismissing content when the user interacts elsewhere on the pag
 
 <UseOutsideClickExample />
 
-Both the trigger and the content are considered inside the interaction boundary. Clicking either one does not invoke `onOutsideClick`.
+Both the trigger and the content are considered inside the interaction boundary. Interacting with either one does not invoke `onOutsideClick`.
 
 The listener is active only while `active` is `true`.
 
@@ -111,10 +111,10 @@ The listener is active only while `active` is `true`.
 | ---------------- | ---------------------------- | -------------------------------------------------------------------------- |
 | `targets`        | `Ref<HTMLElement \| null>[]` | Element references considered inside the interaction boundary.             |
 | `active`         | `Ref<boolean>`               | Whether outside-click detection is active.                                 |
-| `onOutsideClick` | `() => void`                 | Callback invoked when a mouse interaction occurs outside all targets.      |
+| `onOutsideClick` | `() => void`                 | Callback invoked when a pointer interaction occurs outside all targets.    |
 | `layer`          | `Layer`                      | Optional layer used to coordinate outside-click handling between overlays. |
 
-This utility listens to the document's `mousedown` event and does not return a value.
+This utility listens to the document's `pointerdown` event and does not return a value.
 
 ::: warning Target references
 Provide refs to the actual DOM elements. If an element is conditionally rendered, its ref can be `null` while it is not mounted.

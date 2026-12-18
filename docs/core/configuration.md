@@ -2,13 +2,12 @@
 
 Core provides application-wide configuration through `provideConfig`.
 
-You can use it to define shared defaults for behaviors such as dismissal, scroll locking, animation duration, and generated IDs.
+You can use it to define shared defaults for behaviors such as dismissal, scroll locking, and animation duration.
 
-Configuration is resolved through three levels:
+Configuration is resolved through two levels:
 
 1. **Library defaults** provide the base configuration.
-2. **Plugin configuration** overrides the library defaults for the application.
-3. **Local configuration** overrides the plugin configuration for a specific component subtree.
+2. **Local configuration** overrides the inherited configuration for a specific component subtree.
 
 Each level only needs to define the options it wants to change. Unspecified options are inherited from the level above.
 
@@ -24,7 +23,6 @@ provideConfig({
     closeOnEscape: true,
     closeOnOutsideClick: false,
     animationDuration: 200,
-    idPrefix: 'my-app',
 })
 </script>
 
@@ -43,32 +41,13 @@ You only need to provide the options you want to change. Unspecified options kee
 
 Core includes a default configuration, so no setup is required to use the composables.
 
-These defaults are used whenever no application-level or local configuration overrides them.
-
-### Plugin configuration
-
-The plugin can provide configuration for the entire application.
-
-Plugin options override the library defaults. Any option not specified by the plugin keeps its library default value.
-
-```ts
-app.use(
-    createHeadlessUI({
-        config: {
-            closeOnEscape: false,
-            animationDuration: 200,
-        },
-    }),
-)
-```
-
-This configuration becomes the application-wide configuration inherited by components.
+These defaults are used whenever no local configuration overrides them.
 
 ### Local configuration
 
 Use `provideConfig()` to override configuration for a specific component subtree.
 
-Local configuration takes precedence over plugin configuration. Options that are not specified continue to inherit their values from the parent configuration.
+Local configuration takes precedence over the configuration inherited from the parent component. Options that are not specified continue to inherit their values.
 
 ```vue
 <script setup lang="ts">
@@ -84,24 +63,37 @@ provideConfig({
 </template>
 ```
 
-For example, if the plugin sets `closeOnEscape` to `false` and `animationDuration` to `200`, this local configuration changes only `closeOnEscape`.
+For example, if an ancestor provides `closeOnEscape: false` and `animationDuration: 200`, this local configuration changes only `closeOnEscape`.
 
 Descendants of this component will use:
 
 - `closeOnEscape: true` from the local configuration.
-- `animationDuration: 200` inherited from the plugin configuration.
+- `animationDuration: 200` inherited from the parent configuration.
 
-Components outside this subtree continue to use the plugin configuration.
+Components outside this subtree continue to use their inherited configuration.
+
+## Reading configuration
+
+Use `useConfig()` to access the resolved configuration inside a component setup.
+
+```ts
+import { useConfig } from '@lucentis/headless-ui-core'
+
+const config = useConfig()
+
+console.log(config.closeOnEscape)
+```
+
+It returns the configuration provided by the nearest ancestor, or the library defaults when no configuration has been provided.
 
 ## Available options
 
-| Option                | Type                              | Default      | Description                                                                     |
-| --------------------- | --------------------------------- | ------------ | ------------------------------------------------------------------------------- |
-| `scrollLock`          | `'padding' \| 'margin' \| 'none'` | `'padding'`  | Controls scrollbar width compensation when a modal dialog locks page scrolling. |
-| `closeOnOutsideClick` | `boolean`                         | `true`       | Controls whether clicking outside dismisses supported overlays.                 |
-| `closeOnEscape`       | `boolean`                         | `true`       | Controls whether pressing Escape dismisses supported overlays.                  |
-| `animationDuration`   | `number`                          | `0`          | Duration in milliseconds used for exit transitions.                             |
-| `idPrefix`            | `string`                          | `'headless'` | Prefix used for generated IDs when no specific prefix is provided.              |
+| Option                | Type                              | Default     | Description                                                                     |
+| --------------------- | --------------------------------- | ----------- | ------------------------------------------------------------------------------- |
+| `scrollLock`          | `'padding' \| 'margin' \| 'none'` | `'padding'` | Controls scrollbar width compensation when a modal dialog locks page scrolling. |
+| `closeOnOutsideClick` | `boolean`                         | `true`      | Controls whether clicking outside dismisses supported overlays.                 |
+| `closeOnEscape`       | `boolean`                         | `true`      | Controls whether pressing Escape dismisses supported overlays.                  |
+| `animationDuration`   | `number`                          | `0`         | Duration in milliseconds used for exit transitions.                             |
 
 ### Scroll locking
 
@@ -147,16 +139,6 @@ provideConfig({
 ```
 
 The duration is expressed in milliseconds.
-
-### Generated IDs
-
-The `idPrefix` option defines the default prefix used for generated IDs.
-
-```ts
-provideConfig({
-    idPrefix: 'my-app',
-})
-```
 
 ## Next steps
 

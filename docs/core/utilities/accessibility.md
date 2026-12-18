@@ -12,7 +12,7 @@ It is commonly used by modal dialogs and other interfaces that temporarily requi
 
 When activated, it moves focus to an appropriate element inside the container. Pressing Tab or Shift + Tab then keeps focus within the available focusable elements.
 
-When deactivated, focus is restored to the element that was focused before activation, provided that element is still in the document.
+When deactivated, focus is restored to the element that was focused before activation, provided that focus has not intentionally moved outside the container.
 
 ### Usage
 
@@ -31,16 +31,21 @@ When the container itself receives focus, `useFocusTrap` automatically adds `tab
 
 #### `useFocusTrap(options)`
 
-| Option         | Type                       | Description                                          |
-| -------------- | -------------------------- | ---------------------------------------------------- |
-| `container`    | `Ref<HTMLElement \| null>` | Element in which focus must remain.                  |
-| `active`       | `Ref<boolean>`             | Whether the focus trap is active.                    |
-| `initialFocus` | `Ref<HTMLElement \| null>` | Optional element that receives focus when activated. |
+| Option         | Type                       | Description                                                                      |
+| -------------- | -------------------------- | -------------------------------------------------------------------------------- |
+| `container`    | `Ref<HTMLElement \| null>` | Element in which focus must remain.                                              |
+| `active`       | `Ref<boolean>`             | Whether the focus trap is active.                                                |
+| `initialFocus` | `Ref<HTMLElement \| null>` | Optional element that receives focus when activated.                             |
+| `returnFocus`  | `Ref<HTMLElement \| null>` | Optional fallback target when the previously focused element cannot be restored. |
 
 This utility does not return a value.
 
 ::: info Focus restoration
-The element that was focused before activation is remembered. When the focus trap is deactivated, focus is restored to that element if it is still connected to the document.
+The element that was focused before activation is remembered.
+
+When the focus trap is deactivated, focus is restored only if the current focus is still inside the container or has been lost to the document body. If focus has intentionally moved to another element outside the container, it is left there.
+
+If the previously focused element is no longer available, `returnFocus` can provide a fallback target. For example, this is useful when the original trigger has been replaced or unmounted.
 :::
 
 ::: warning Focusable elements

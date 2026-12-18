@@ -1,3 +1,4 @@
+```vue
 <script setup lang="ts">
 import { useDialog } from '@lucentis/headless-ui-core'
 
@@ -9,7 +10,7 @@ const dialog2 = useDialog()
 <template>
     <div class="dialog-demo">
         <!-- [!code highlight:3] -->
-        <button :ref="dialog.triggerRef" class="dialog-demo__open" @click="dialog.actions.open">Open dialog</button>
+        <button :ref="dialog.triggerRef" v-bind="dialog.bindings.trigger" class="dialog-demo__open">Open dialog</button>
 
         <!-- [!code highlight:3] -->
         <Teleport to="body">
@@ -59,7 +60,11 @@ const dialog2 = useDialog()
                     </div>
 
                     <div class="dialog-demo__nested">
-                        <button class="dialog-demo__nested-trigger" @click="dialog2.actions.open">
+                        <button
+                            :ref="dialog2.triggerRef"
+                            v-bind="dialog2.bindings.trigger"
+                            class="dialog-demo__nested-trigger"
+                        >
                             Open nested dialog
                             <span aria-hidden="true">→</span>
                         </button>
@@ -128,3 +133,4 @@ const dialog2 = useDialog()
 </template>
 
 <style src="./style.css" scoped />
+```

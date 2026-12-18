@@ -131,30 +131,31 @@ When `value` or `open` is provided, the corresponding state is controlled. Provi
 
 **`bindings.trigger`**
 
-| Attribute / Event | Description                              |
-| ----------------- | ---------------------------------------- |
-| `id`              | Generated trigger ID                     |
-| `role`            | `combobox`                               |
-| `aria-haspopup`   | `listbox`                                |
-| `aria-expanded`   | Reflects the open state                  |
-| `aria-controls`   | References the select content            |
-| `aria-disabled`   | Indicates whether the select is disabled |
-| `disabled`        | Native disabled attribute                |
-| `data-disabled`   | Present when disabled                    |
-| `data-state`      | `open` or `closed`                       |
-| `onClick`         | Toggles the select                       |
+| Attribute / Event       | Description                                          |
+| ----------------------- | ---------------------------------------------------- |
+| `id`                    | Generated trigger ID                                 |
+| `role`                  | `combobox`                                           |
+| `aria-haspopup`         | `listbox`                                            |
+| `aria-expanded`         | Reflects the open state                              |
+| `aria-controls`         | References the select content                        |
+| `aria-activedescendant` | References the highlighted option while open, if any |
+| `aria-disabled`         | Indicates whether the select is disabled             |
+| `disabled`              | Native disabled attribute                            |
+| `data-disabled`         | Present when disabled                                |
+| `data-state`            | `open` or `closed`                                   |
+| `onClick`               | Toggles the select                                   |
+| `onKeydown`             | Handles keyboard interaction                         |
 
 **`bindings.content`**
 
-| Attribute / Event       | Description                                 |
-| ----------------------- | ------------------------------------------- |
-| `id`                    | Generated content ID                        |
-| `role`                  | `listbox`                                   |
-| `aria-labelledby`       | References the trigger                      |
-| `aria-activedescendant` | References the highlighted option, when any |
-| `data-state`            | `open` or `closed`                          |
-| `tabindex`              | `-1`                                        |
-| `onKeydown`             | Handles keyboard interaction                |
+| Attribute / Event | Description            |
+| ----------------- | ---------------------- |
+| `id`              | Generated content ID   |
+| `role`            | `listbox`              |
+| `aria-labelledby` | References the trigger |
+| `data-state`      | `open` or `closed`     |
+
+The trigger keeps focus while the select is open. The active option is communicated through `aria-activedescendant` on the trigger.
 
 #### Refs
 
@@ -163,7 +164,7 @@ When `value` or `open` is provided, the corresponding state is controlled. Provi
 | `triggerRef` | Attach to the trigger element        |
 | `contentRef` | Attach to the select content element |
 
-These refs are used for outside-click handling. The content receives focus when the select opens, and the trigger regains focus after an option is selected.
+These refs are used for outside-click handling. They do not move focus into the content: keyboard interaction remains on the trigger.
 
 ### useSelectOption
 
@@ -190,18 +191,18 @@ The optional second argument accepts a `SelectApi`. If omitted, the composable r
 
 **`bindings.root`**
 
-| Attribute / Event  | Description                                             |
-| ------------------ | ------------------------------------------------------- |
-| `id`               | Generated option ID                                     |
-| `role`             | `option`                                                |
-| `aria-selected`    | Reflects the selected state                             |
-| `aria-disabled`    | Indicates whether the option is disabled                |
-| `data-disabled`    | Present when disabled                                   |
-| `data-highlighted` | Present when highlighted                                |
-| `data-selected`    | Present when selected                                   |
-| `onMousedown`      | Prevents the default mouse focus behavior               |
-| `onClick`          | Focuses the trigger and selects the option when enabled |
-| `onPointerenter`   | Highlights the option                                   |
+| Attribute / Event  | Description                               |
+| ------------------ | ----------------------------------------- |
+| `id`               | Generated option ID                       |
+| `role`             | `option`                                  |
+| `aria-selected`    | Reflects the selected state               |
+| `aria-disabled`    | Indicates whether the option is disabled  |
+| `data-disabled`    | Present when disabled                     |
+| `data-highlighted` | Present when highlighted                  |
+| `data-selected`    | Present when selected                     |
+| `onMousedown`      | Prevents the default mouse focus behavior |
+| `onClick`          | Selects the option when enabled           |
+| `onPointerenter`   | Highlights the option                     |
 
 Options are registered when mounted and unregistered when unmounted.
 
@@ -209,18 +210,18 @@ The custom `onClick` handler runs even when the option is disabled. Calling `eve
 
 ## Keyboard interaction
 
-The select content handles the following keys:
+Keyboard interaction is handled on the trigger. Focus remains on the trigger while navigating the options.
 
-| Key         | Behavior                                          |
-| ----------- | ------------------------------------------------- |
-| `ArrowDown` | Highlights the next enabled option                |
-| `ArrowUp`   | Highlights the previous enabled option            |
-| `Home`      | Highlights the first enabled option               |
-| `End`       | Highlights the last enabled option                |
-| `Enter`     | Selects the highlighted option                    |
-| `Space`     | Selects the highlighted option                    |
-| `Tab`       | Closes the select                                 |
-| `Escape`    | Closes the select when `closeOnEscape` is enabled |
+| Key         | Behavior                                                                                                                                 |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `ArrowDown` | Opens the select and highlights the selected option, or first option if none is selected. When open, highlights the next enabled option. |
+| `ArrowUp`   | Opens the select and highlights the first enabled option. When open, highlights the previous enabled option.                             |
+| `Home`      | Opens the select and highlights the first enabled option.                                                                                |
+| `End`       | Opens the select and highlights the last enabled option.                                                                                 |
+| `Enter`     | Opens the select when closed. When open, selects the highlighted option.                                                                 |
+| `Space`     | Opens the select when closed. When open, selects the highlighted option.                                                                 |
+| `Tab`       | Selects the highlighted option when possible, then closes the select and allows normal focus navigation.                                 |
+| `Escape`    | Closes the select when `closeOnEscape` is enabled.                                                                                       |
 
 Navigation skips disabled options.
 

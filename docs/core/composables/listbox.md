@@ -80,9 +80,11 @@ Each option must have a unique `value` within its listbox.
 | `defaultValue`  | `string \| string[]`                   | `''` or `[]` | Initial selected value or values         |
 | `value`         | `MaybeRef<string \| string[]>`         | —            | Controlled selected value or values      |
 | `onValueChange` | `(value: string \| string[]) => void`  | —            | Called when the selection changes        |
-| `multiple`      | `MaybeRef<boolean>`                    | `false`      | Enables multiple selection               |
+| `multiple`      | `boolean`                              | `false`      | Enables multiple selection               |
 | `disabled`      | `MaybeRef<boolean>`                    | `false`      | Disables the listbox                     |
 | `orientation`   | `MaybeRef<'horizontal' \| 'vertical'>` | `'vertical'` | Sets the keyboard navigation orientation |
+
+The `multiple` option is resolved when the composable is initialized. It is not reactive.
 
 When `multiple` is enabled, the default value is an empty array. Otherwise, it is an empty string.
 
@@ -93,7 +95,7 @@ When `multiple` is enabled, the default value is an empty array. Otherwise, it i
 | `value`          | `string \| string[]`         | Currently selected value or values    |
 | `highlightValue` | `string \| null`             | Value of the highlighted option       |
 | `isDisabled`     | `boolean`                    | Whether the listbox is disabled       |
-| `multiple`       | `boolean`                    | Whether multiple selection is enabled |
+| `isMultiple`     | `boolean`                    | Whether multiple selection is enabled |
 | `orientation`    | `'horizontal' \| 'vertical'` | Current navigation orientation        |
 
 #### Actions
@@ -110,6 +112,8 @@ When `multiple` is enabled, the default value is an empty array. Otherwise, it i
 | `highlightPrev()`      | Highlights the previous enabled option  |
 | `isSelected(value)`    | Checks whether an option is selected    |
 | `isHighlighted(value)` | Checks whether an option is highlighted |
+
+In single-selection mode, `toggle(value)` does not clear an already selected option. Use `deselect(value)` to clear the selection.
 
 #### Bindings
 
@@ -207,7 +211,7 @@ Disabling the listbox also disables all its options.
 
 ## Selection
 
-In single-selection mode, selecting an option replaces the previous selection. Toggling the selected option clears the selection.
+In single-selection mode, selecting an option replaces the previous selection. Calling `toggle()` on the already selected option does not clear the selection; use `deselect()` to clear it.
 
 In multiple-selection mode, selecting an option adds it to the selected values. Selecting it again removes it.
 
