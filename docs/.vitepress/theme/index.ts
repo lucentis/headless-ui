@@ -1,4 +1,5 @@
 import DefaultTheme from 'vitepress/theme'
+import AccordionExample from './components/demos/AccordionExample.vue'
 import ButtonExample from './components/demos/ButtonExample.vue'
 import SeparatorExample from './components/demos/SeparatorExample.vue'
 import AlertExample from './components/demos/AlertExample.vue'
@@ -28,6 +29,7 @@ export default {
     extends: DefaultTheme,
 
     enhanceApp({ app }) {
+        app.component('AccordionExample', AccordionExample)
         app.component('ButtonExample', ButtonExample)
         app.component('SeparatorExample', SeparatorExample)
         app.component('AlertExample', AlertExample)

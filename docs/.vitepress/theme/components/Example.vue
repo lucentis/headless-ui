@@ -54,8 +54,8 @@ watch(
 
 async function copyCode() {
     const cleanCode = currentCode.value
-        .replace(/[ \t]*\/\/ \[!code highlight\]/g, '')
-        .replace(/[ \t]*<!-- \[!code highlight\] -->/g, '')
+        .replace(/[ \t]*\/\/\s*\[!code highlight(?::[^\]]+)?\]/g, '')
+        .replace(/[ \t]*<!--\s*\[!code highlight(?::[^\]]+)?\]\s*-->/g, '')
 
     await navigator.clipboard.writeText(cleanCode)
 }
