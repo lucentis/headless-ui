@@ -1,0 +1,120 @@
+.collapsible-demo {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    width: 100%;
+    max-width: 460px;
+}
+
+.collapsible-demo__panel {
+    overflow: hidden;
+    border: 1px solid #dbe3ed;
+    border-radius: 9px;
+    background: #ffffff;
+}
+
+.collapsible-demo__trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 14px 16px;
+    border: 0;
+    background: #f8fafc;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.collapsible-demo__trigger:hover:not(:disabled) {
+    background: #f1f5f9;
+}
+
+.collapsible-demo__trigger:focus-visible {
+    outline: 2px solid #7893b8;
+    outline-offset: -3px;
+}
+
+.collapsible-demo__trigger:disabled {
+    color: #94a3b8;
+    cursor: not-allowed;
+}
+
+.collapsible-demo__chevron {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    color: #7890ae;
+    transition: transform 0.2s ease;
+}
+
+.collapsible-demo__chevron.is-open {
+    transform: rotate(180deg);
+}
+
+.collapsible-demo__content {
+    padding: 14px 16px 16px;
+    border-top: 1px solid #e8edf3;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.collapsible-demo__content p {
+    margin: 0 0 14px;
+}
+
+.collapsible-demo__details {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 0;
+    border-top: 1px solid #eef2f6;
+}
+
+.collapsible-demo__value {
+    color: #526b8f;
+    font-weight: 600;
+}
+
+.collapsible-demo__controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}
+
+.collapsible-demo__controls button {
+    padding: 7px 11px;
+    border: 1px solid #dbe3ed;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #526b8f;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.collapsible-demo__controls button:hover,
+.collapsible-demo__controls button[aria-pressed='true'] {
+    border-color: #9aacc4;
+    background: #f1f5f9;
+    color: #435b7d;
+}
+
+.collapsible-demo__state {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 18px;
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+.collapsible-demo__state strong {
+    color: #526b8f;
+    font-weight: 600;
+}

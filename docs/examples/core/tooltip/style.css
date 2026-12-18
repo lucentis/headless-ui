@@ -1,0 +1,60 @@
+.tooltip-demo {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    min-height: 150px;
+    padding-top: 55px;
+}
+
+.tooltip-demo__trigger {
+    padding: 9px 16px;
+    border: 1px solid #456b9c;
+    border-radius: 7px;
+    background: #527cac;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.tooltip-demo__trigger:hover {
+    background: #426b9d;
+}
+
+.tooltip-demo__trigger:focus-visible {
+    outline: 2px solid #7893b8;
+    outline-offset: 3px;
+}
+
+.tooltip-demo__content {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    z-index: 1;
+    padding: 7px 11px;
+    border-radius: 6px;
+    background: #334155;
+    color: #ffffff;
+    font-size: 11px;
+    white-space: nowrap;
+    transform: translateX(-50%);
+    box-shadow: 0 3px 10px rgb(15 23 42 / 12%);
+}
+
+.tooltip-demo__state {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 18px;
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+.tooltip-demo__state strong {
+    color: #526b8f;
+    font-weight: 600;
+}

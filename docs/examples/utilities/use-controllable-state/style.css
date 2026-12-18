@@ -1,0 +1,89 @@
+.controllable-example {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    width: 100%;
+    max-width: 520px;
+}
+
+.counter {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 16px;
+    border: 1px solid var(--vp-c-divider);
+    border-radius: 10px;
+    background: var(--vp-c-bg);
+}
+
+.counter-heading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.counter-heading h3 {
+    margin: 0;
+    color: var(--vp-c-text-1);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.counter-heading span {
+    color: var(--vp-c-text-2);
+    font-size: 12px;
+}
+
+.counter output {
+    color: var(--vp-c-text-1);
+    font-size: 36px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.counter-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.counter-actions button {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    border: 1px solid var(--vp-c-divider);
+    border-radius: 7px;
+    background: var(--vp-c-bg);
+    color: var(--vp-c-text-1);
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.counter-actions button:hover:not(:disabled) {
+    border-color: var(--vp-c-brand-1);
+    color: var(--vp-c-brand-1);
+}
+
+.counter-actions button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.reset-button {
+    padding: 6px 9px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--vp-c-brand-soft);
+    color: var(--vp-c-brand-1);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+@media (max-width: 480px) {
+    .controllable-example {
+        grid-template-columns: 1fr;
+    }
+}
